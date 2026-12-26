@@ -1,5 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#0a454b"/>
-  <text x="256" y="262" text-anchor="middle" dominant-baseline="central" font-family="'DejaVu Sans', 'Segoe UI', Arial, sans-serif" font-weight="700" font-size="196" letter-spacing="-8" fill="#ffffff">GS</text>
-  <rect x="146" y="366" width="220" height="14" rx="7" fill="#e0a94a"/>
+  <rect width="512" height="512" fill="#1c2a5a"/>
+  <circle cx="256.0" cy="134.0" r="37" fill="#f2a541" stroke="#f2a541" stroke-width="10"/>
+  <circle cx="342.3" cy="169.7" r="37" fill="none" stroke="#fff" stroke-width="10"/>
+  <circle cx="378.0" cy="256.0" r="37" fill="#f2a541" stroke="#f2a541" stroke-width="10"/>
+  <circle cx="342.3" cy="342.3" r="37" fill="none" stroke="#fff" stroke-width="10"/>
+  <circle cx="256.0" cy="378.0" r="37" fill="#f2a541" stroke="#f2a541" stroke-width="10"/>
+  <circle cx="169.7" cy="342.3" r="37" fill="none" stroke="#fff" stroke-width="10"/>
+  <circle cx="134.0" cy="256.0" r="37" fill="#f2a541" stroke="#f2a541" stroke-width="10"/>
+  <circle cx="169.7" cy="169.7" r="37" fill="none" stroke="#fff" stroke-width="10"/>
+  <circle cx="256" cy="256" r="37" fill="none" stroke="#fff" stroke-width="10"/>
 </svg>
