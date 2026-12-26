@@ -1,0 +1,93 @@
+Agenda surat | Buku untuk mencatat setiap surat masuk dan keluar. | surat-masuk
+Alih status | Peralihan remaja gereja menjadi anggota AMGPM. | menerima-anggota
+Anggota biasa | Warga GPM usia 17 sampai 45 tahun, punya hak suara. | siapa-anggota
+Anggota kehormatan | Tokoh yang berjasa kepada AMGPM dan ditetapkan sidang. | anggota-kehormatan
+Anggota luar biasa | Warga GPM usia 16 tahun atau di atas 45 tahun. Boleh bicara, tanpa hak suara. | siapa-anggota
+Anggota penyantun | Orang yang dengan sukarela membantu AMGPM. | anggota-kehormatan
+APB | Anggaran Pendapatan dan Belanja yang sudah disahkan sidang untuk satu tahun. | susun-anggaran
+AD | Anggaran Dasar, aturan tertinggi organisasi. | tingkat-aturan
+ART | Anggaran Rumah Tangga, penjabaran dari Anggaran Dasar. | tingkat-aturan
+Badan Koordinasi Pelayanan | Pengurus pelayanan gereja di sektor. Ketuanya ikut menjadi peserta Rapat Ranting. | rapat-ranting
+Badan Pembina | 3 sampai 7 warga GPM yang mendampingi dan menasihati pengurus. | badan-pembina
+Bidang | Lima bagian kerja pengurus, masing-masing dengan satu ketua dan satu sekretaris. | susunan-pengurus
+Bruto | Penerimaan dicatat utuh, belum dipotong biaya. | prinsip-anggaran
+Buku Induk | Buku data semua anggota, diisi Pengurus Ranting. | buku-induk
+Buku Kas Umum | Buku catatan semua uang masuk dan keluar, diisi Bendahara II. | buku-kas
+Busana harian | Kemeja ungu lengan pendek berlogo AMGPM. | atribut
+Demisioner | Pengurus yang masanya sudah selesai, tetapi masih bertugas sampai penggantinya dilantik. | masa-tugas
+Disposisi | Petunjuk pada surat masuk: untuk siapa dan apa yang harus dilakukan. | surat-masuk
+DPP | Daftar Permintaan Pembayaran, yang diajukan bidang untuk meminta uang program. | uang-keluar
+Eksekutif | Pengurus, yang menjalankan keputusan sidang. | jenjang
+Ekspedisi | Buku bukti pengiriman surat keluar. | surat-keluar
+Emblem | Lencana bulat 3 cm yang dipakai di dada kiri jas. | atribut
+Ex officio | Karena jabatannya. Contohnya pimpinan gereja yang otomatis menjadi pembina. | badan-pembina
+Fandel | Bendera kecil segi lima untuk ruang sekretariat atau cendera mata. | atribut
+Fasilitator | Pelatih pendidikan kader. | fasilitator-kader
+Formatur | Tim 7 orang yang menyusun pengurus selain ketua dan sekretaris. | formatur
+GARDATEDU | Singkatan Garam dan Terang Dunia. | motto
+GBPP | Garis-garis Besar Program Pelayanan, arah program selama satu masa pengurus. | gbpp
+Hak suara | Hak ikut memutuskan dan memilih di sidang. | hak-bicara-suara
+Interupsi | Menyela pembicaraan di sidang dengan izin pimpinan. | interupsi
+Inventaris | Daftar barang milik organisasi. | inventaris
+Iuran | Uang wajib dari anggota ke ranting, dan dari setiap jenjang ke jenjang di atasnya. | iuran
+Juknis | Petunjuk teknis dari Pengurus Besar, tahun 2017. | tingkat-aturan
+Kolekta | Persembahan yang dikumpulkan dalam ibadah. | sumber-uang
+Kolektif | Bekerja dan memutuskan bersama-sama, bukan perorangan. | badan-pembina
+Komisi | Kelompok peserta sidang yang membahas satu pokok, misalnya anggaran. | komisi-sidang
+Konfercab | Konferensi Cabang, sidang tertinggi di cabang, 3 tahun sekali. | konferensi-cabang
+Konferda | Konferensi Daerah, sidang tertinggi di daerah, 5 tahun sekali. | konferensi-daerah
+Kongres | Sidang tertinggi AMGPM, 5 tahun sekali. | kongres
+Kontra pos | Cara memperbaiki salah catat dengan mencatat jumlah yang sama di sisi sebaliknya. | buku-kas
+Korwil | Koordinator Wilayah, bagian Pengurus Besar yang bertugas di wilayah. | pengurus-besar
+KPTS | Kode untuk surat keputusan. | nomor-surat
+KTA | Kartu Tanda Anggota. | kta
+Kuorum | Jumlah peserta paling sedikit supaya sidang sah, yaitu lebih dari setengah. | kuorum
+Legislatif | Sidang tempat mengambil keputusan, misalnya Rapat Ranting. | lembaga-legislatif
+LPJ | Laporan pertanggungjawaban pengurus kepada sidang. | lpj
+Majelis Ketua | 5 orang yang memimpin sidang pemilihan. | majelis-ketua
+Mandat | Surat pelimpahan tugas atau wewenang kepada seseorang. | jenis-surat
+Master trainer | Pelatih kader dengan nilai Amat Baik yang juga melatih fasilitator. | fasilitator-kader
+Mata anggaran | Pos pendapatan atau belanja yang punya kode sendiri. | kode-anggaran
+MPP | Musyawarah Pimpinan Paripurna, musyawarah tahunan tingkat Pengurus Besar. | mpp
+MPPC | Musyawarah Pimpinan Paripurna Cabang, musyawarah tahunan cabang. | mppc
+MPPD | Musyawarah Pimpinan Paripurna Daerah, musyawarah tahunan daerah. | konferensi-daerah
+Mukadimah | Pembukaan Anggaran Dasar, dibacakan dalam upacara resmi. | protokol-upacara
+Notulen | Catatan jalannya dan hasil rapat. | notulen
+OKP | Organisasi Kemasyarakatan Pemuda. | status-bentuk
+Pagu | Batas tertinggi belanja di anggaran. | laksanakan-anggaran
+PAW | Pergantian antar waktu, yaitu mengganti pengurus sebelum masanya habis. | antar-waktu
+PB | Pengurus Besar, di tingkat sinode. | pengurus-besar
+PC | Pengurus Cabang, di tingkat jemaat. | pengurus-cabang
+PD | Pengurus Daerah, di tingkat klasis. | pengurus-daerah
+Pemekaran | Membagi satu ranting atau cabang menjadi dua atau lebih. | pemekaran
+Penjabat sementara | Ketua dan sekretaris yang ditunjuk sampai sidang pemilihan diadakan. | penjabat-sementara
+Peninjau | Orang yang hadir di sidang dan boleh bicara, tanpa hak suara. | hak-bicara-suara
+Perbendaharaan | Semua uang dan barang milik organisasi. | sumber-uang
+Periode | Lamanya satu masa pengurus. | masa-tugas
+Peserta biasa | Peserta sidang yang punya hak suara. | hak-bicara-suara
+Peserta luar biasa | Peserta sidang yang boleh bicara, tanpa hak suara. | hak-bicara-suara
+PKJD | Pendidikan Kader Jenjang Dasar, diadakan cabang. | pendidikan-kader
+PKJL | Pendidikan Kader Jenjang Lanjutan, diadakan Pengurus Besar. | pendidikan-kader
+PKJM | Pendidikan Kader Jenjang Menengah, diadakan daerah. | pendidikan-kader
+Pleno | Rapat atau sidang yang dihadiri semua pengurus atau semua peserta. | rapat-pengurus
+PO | Peraturan Organisasi, ada enam nomor, I sampai VI. | tingkat-aturan
+PR | Pengurus Ranting, di tingkat sektor. | pengurus-ranting
+Prosesi | Arak-arakan masuk di awal upacara resmi. | protokol-upacara
+RAPB | Rancangan anggaran yang belum disahkan sidang. | susun-anggaran
+Rapat Kerja Ranting | Musyawarah ranting untuk menilai dan menetapkan program tahunan. | rapat-kerja-ranting
+Rapat Ranting | Sidang tertinggi di ranting, 2 tahun sekali. | rapat-ranting
+Register penutupan kas | Lembar hitungan uang yang dicocokkan dengan buku kas. | tutup-kas
+Rekomendasi | Surat pesan atau dukungan untuk suatu kegiatan. | jenis-surat
+RKR | Rapat Kerja Ranting. | rapat-kerja-ranting
+Sekretariat | Kantor atau tempat kerja pengurus. | sekretariat
+Sidang istimewa | Sidang yang diadakan sebelum waktunya karena keadaan khusus. | rapat-ranting-istimewa
+Sinfo | Aplikasi data anggota milik Pengurus Besar. | buku-induk
+Sisa lebih | Uang yang tersisa di akhir tahun anggaran. | kode-anggaran
+Skors | Menghentikan sidang sementara. | ketukan-palu
+Skorsing | Pembebasan sementara dari kegiatan atau tugas karena disiplin. | disiplin
+Tahun takwim | Tahun kalender, dari Januari sampai Desember. | tahun-anggaran
+Tanggungan | Biaya yang ditanggung ranting atau cabang untuk ikut sidang jenjang di atasnya. | iuran
+Tata tertib | Aturan jalannya sidang, ada di PO VI. | tata-cara-bicara
+Tim Verifikasi | 3 orang yang memeriksa keuangan setiap tahun. | tim-verifikasi
+Tunggakan | Iuran tahun atau bulan lalu yang belum dibayar. | iuran
+UKP | Urusan Kas dan Perhitungan, uang titipan yang tidak dihitung sebagai pendapatan. | uang-titipan
