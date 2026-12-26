@@ -215,6 +215,13 @@
   .kerja button { display: flex; align-items: center; gap: .65rem; min-height: 3.5rem; padding: .6rem .85rem; background: var(--kertas); border: 1px solid #a9b3d2; border-radius: 12px; color: var(--utama-gelap); font-weight: 600; line-height: 1.25; text-align: left; cursor: pointer; }
   .kerja button:hover { border-color: var(--utama); }
 
+  /* Rekap: angka utama tebal, rincian per tanggal di bawah nama kegiatannya. */
+  .buka .rinci { padding: 0 1rem 1.1rem; display: grid; gap: .75rem; }
+  .buka .rinci dl { padding: 0; }
+  .buka .rinci p, .buka .rinci li { overflow-wrap: anywhere; }
+  .rinci ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+  .rinci li { display: flex; justify-content: space-between; gap: 1rem; }
+
   .centang { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); border: 0; padding: 0; margin: 0; }
   .centang legend { font-weight: 600; font-size: .9375rem; padding: 0; margin-bottom: .4rem; }
   .centang label { display: flex; align-items: center; gap: .55rem; border: 1px solid #a9b3d2; border-radius: 8px; padding: .3rem .7rem; min-height: 2.75rem; cursor: pointer; }
@@ -298,7 +305,8 @@ const IKON = {
   tambah: 'M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM8 3.5V8M16 3.5V8M12 10.5v6M9 13.5h6',
   hadir: 'M4 5h16M4 12h7M4 19h7M14 15.5l2.5 2.5 4.5-5',
   kue: 'M5 20v-7a1.5 1.5 0 0 1 1.5-1.5h11A1.5 1.5 0 0 1 19 13v7zM3 20h18M5 15.5c1.8 1.6 2.8 1.6 4.6 0 1.8 1.6 3 1.6 4.8 0 1.8 1.6 2.8 1.6 4.6 0M12 11.5V8M12 5.2v-.7',
-  unduh: 'M12 4v11M7.5 11L12 15.5 16.5 11M5 20h14'
+  unduh: 'M12 4v11M7.5 11L12 15.5 16.5 11M5 20h14',
+  rekap: 'M3.5 20h17M6.5 16.5v-5M12 16.5V5M17.5 16.5v-8'
 };
 function ikon(nama) {
   return gambar('svg', { 'class': 'ikon', viewBox: '0 0 24 24', 'aria-hidden': 'true' }, gambar('path', { d: IKON[nama] }));
@@ -430,6 +438,7 @@ const simpanan = {
 function hapusDataHp() {
   data = null;
   Object.keys(fotoSiap).forEach(function (k) { delete fotoSiap[k]; });
+  lepasLangganan();
   simpanan.hapus(Object.keys(simpanan.isi).filter(function (n) { return /^(sesi|data|pada|kartu|dibaca|foto:.*)$/.test(n); }));
 }
 
@@ -563,6 +572,7 @@ function terimaSelaras(h, kirim, foto, absen) {
   simpanan.tulis('pada', Date.now()).catch(abaikan);
   buangFotoLama();
   unduhLatar();
+  pastikanDering();
   if (foto || sebelum !== isiTampil()) segarkan();
   perbaruiLonceng();
 }
@@ -575,22 +585,14 @@ function isiTampil() {
 function gabung(a, b) { return a.concat(b.filter(function (x) { return a.indexOf(x) < 0; })); }
 
 /**
- * Server sudah memilih data menurut jabatan. Yang diperiksa di sini hanya data yang tersimpan di HP: masa jabatan
- * bisa berakhir selagi HP tidak tersambung internet, dan simpanan aplikasi versi lama belum mengenal jabatan.
+ * Server sudah memilih data menurut jabatan. Yang dilengkapi di sini hanya simpanan aplikasi versi lama di HP, yang
+ * belum mengenal jabatan. Periode yang lewat tidak mencabut hak pengurus: jabatannya berlaku sampai datanya diubah.
  */
 function lengkapi(d) {
   ['pengumuman', 'dibaca', 'pembayaran', 'hadir', 'bidang'].forEach(function (k) { d[k] = d[k] || []; });
-  const lewat = function (x) { return x.sampai && x.sampai < new Date().getFullYear(); };
   // Tanpa versi, server mengirim data lengkapnya lagi begitu tersambung.
   if (d.pengurus === undefined) { d.pengurus = null; d.anggota = []; d.versi = ''; }
-  if (d.pengurus && lewat(d.pengurus)) {
-    d.pengurus = null;
-    d.versi = '';
-    d.anggota = d.anggota.filter(function (o) { return o.ranting === d.saya.ranting; }).map(function (o) {
-      return { id: o.id, nama: o.nama, ranting: o.ranting, jabatan: o.jabatan, jenjang: o.jenjang, foto: o.foto, menjabat: o.menjabat };
-    });
-  }
-  if (!d.pengurus) d.anggota = d.anggota.filter(function (o) { return o.menjabat && !lewat(o.menjabat); });
+  if (!d.pengurus) d.anggota = d.anggota.filter(function (o) { return o.menjabat; });
   d.kegiatan = d.kegiatan.filter(function (k) { return d.pengurus && d.pengurus.semua || kegiatanDiikuti(k, d.saya.ranting); });
   if (!d.pengurus) d.kegiatan.forEach(function (k) { delete k.biaya; });
   return d;
@@ -610,23 +612,24 @@ function segarkanPortal() {
   }).catch(function (e) { if (e.sebab === 'sesi' && sesi.kini && sesi.kini.token === token) keHalamanMasuk(e.message); });
 }
 
+/** Apakah pemakainya sedang mengisi atau membuka sesuatu, jadi halamannya jangan diganti dulu. */
+function sedangMengisi() { return document.querySelector('main form:not([data-ringan])') || adaIsian() || document.querySelector('main details[open]'); }
 function adaIsian() { return [].some.call(document.querySelectorAll('main input, main select, main textarea'), function (i) { return i.value; }); }
 
 /** Menggambar ulang halaman dengan data baru, kecuali kalau pemakainya sedang mengisi sesuatu. */
 let hakTampil = '';
 function segarkan() {
   if (!tabKini) return;
-  const mengisi = document.querySelector('main form:not([data-ringan])') || adaIsian() || document.querySelector('main details[open]');
   // Kalau jabatannya berubah, halaman yang bergantung padanya langsung diganti walaupun sedang dibuka.
-  const kerja = halamanIni(tabKini).kerja;
-  const hakBerubah = (tabKini === 'anggota' || kerja) && hakTampil !== JSON.stringify(data.pengurus);
-  if ((mengisi || kerja) && !hakBerubah) { adaBaru = true; return perbaruiStatus(); }
+  const tetap = halamanIni(tabKini).kerja || tabKini === 'rekap';
+  const hakBerubah = (tabKini === 'anggota' || tetap) && hakTampil !== JSON.stringify(data.pengurus);
+  if ((sedangMengisi() || tetap) && !hakBerubah) { adaBaru = true; return perbaruiStatus(); }
   const pesan = kabarAbsen;
   kabarAbsen = '';
   bukaTab(tabKini, pesan, true);
 }
 
-/** Jadwal hari ini, tagihan, dan masa jabatan dihitung dari tanggal, jadi halamannya digambar ulang kalau harinya berganti. */
+/** Jadwal hari ini, tagihan, dan ulang tahun dihitung dari tanggal, jadi halamannya digambar ulang kalau harinya berganti. */
 let hariTampil = '';
 function gantiHari() {
   if (!tabKini || !data || hariTampil === new Date().toDateString()) return;
@@ -795,15 +798,16 @@ function ambilFormulir(diam) {
   return Promise.resolve(simpanan.isi.formulir);
 }
 
+function terpasang() { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; }
+function diIphone() { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+
 let ajakanPasang = null;
 function panelPasang() {
-  const terpasang = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  if (terpasang) return '';
-  const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (terpasang()) return '';
   return el('section', { kelas: 'panel tumpuk' },
     el('div', {}, el('h2', {}, 'Pasang di HP-mu'),
       el('p', {}, ajakanPasang ? 'Setelah dipasang dan masuk satu kali, aplikasi ini bisa dibuka tanpa internet.'
-        : iphone ? 'Ketuk tombol Bagikan di Safari, lalu pilih Tambah ke Layar Utama. Masuklah dari ikon di layar utama itu, supaya bisa dibuka tanpa internet.'
+        : diIphone() ? 'Ketuk tombol Bagikan di Safari, lalu pilih Tambah ke Layar Utama. Masuklah dari ikon di layar utama itu, supaya bisa dibuka tanpa internet.'
           : 'Buka menu browser, lalu pilih Instal aplikasi atau Tambahkan ke layar utama. Setelah masuk satu kali, aplikasi ini bisa dibuka tanpa internet.')),
     ajakanPasang ? el('div', {}, el('button', {
       kelas: 'tombol', type: 'button', klik: function () {
@@ -837,6 +841,10 @@ function mulaiAplikasi() {
       });
     }
     navigator.serviceWorker.register('sw.js').then(pantauPembaruan).catch(abaikan);
+    navigator.serviceWorker.addEventListener('message', function (ev) {
+      if (ev.data === 'notifikasi' && tabKini && data && (tabKini === 'rekap' || !sedangMengisi())) bukaTab('notifikasi');
+      selaraskanDiam();
+    });
   }
   const diDepan = function () { return !sesi.kini && document.getElementById('depan') && !document.querySelector('main input:focus') && !document.querySelector('main input').value; };
   addEventListener('beforeinstallprompt', function (ev) { ev.preventDefault(); ajakanPasang = ev; if (diDepan()) keHalamanMasuk(); });
@@ -857,15 +865,150 @@ function mulaiAplikasi() {
     data = lengkapi(simpanan.isi.data);
     if (!data.versi) { simpanan.tulis('data', data).catch(abaikan); buangFotoLama(); }
     if (jumlahAntre() && antre().foto) fotoSiap[data.saya.id] = antre().foto;
-    bukaTab('beranda', kabar);
+    // Alamat ini dibuka sw.js kalau notifikasinya diketuk selagi aplikasinya tertutup.
+    bukaTab(/[?&]buka=notifikasi/.test(location.search) ? 'notifikasi' : 'beranda', kabar);
+    if (location.search) history.replaceState(null, '', './');
     selaraskanDiam();
   });
+}
+
+/* ---------- Notifikasi berbunyi ---------- */
+
+/*
+ * Hanya di aplikasi HP. Izinnya diminta setelah tombolnya ditekan, lalu alamat HP ini dititipkan ke server.
+ * Yang membunyikan server (Dering.gs) dan yang menampilkan sw.js, jadi aplikasinya boleh dalam keadaan tertutup.
+ */
+const ALAMAT_APLIKASI = 'https://yopex16.github.io/gen-sixei/';
+const dering = { alamat: '', dicoba: 0 };
+
+/** Pilihan pemilik HP: "hidup", "mati", "nanti" (ajakannya ditutup), atau kosong kalau belum pernah ditanya. */
+function pilihanDering(isi) {
+  try { if (isi) localStorage.setItem('dering', isi); return localStorage.getItem('dering') || ''; } catch (e) { return ''; }
+}
+
+function keadaanDering() {
+  if (!APLIKASI) return 'portal';
+  if (!data || !data.notif) return '';
+  if (!navigator.serviceWorker || !window.PushManager || !window.Notification) return diIphone() && !terpasang() ? 'pasang' : 'tidak bisa';
+  if (Notification.permission === 'denied') return 'diblokir';
+  return Notification.permission === 'granted' && pilihanDering() === 'hidup' ? 'hidup' : 'mati';
+}
+
+function byteDari(b64) {
+  return Uint8Array.from(atob(b64.replace(/-/g, '+').replace(/_/g, '/')), function (c) { return c.charCodeAt(0); });
+}
+
+/** Langganan yang dibuat dengan kunci server lain tidak bisa dibunyikan lagi. */
+function masihBerlaku(l) {
+  const k = l && l.options && l.options.applicationServerKey;
+  return !!l && (!k || String(new Uint8Array(k)) === String(byteDari(data.notif.kunci)));
+}
+
+function pendaftaranSiap() {
+  return Promise.race([navigator.serviceWorker.ready, new Promise(function (_, gagal) { setTimeout(function () { gagal(new Error('Aplikasi belum selesai terpasang. Tutup, buka lagi, lalu coba sekali lagi.')); }, 15000); })]);
+}
+
+/** coba: HP ini langsung dibunyikan sebagai bukti. */
+function daftarkanDering(coba) {
+  const token = sesi.kini.token;
+  return pendaftaranSiap().then(function (reg) {
+    return reg.pushManager.getSubscription().then(function (ada) {
+      if (masihBerlaku(ada)) return ada;
+      return Promise.resolve(ada && ada.unsubscribe()).then(function () {
+        return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: byteDari(data.notif.kunci) });
+      });
+    }).catch(function () { throw new Error('HP ini tidak tersambung ke layanan notifikasi. Periksa internetmu, lalu coba lagi.'); });
+  }).then(function (l) {
+    const j = l.toJSON();
+    return panggil('pasangNotif', { token: token, alamat: j.endpoint, kunci: j.keys.p256dh, rahasia: j.keys.auth, coba: !!coba }, !coba).then(function (h) {
+      dering.alamat = j.endpoint;
+      pilihanDering('hidup');
+      if (data) { data.notif.perangkat = h.perangkat; simpanan.tulis('data', data).catch(abaikan); }
+    });
+  });
+}
+
+function aktifkanDering() {
+  return Promise.resolve(Notification.permission === 'granted' ? 'granted' : Notification.requestPermission()).then(function (izin) {
+    if (izin !== 'granted') throw new Error('Notifikasi belum diizinkan. Ketuk tombolnya lagi, lalu pilih Izinkan.');
+    return daftarkanDering(true);
+  });
+}
+
+function matikanDering() {
+  pilihanDering('mati');
+  return pendaftaranSiap().then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (l) {
+    if (!l) return;
+    return Promise.all([l.unsubscribe(), panggil('matikanNotif', { token: sesi.kini.token, alamat: l.endpoint }).catch(function (e) { if (!e.luring) throw e; })]);
+  });
+}
+
+/** Setelah masuk lagi, ganti password, atau alamatnya diganti browser, HP ini mendaftar ulang sendiri. */
+function pastikanDering() {
+  if (keadaanDering() !== 'hidup') return;
+  pendaftaranSiap().then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (l) {
+    if (l) dering.alamat = l.endpoint;
+    if (!data || masihBerlaku(l) && data.notif.perangkat.indexOf(l.endpoint.slice(-12)) >= 0 || Date.now() - dering.dicoba < 5 * 60 * 1000) return;
+    dering.dicoba = Date.now();
+    return daftarkanDering(false);
+  }).catch(abaikan);
+}
+
+/** Setelah keluar, HP ini tidak boleh lagi menerima notifikasi untuk akun tadi, juga kalau server belum sempat diberi tahu. */
+function lepasLangganan() {
+  dering.alamat = '';
+  dering.dicoba = 0;
+  if (!navigator.serviceWorker || !window.PushManager) return;
+  navigator.serviceWorker.getRegistration().then(function (r) { return r && r.pushManager.getSubscription(); }).then(function (l) { return l && l.unsubscribe(); }).catch(abaikan);
+}
+
+/** ajakan: untuk Beranda, hilang setelah dijawab. Tanpa itu: keadaan dan pengaturannya, di halaman Notifikasi. */
+function panelDering(ajakan) {
+  const k = keadaanDering();
+  if (!k || ajakan && (pilihanDering() || k !== 'mati' && k !== 'pasang')) return '';
+  const galat = el('p', { kelas: 'galat', role: 'alert', hidden: true });
+  const tombol = function (label, kelas, kerja, pesan) {
+    const t = el('button', { kelas: kelas, type: 'button', klik: function () {
+      t.disabled = true;
+      galat.hidden = true;
+      kerja().then(function () { bukaTab(tabKini, pesan, true); }).catch(function (e) {
+        if (e.sebab === 'sesi') return sesiBerakhir(e.message);
+        if (keadaanDering() !== k) return bukaTab(tabKini, '', true);
+        galat.textContent = e.message;
+        galat.hidden = false;
+        t.disabled = false;
+      });
+    } }, label);
+    return t;
+  };
+  const isi = {
+    mati: ['Bunyikan notifikasi di HP ini', 'Pengumuman, kegiatan hari ini, ulang tahun, dan iuran yang sudah dicatat akan berbunyi walaupun aplikasi ini tertutup.',
+      function () { return [tombol('Aktifkan notifikasi', 'tombol', aktifkanDering, 'Notifikasi sudah aktif. HP ini berbunyi sebentar lagi.')]; }],
+    hidup: ['Notifikasi berbunyi di HP ini', 'Kalau tidak terdengar, periksa volume notifikasi dan mode hening HP-mu.', function () {
+      return [tombol('Coba bunyikan', 'tombol polos', function () { return daftarkanDering(true); }, 'Sudah dikirim. HP ini berbunyi sebentar lagi.'),
+        tombol('Matikan', 'tombol polos', matikanDering, 'Notifikasi tidak lagi berbunyi di HP ini.')];
+    }],
+    diblokir: ['Notifikasi diblokir di HP ini', 'Buka pengaturan notifikasi HP, pilih Gen-Sixei atau browser yang kamu pakai, lalu izinkan. Setelah itu buka lagi aplikasi ini.'],
+    pasang: ['Bunyikan notifikasi di iPhone', 'Pasang dulu aplikasinya: ketuk tombol Bagikan di Safari, pilih Tambah ke Layar Utama, lalu masuk dari ikonnya. Perlu iOS 16.4 atau lebih baru.'],
+    'tidak bisa': ['Notifikasi belum bisa berbunyi di sini', 'Buka aplikasi ini dengan Chrome di Android, atau dari ikon layar utama di iPhone dengan iOS 16.4 atau lebih baru.'],
+    portal: ['Mau notifikasinya berbunyi?', 'Pasang aplikasi Gen-Sixei di HP-mu, lalu aktifkan notifikasinya di sana.',
+      function () { return [el('a', { kelas: 'taut', href: ALAMAT_APLIKASI, target: '_blank', rel: 'noopener' }, 'Buka aplikasi Gen-Sixei')]; }]
+  }[k];
+  return el('section', { kelas: 'panel tumpuk', id: 'dering' }, el('div', {}, el('h2', {}, isi[0]), el('p', {}, isi[1])), galat,
+    isi[2] || ajakan ? el('div', { kelas: 'baris' }, isi[2] ? isi[2]() : '',
+      ajakan ? el('button', { kelas: 'tombol polos', type: 'button', klik: function () { pilihanDering('nanti'); document.getElementById('dering').remove(); } }, 'Nanti saja') : '') : '');
 }
 
 /* ---------- Versi dan pembaruan ---------- */
 
 /** Versi yang sedang berjalan ada di atas. bangun.js menyalinnya ke versi.json, yang dibaca aplikasi versi sebelumnya. */
 const RIWAYAT = [
+  { versi: 9, tanggal: '2026-12-26', ringkas: 'Notifikasi bisa berbunyi di HP, dan ada rekap iuran serta kehadiran untuk setiap bulan.', isi: [
+    'Notifikasi berbunyi di HP untuk pengumuman, kegiatan hari ini, ulang tahun, dan iuran yang sudah dicatat. Aktifkan sekali di Beranda atau di halaman Notifikasi.',
+    'Rekap pribadi iuran dan kehadiran, untuk setiap bulan dan sepanjang tahun.',
+    'Pengurus ranting melihat rekap iuran dan kehadiran semua anggota rantingnya. Pengurus cabang melihat rekap kehadiran semua kegiatan cabang dan ranting.',
+    'Pengurus tetap menjabat di aplikasi sampai ada keputusan baru yang dicatat, walaupun tahun selesainya sudah lewat.'
+  ] },
   { versi: 8, tanggal: '2026-12-26', ringkas: 'Konfirmasi hadir di hari kegiatan, riwayat pembayaran iuran, pekerjaan pengurus di Beranda, dan tombol Perbarui aplikasi untuk versi berikutnya.', isi: [
     'Pengurus ranting mengirim broadcast ke anggota rantingnya, pengurus cabang ke semua ranting.',
     'Pengurus menambah kegiatan baru dan memperbarui tanggal, tempat, sasaran, atau biaya kegiatan rencana.',
@@ -1425,11 +1568,11 @@ function muatBeranda(tab, pesan) {
 function keluar(yakin) {
   if (APLIKASI && data && jumlahAntre() && !yakin) return keHalamanYakinKeluar();
   if (APLIKASI && data) simpanan.hapus('antre');
-  const token = sesi.kini && sesi.kini.token;
+  const token = sesi.kini && sesi.kini.token, alamat = dering.alamat;
   data = null;
   Object.keys(fotoSiap).forEach(function (k) { delete fotoSiap[k]; });
   keHalamanMasuk('Kamu sudah keluar.');
-  if (token) panggil('keluar', { token: token }, true).catch(function () { });
+  if (token) panggil('keluar', { token: token, alamat: alamat }, true).catch(function () { });
 }
 
 function tombolKeluar() { return el('button', { type: 'button', klik: function () { keluar(); } }, 'Keluar'); }
@@ -1440,6 +1583,7 @@ const TAB = [['beranda', 'Beranda', tabBeranda], ['kegiatan', 'Kegiatan', tabKeg
 /** Halaman yang tidak ada di menu. induk: menu yang tetap menyala. kerja: hanya untuk pengurus, dan tidak digambar ulang selama dibuka. */
 const HALAMAN_LAIN = {
   notifikasi: { isi: tabNotifikasi },
+  rekap: { isi: tabRekap, induk: 'beranda' },
   tentang: { isi: tabTentang, induk: 'saya' },
   broadcast: { isi: tabBroadcast, induk: 'beranda', kerja: true },
   'isi-kegiatan': { isi: tabIsiKegiatan, induk: 'kegiatan', kerja: true },
@@ -1544,7 +1688,7 @@ function tabBeranda() {
   const semua = function (label, tab) { return el('button', { kelas: 'taut', type: 'button', klik: function () { bukaTab(tab); } }, label); };
   return [
     data.baru ? el('p', { kelas: 'kabar' }, 'Pendaftaranmu menunggu diterima pengurus rantingmu. Setelah itu profil pengurus dan pengumuman rantingmu terbuka.') : '',
-    panelHariIni(), panelKerja(),
+    panelHariIni(), panelDering(true), panelKerja(), panelRekap(),
     el('div', { kelas: 'belah' },
       el('section', { kelas: 'bagian' }, el('h2', {}, 'Pengumuman'),
         data.pengumuman.length ? el('ul', { kelas: 'daftar' }, data.pengumuman.slice(0, 3).map(function (p) {
@@ -1580,7 +1724,8 @@ function panelKerja() {
       pintu('broadcast', 'pesan', 'Kirim broadcast'),
       pintu('isi-kegiatan', 'tambah', 'Tambah kegiatan', function () { dipilih.kegiatan = null; }),
       pintu('daftar-hadir', 'hadir', 'Daftar hadir', function () { dipilih.kegiatan = null; }),
-      data.pengurus.bendahara ? pintu('catat-iuran', 'iuran', 'Catat iuran') : ''));
+      data.pengurus.bendahara ? pintu('catat-iuran', 'iuran', 'Catat iuran') : '',
+      pintu('rekap', 'rekap', data.pengurus.semua ? 'Rekap kehadiran' : 'Rekap anggota')));
 }
 
 function sebutNama(orang) {
@@ -1692,8 +1837,8 @@ function tabNotifikasi(tetapDiTempat) {
   baruDibuka = tetapDiTempat ? baruDibuka.concat(belum) : belum;
   tandaiDibaca(belum);
   const semua = daftarNotifikasi();
-  if (!semua.length) return [el('h1', {}, 'Notifikasi'), el('p', { kelas: 'redup' }, 'Belum ada notifikasi. Pengumuman dan kegiatan dari pengurus akan muncul di sini.')];
-  return [el('h1', {}, 'Notifikasi'), el('ul', { kelas: 'daftar notif' }, semua.map(function (n) {
+  if (!semua.length) return [el('h1', {}, 'Notifikasi'), panelDering(), el('p', { kelas: 'redup' }, 'Belum ada notifikasi. Pengumuman dan kegiatan dari pengurus akan muncul di sini.')];
+  return [el('h1', {}, 'Notifikasi'), panelDering(), el('ul', { kelas: 'daftar notif' }, semua.map(function (n) {
     const baru = baruDibuka.indexOf(n.id) >= 0;
     return el('li', { kelas: baru ? 'baru' : '' }, el('div', { kelas: 'cincin' }, ikon(n.ikon)),
       el('div', { kelas: 'isi' }, el('div', {}, n.judul, baru ? el('span', { kelas: 'tanda' }, ' (baru)') : ''),
@@ -1841,6 +1986,7 @@ function panelPassword() {
         return panggil('gantiPassword', { token: sesi.kini.token, lama: lama.input.value, baru: baru.nilai() }).then(function (h) {
           sesi.simpan({ jenis: 'anggota', token: h.token });
           bukaTab('saya', 'Password sudah diganti.');
+          if (APLIKASI) selaraskanDiam();
         });
       }, [lama].concat(baru.kotak), el('button', { kelas: 'tombol polos', type: 'button', klik: tutup }, 'Batal')));
     lama.input.focus();
@@ -1881,8 +2027,7 @@ function tabAnggota() {
   const p = data.pengurus;
   return [
     el('div', { kelas: 'bagian' }, el('h1', {}, 'Anggota'),
-      el('p', { kelas: 'redup' }, 'Kamu melihat ' + (p.semua ? 'data semua ranting sebagai pengurus cabang' : 'data anggota rantingmu sebagai pengurus ranting') +
-        (p.sampai ? ', sampai masa jabatanmu berakhir di akhir ' + p.sampai : '') + '. Pakai hanya untuk urusan organisasi.'))
+      el('p', { kelas: 'redup' }, 'Kamu melihat ' + (p.semua ? 'data semua ranting sebagai pengurus cabang' : 'data anggota rantingmu sebagai pengurus ranting') + '. Pakai hanya untuk urusan organisasi.'))
   ].concat(daftarTersaring(data.anggota, barisAnggota, true));
 }
 
@@ -1893,7 +2038,7 @@ function tabPengurus() {
   const bagian = function (judul, isi) { return isi.length ? el('section', { kelas: 'bagian' }, el('h2', {}, judul), el('ul', { kelas: 'profil' }, isi.map(kartuPengurus))) : ''; };
   return [
     el('div', { kelas: 'bagian' }, el('h1', {}, 'Pengurus'), el('p', { kelas: 'redup' }, data.anggota.length ? 'Pengurus yang sedang menjabat dari ' + data.saya.ranting + '.'
-      : data.versi ? 'Belum ada pengurus ' + data.saya.ranting + ' yang masa jabatannya tercatat masih berjalan.' : 'Profil pengurus terunduh begitu HP ini tersambung internet.')),
+      : data.versi ? 'Belum ada pengurus ' + data.saya.ranting + ' yang tercatat sedang menjabat.' : 'Profil pengurus terunduh begitu HP ini tersambung internet.')),
     bagian('Pengurus ranting', ranting), bagian('Pengurus cabang dari rantingmu', cabang)
   ];
 }
@@ -1903,6 +2048,8 @@ function kartuPengurus(o) {
 }
 
 function masaTertulis(m) {
+  // Periodenya sudah lewat, tetapi belum ada pengurus baru yang diputuskan.
+  if (m.habis) return 'Masa jabatan ' + (m.mulai && m.mulai !== m.habis ? m.mulai + ' sampai ' : '') + m.habis + ', berlaku sampai ada keputusan baru';
   if (m.mulai && m.sampai) return m.mulai === m.sampai ? 'Masa jabatan ' + m.mulai : 'Masa jabatan ' + m.mulai + ' sampai ' + m.sampai;
   return m.sampai ? 'Menjabat sampai ' + m.sampai : m.mulai ? 'Menjabat sejak ' + m.mulai : '';
 }
@@ -2052,7 +2199,7 @@ function tabIuran() {
     [data.pembayaran.length ? el('section', { kelas: 'panel' }, el('h2', {}, 'Riwayat pembayaran'), el('dl', {}, data.pembayaran.slice().reverse().map(function (b) {
       return el('div', {}, el('dt', {}, [b.tanggal && tanggalIsoTertulis(b.tanggal), b.penerima && 'diterima ' + b.penerima].filter(Boolean).join(', ')), el('dd', {}, bayarTertulis(b)));
     }))) : '',
-    el('div', { kelas: 'bagian' }, el('div', { kelas: 'baris' }, unduh), el('p', { kelas: 'redup' }, 'Kartu PDF dicetak pengurus di AppSheet, jadi bisa tertinggal dari catatan di atas.')), catatan, galat]);
+    el('div', { kelas: 'bagian' }, el('div', { kelas: 'baris' }, unduh, el('button', { kelas: 'tombol polos', type: 'button', klik: function () { bukaTab('rekap'); } }, 'Lihat rekap bulanan')), el('p', { kelas: 'redup' }, 'Kartu PDF dicetak pengurus di AppSheet, jadi bisa tertinggal dari catatan di atas.')), catatan, galat]);
 }
 
 /** Bendahara ranting mencatat uang iuran yang sudah ia terima. */
@@ -2345,7 +2492,7 @@ function kirimHadir(j) {
 
 /* ---------- Pekerjaan pengurus ---------- */
 
-const dipilih = { kegiatan: null };   // kegiatan yang tombolnya ditekan, dipakai halaman Ubah dan Daftar hadir
+const dipilih = { kegiatan: null, masa: '', susun: '' };   // kegiatan yang tombolnya ditekan, dan pilihan terakhir di halaman Rekap
 
 function ganti(wadah, isi) { wadah.replaceChildren.apply(wadah, isi.reduce(function (h, x) { return h.concat(x); }, []).filter(Boolean)); }
 
@@ -2510,6 +2657,207 @@ function isiDaftarHadir(k, tanggal, h) {
   };
   hitung();
   return [el('div', { kelas: 'panel' }, el('strong', {}, jumlah), el('p', { kelas: 'redup' }, 'Catat sendiri anggota yang hadir tetapi tidak memakai aplikasi.')), daftarTersaring(orang, baris)];
+}
+
+/* ---------- Rekap ---------- */
+
+/** "2026-12" untuk sebulan, atau "2026" untuk setahun penuh. */
+function daftarMasa() {
+  const kini = new Date(), hasil = [];
+  for (let t = kini.getFullYear(); t >= Math.max(2026, kini.getFullYear() - 1); t--) {
+    for (let i = t === kini.getFullYear() ? kini.getMonth() : 11; i >= 0; i--) hasil.push([t + '-' + dua(i + 1), BULAN[i] + ' ' + t]);
+    hasil.push([String(t), 'Sepanjang ' + t]);
+  }
+  return hasil;
+}
+
+/** Bulan yang iurannya sudah jatuh tempo dalam masa itu. */
+function bulanMasa(masa) {
+  const satu = masa.length > 4 ? +masa.slice(5) - 1 : -1;
+  return BULAN.map(function (b, i) { return i; }).filter(function (i) { return (satu < 0 || i === satu) && keadaanBulan(+masa.slice(0, 4), i, '') !== 'nanti'; });
+}
+
+/** Pertemuan yang diikuti pemilik akun sampai hari ini, dengan jawabannya. Dihitung di sini, jadi tersedia juga saat offline. */
+function temuSaya(masa) {
+  const jawab = {}, hasil = [];
+  data.hadir.concat((simpanan.isi.antre && simpanan.isi.antre.absen || []).map(function (a) { return { k: a.kode, t: a.tanggal, s: a.status, n: a.nama }; }))
+    .forEach(function (h) { if (h.t.indexOf(masa) === 0) jawab[h.k + '|' + h.t] = h; });
+  data.kegiatan.forEach(function (k) {
+    if (!k.kode || !kegiatanDiikuti(k, data.saya.ranting)) return;
+    pertemuan(k, -1, 800).forEach(function (t) {
+      const kunci = k.kode + '|' + iso(t);
+      if (iso(t).indexOf(masa) !== 0) return;
+      hasil.push({ k: k.kode, n: k.nama, t: iso(t), s: jawab[kunci] ? jawab[kunci].s : '' });
+      delete jawab[kunci];
+    });
+  });
+  // Kehadiran pada tanggal yang jadwalnya kemudian digeser tetap terhitung.
+  return hasil.concat(Object.keys(jawab).map(function (x) { return jawab[x]; }));
+}
+
+/** [{ nama, oleh, temu: [...] }], kegiatan yang terakhir berlangsung di atas. */
+function perKegiatan(temu) {
+  const letak = {}, hasil = [];
+  temu.slice().sort(function (a, b) { return a.t < b.t ? 1 : a.t > b.t ? -1 : a.n.localeCompare(b.n); }).forEach(function (x) {
+    if (!letak[x.k]) hasil.push(letak[x.k] = { nama: x.n, oleh: x.o, temu: [] });
+    letak[x.k].temu.push(x);
+  });
+  return hasil;
+}
+
+const KEHADIRAN = { 'HADIR': 'Hadir', 'TIDAK HADIR': 'Tidak hadir', '': 'Belum tercatat' };
+
+function hitungStatus(temu, s) { return temu.filter(function (x) { return x.s === s; }).length; }
+
+/** "Hadir 2 dari 5 pertemuan" */
+function hadirTertulis(temu) { return 'Hadir ' + hitungStatus(temu, HADIR) + ' dari ' + temu.length + ' pertemuan'; }
+
+/** Pasangan judul dan nilai, dengan keterangan kecil di bawahnya kalau ada. */
+function butir(judul, nilai, ket) { return el('div', {}, el('dt', {}, judul), el('dd', {}, el('strong', {}, nilai), ket ? el('div', {}, ket) : '')); }
+
+function rekapIuranSaya(masa) {
+  const t = data.iuran.filter(function (x) { return x.tahun === masa.slice(0, 4); })[0];
+  if (!t) return ['Belum ada catatan', ''];
+  const belum = bulanMasa(masa).filter(function (i) { return !t.bulan[i].status; });
+  if (masa.length > 4) return belum.length ? ['Belum lunas', data.tarif ? rupiah(data.tarif) : ''] : ['Lunas', ''];
+  return [t.bulan.filter(function (b) { return b.status; }).length + ' dari 12 bulan lunas',
+    belum.length ? 'Belum lunas: ' + sebutBulan(belum.map(function (i) { return { tahun: t.tahun, i: i }; })) + (data.tarif ? ', ' + rupiah(belum.length * data.tarif) : '') : ''];
+}
+
+/** Ringkasan bulan berjalan di Beranda. */
+function panelRekap() {
+  const masa = daftarMasa()[0], temu = temuSaya(masa[0]), iuran = rekapIuranSaya(masa[0]);
+  return el('section', { kelas: 'panel' },
+    el('header', {}, el('h2', {}, 'Rekap ' + masa[1]), el('button', { kelas: 'taut', type: 'button', klik: function () { dipilih.masa = masa[0]; bukaTab('rekap'); } }, 'Lihat rekap')),
+    el('dl', {}, butir('Iuran', iuran[0], iuran[1]), data.baru ? '' : butir('Kehadiran', temu.length ? hadirTertulis(temu) : 'Belum ada pertemuan')));
+}
+
+function rekapSaya(masa, namaMasa) {
+  const iuran = rekapIuranSaya(masa), temu = temuSaya(masa);
+  const bayar = data.pembayaran.filter(function (b) { return b.tanggal.indexOf(masa) === 0; }).reduce(function (n, b) { return n + b.nominal; }, 0);
+  const tidak = hitungStatus(temu, TIDAK_HADIR), kosong = hitungStatus(temu, '');
+  return [
+    el('div', { kelas: 'panel' }, el('dl', { style: 'margin-top:0' },
+      butir('Iuran ' + namaMasa, iuran[0], iuran[1]),
+      butir('Dibayar ' + namaMasa, bayar ? rupiah(bayar) : 'Tidak ada pembayaran'),
+      data.baru ? '' : butir('Kehadiran', temu.length ? hadirTertulis(temu) : 'Belum ada pertemuan', [tidak && tidak + ' tidak hadir', kosong && kosong + ' belum tercatat'].filter(Boolean).join(', ')))),
+    temu.length && !data.baru ? el('ul', { kelas: 'daftar' }, perKegiatan(temu).map(function (g) {
+      if (g.temu.length < 2) return el('li', {}, el('div', { kelas: 'isi' }, el('div', {}, g.nama), el('div', {}, tanggalPanjang(dariIso(g.temu[0].t)))), el('span', {}, KEHADIRAN[g.temu[0].s]));
+      return barisRinci(g.nama, [hadirTertulis(g.temu)], function () {
+        return [el('ul', {}, g.temu.map(function (x) { return el('li', {}, el('span', {}, tanggalPanjang(dariIso(x.t))), el('span', {}, KEHADIRAN[x.s])); }))];
+      });
+    })) : ''
+  ];
+}
+
+function dariIso(v) { const t = v.split('-'); return new Date(+t[0], t[1] - 1, +t[2]); }
+
+/** Baris yang bisa dibuka. Isinya baru dibuat waktu dibuka, supaya daftar panjang tetap ringan. */
+function barisRinci(judul, baris, isi) {
+  const d = el('details', {}, el('summary', {}, el('div', { kelas: 'isi' }, el('div', {}, judul), baris.filter(Boolean).map(function (b) { return el('div', {}, b); }))));
+  d.addEventListener('toggle', function () { if (d.open && d.children.length < 2) d.append(el('div', { kelas: 'rinci' }, isi())); });
+  return el('li', { kelas: 'buka' }, d);
+}
+
+/**
+ * Rekap pribadi untuk semua. Di bawahnya, pengurus ranting melihat iuran dan kehadiran semua anggota rantingnya;
+ * pengurus cabang melihat kehadiran di semua kegiatan cabang dan ranting, tanpa iuran anggota.
+ */
+function tabRekap() {
+  const daftar = daftarMasa(), p = data.pengurus;
+  const nama = function (m) { return daftar.filter(function (d) { return d[0] === m; })[0][1].replace('Sepanjang', 'sepanjang'); };
+  if (!daftar.some(function (d) { return d[0] === dipilih.masa; })) dipilih.masa = daftar[0][0];
+  const masa = isian('Bulan', { pilihan: daftar, value: dipilih.masa, required: true });
+  masa.input.querySelector('option').remove();
+  const saya = el('div', { kelas: 'tumpuk' }), semua = el('div', { kelas: 'tumpuk' });
+  const terunduh = {};   // satu kali ambil untuk semua bulan di tahun yang sama
+  const gambarkan = function () {
+    const m = dipilih.masa = masa.input.value, tahun = m.slice(0, 4);
+    ganti(saya, rekapSaya(m, nama(m)));
+    if (!p) return;
+    if (terunduh[tahun]) return ganti(semua, rekapAnggota(terunduh[tahun], m, nama(m)));
+    ganti(semua, [muatKe('rekap', { tahun: tahun }, function (d) { terunduh[tahun] = d; return rekapAnggota(d, m, nama(m)); })]);
+  };
+  masa.input.addEventListener('change', gambarkan);
+  gambarkan();
+  return [el('h1', {}, 'Rekap'), masa,
+    el('section', { kelas: 'bagian' }, p ? el('h2', {}, 'Rekap saya') : '', saya),
+    p ? el('section', { kelas: 'bagian' }, el('h2', {}, p.semua ? 'Kehadiran di semua kegiatan' : 'Semua anggota ' + data.saya.ranting),
+      el('p', { kelas: 'redup' }, p.semua ? 'Kegiatan cabang dan semua ranting. Rekap iuran anggota hanya terbuka untuk pengurus rantingnya.' : 'Iuran ' + data.saya.ranting + ', serta kehadiran di kegiatan cabang dan ranting.'), semua) : ''];
+}
+
+function rekapAnggota(d, masa, namaMasa) {
+  const dalam = d.temu.map(function (x, i) { return i; }).filter(function (i) { return d.temu[i].t.indexOf(masa) === 0; });
+  const jatuhTempo = bulanMasa(masa);
+  // Untuk setiap anggota: pertemuan yang memang untuknya, ditambah yang ia hadiri di luar itu.
+  const orang = d.anggota.map(function (o) {
+    return Object.assign({}, o, {
+      temu: dalam.map(function (i) {
+        const x = d.temu[i], s = o.h.indexOf(i) >= 0 ? HADIR : o.t.indexOf(i) >= 0 ? TIDAK_HADIR : '';
+        return s || kegiatanDiikuti({ oleh: x.o }, o.ranting) ? { k: x.k, n: x.n, o: x.o, t: x.t, s: s } : null;
+      }).filter(Boolean),
+      belum: o.lunas ? jatuhTempo.filter(function (i) { return o.lunas.indexOf(i) < 0; }) : null
+    });
+  });
+  const seharusnya = orang.reduce(function (n, o) { return n + o.temu.length; }, 0);
+  const hadir = orang.reduce(function (n, o) { return n + hitungStatus(o.temu, HADIR); }, 0);
+  const lunas = orang.filter(function (o) { return o.belum && !o.belum.length; }).length;
+  const kurang = orang.reduce(function (n, o) { return n + (o.belum ? o.belum.length * o.tarif : 0); }, 0);
+  const wadah = el('div', { kelas: 'tumpuk' });
+  const susun = isian('Tampilkan per', { pilihan: [['anggota', 'Anggota'], ['kegiatan', 'Kegiatan']], value: dipilih.susun || 'anggota', required: true });
+  susun.input.querySelector('option').remove();
+  const gambarkan = function () {
+    dipilih.susun = susun.input.value;
+    ganti(wadah, dipilih.susun === 'kegiatan' ? rekapPerKegiatan(d, dalam, orang, namaMasa) : daftarTersaring(orang, function (o) { return barisRekapAnggota(o, masa); }));
+  };
+  susun.input.addEventListener('change', gambarkan);
+  gambarkan();
+  return [
+    el('div', { kelas: 'panel' }, el('dl', { style: 'margin-top:0' },
+      d.masuk ? butir('Iuran ' + namaMasa, lunas + ' dari ' + orang.length + ' anggota lunas', kurang ? 'Belum masuk ' + rupiah(kurang) : '') : '',
+      d.masuk ? butir('Diterima ' + namaMasa, rupiah(masa.length > 4 ? d.masuk[+masa.slice(5) - 1] : d.masuk.reduce(function (a, b) { return a + b; }, 0)), 'Menurut tanggal bayar') : '',
+      butir('Kehadiran', dalam.length ? dalam.length + ' pertemuan' : 'Belum ada pertemuan', seharusnya ? 'Rata-rata ' + Math.round(hadir / seharusnya * 100) + '% anggota hadir' : ''))),
+    susun, wadah
+  ];
+}
+
+function barisRekapAnggota(o, masa) {
+  const sebut = function (daftar) { return sebutBulan(daftar.map(function (i) { return { tahun: masa.slice(0, 4), i: i }; })); };
+  const iuran = !o.belum ? '' : !o.belum.length ? 'Iuran lunas' : masa.length > 4 ? 'Iuran belum lunas, ' + rupiah(o.tarif) : 'Iuran belum lunas ' + o.belum.length + ' bulan, ' + rupiah(o.belum.length * o.tarif);
+  return barisRinci(o.nama, [data.pengurus.semua ? o.ranting : '', iuran, o.temu.length ? hadirTertulis(o.temu) : ''], function () {
+    const daftar = function (s) { return o.temu.filter(function (x) { return x.s === s; }).map(function (x) { return x.n + ' (' + tanggalPanjang(dariIso(x.t), true) + ')'; }).join(', '); };
+    return [el('dl', {}, [
+      ['Jabatan', o.jabatan],
+      ['Iuran lunas', o.lunas && (sebut(o.lunas.slice().sort(function (a, b) { return a - b; })) || 'Belum ada')],
+      ['Iuran belum lunas', o.belum && o.belum.length ? sebut(o.belum) : ''],
+      ['Hadir', daftar(HADIR)], ['Tidak hadir', daftar(TIDAK_HADIR)], ['Belum tercatat', daftar('')]
+    ].filter(function (f) { return f[1]; }).map(function (f) { return el('div', {}, el('dt', {}, f[0]), el('dd', {}, f[1])); }))];
+  });
+}
+
+function rekapPerKegiatan(d, dalam, orang, namaMasa) {
+  if (!dalam.length) return [el('p', { kelas: 'redup' }, 'Belum ada kegiatan bertanggal yang berlangsung ' + (/^s/.test(namaMasa) ? '' : 'pada ') + namaMasa + '.')];
+  const temu = dalam.map(function (i) { return d.temu[i]; });
+  const oleh = temu.map(function (x) { return x.o; }).filter(function (r, i, s) { return r && s.indexOf(r) === i; }).sort();
+  const pilih = isian('Penyelenggara', { pilihan: oleh, kosong: 'Semua penyelenggara' });
+  const ul = el('ul', { kelas: 'daftar' });
+  const siapa = function (x, s) { return orang.filter(function (o) { return o.temu.some(function (y) { return y.k === x.k && y.t === x.t && y.s === s; }); }); };
+  const saring = function () {
+    ganti(ul, perKegiatan(temu.filter(function (x) { return !pilih.input.value || x.o === pilih.input.value; })).map(function (g) {
+      const n = g.temu.reduce(function (j, x) { return j + siapa(x, HADIR).length; }, 0);
+      return barisRinci(g.nama, [g.oleh, g.temu.length > 1 ? g.temu.length + ' pertemuan, rata-rata ' + Math.round(n / g.temu.length) + ' hadir' : tanggalPanjang(dariIso(g.temu[0].t)) + ', ' + n + ' hadir'], function () {
+        return g.temu.map(function (x) {
+          const ada = siapa(x, HADIR);
+          return el('div', {}, el('strong', {}, tanggalPanjang(dariIso(x.t))),
+            el('p', {}, ada.length + ' hadir, ' + siapa(x, TIDAK_HADIR).length + ' tidak hadir, ' + siapa(x, '').length + ' belum tercatat.'),
+            ada.length ? el('p', { kelas: 'redup' }, 'Hadir: ' + ada.map(function (o) { return o.nama; }).join(', ')) : '');
+        });
+      });
+    }));
+  };
+  pilih.input.addEventListener('change', saring);
+  saring();
+  return [oleh.length > 1 ? pilih : '', ul];
 }
 
 /* ---------- Halaman pengurus ---------- */

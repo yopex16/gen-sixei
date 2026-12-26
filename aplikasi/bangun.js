@@ -34,7 +34,7 @@ ganti('<meta charset="utf-8">', `<meta charset="utf-8">
 // Keterangan versi, dibaca aplikasi versi sebelumnya untuk memberi tahu apa yang baru.
 const terbaru = vm.runInNewContext(/const RIWAYAT = (\[[\s\S]*?\n\]);/.exec(skrip)[1])[0];
 
-const lain = ['manifest.webmanifest', 'ikon-192.png', 'ikon-512.png', 'ikon-apel.png'];
+const lain = ['manifest.webmanifest', 'ikon-192.png', 'ikon-512.png', 'ikon-apel.png', 'lencana.png'];
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const versi = lain.reduce((h, b) => h.update(fs.readFileSync(path.join(__dirname, b))), crypto.createHash('sha256').update(html).update(sw)).digest('hex').slice(0, 12);
 
