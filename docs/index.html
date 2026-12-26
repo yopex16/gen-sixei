@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/YBfP3NzQ09hIGOVhM0PWnncVa9opGfHB/UNZa6Q8jo='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-i2B2VSLz6yn/Mce1ZhS5BKAlYOJKSKIJy/lhDGt3cRI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -95,7 +95,7 @@
     .dua .depan { display: grid; }
     .dua .depan strong { font-size: 4rem; }
     .dua .depan span { font-size: 1.125rem; max-width: none; }
-    .dua .depan .logo { width: min(38rem, 46vw); height: min(38rem, 46vw); left: -6rem; top: -6rem; }
+    .dua .depan .logo { width: min(38rem, 46vw, 80vh); height: min(38rem, 46vw, 80vh); left: -5rem; top: -5rem; }
     .dua main { width: 100%; align-self: center; }
   }
 
@@ -716,7 +716,18 @@ function panelDraf() {
 }
 
 function mulaiAplikasi() {
-  if (navigator.serviceWorker) navigator.serviceWorker.register('sw.js').catch(abaikan);
+  if (navigator.serviceWorker) {
+    // Halaman yang tampil berasal dari simpanan. Begitu versi baru selesai terpasang, langsung dipakai,
+    // kecuali anggota sedang mengisi sesuatu; kalau begitu versi baru muncul waktu aplikasi dibuka lagi.
+    if (navigator.serviceWorker.controller) {
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        const mengisi = document.querySelector('main input:focus') ||
+          [].some.call(document.querySelectorAll('main input, main select'), function (i) { return i.value; });
+        if (!mengisi && !berjalan) location.reload();
+      });
+    }
+    navigator.serviceWorker.register('sw.js').catch(abaikan);
+  }
   const diDepan = function () { return !sesi.kini && document.getElementById('depan') && !document.querySelector('main input:focus') && !document.querySelector('main input').value; };
   addEventListener('beforeinstallprompt', function (ev) { ev.preventDefault(); ajakanPasang = ev; if (diDepan()) keHalamanMasuk(); });
   addEventListener('online', function () { luring = false; if (diDepan()) keHalamanMasuk(); selaraskanDiam(); });
