@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-B4Y022iHEx/12OTTep8cAasyLULhVzQuXYoHbdZU2E8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EDexBm4Ado61c3lQDSk5KQLMoxtzcTHgSs3hgx4xwaE='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -324,6 +324,24 @@
   .per-bagian > li { display: grid; grid-template-columns: 1fr auto; gap: .25rem 1rem; align-items: end; align-content: end; }
   .per-bagian .batang { grid-column: 1 / -1; margin: 0; height: .6rem; }
   .per-bagian small { grid-column: 1 / -1; color: var(--redup); font-size: .875rem; }
+  /* Batang tubuh anggaran: tiga kolom supaya terbaca di HP. Kode di atas uraiannya, persentase di bawah realisasinya. */
+  .anggaran { width: 100%; border-collapse: collapse; font-size: .9375rem; line-height: 1.35; font-variant-numeric: tabular-nums; }
+  .anggaran th, .anggaran td { text-align: right; vertical-align: top; padding: .55rem 0 .55rem .6rem; border-top: 1px solid var(--garis); font-weight: 400; }
+  .anggaran th:first-child, .anggaran td:first-child { text-align: left; padding-left: 0; overflow-wrap: anywhere; }
+  .anggaran thead th { border-top: 0; padding-top: 0; color: var(--redup); font-size: .875rem; vertical-align: bottom; }
+  .anggaran small { display: block; color: var(--redup); font-size: .8125rem; }
+  .anggaran .kelompok > *, .anggaran tfoot > tr > * { font-weight: 650; }
+  .anggaran .kelompok > * { padding-top: 1.1rem; border-top-color: #a9b3d2; }
+  .anggaran .kelompok small { font-weight: 400; }
+  .anggaran tfoot > tr > * { border-top: 2px solid var(--utama); }
+  .anggaran .ket > td { border-top: 0; padding: 0 0 .6rem; color: var(--redup); white-space: pre-line; }
+  .anggaran .ket .lebih { color: var(--bahaya); font-weight: 600; }
+  @media (min-width: 48rem) { .anggaran thead th + th { width: 9rem; } }
+  .per-bagian.lepas { border: 0; padding: 0; }
+  .batang .lebih { background: var(--bahaya); }
+  .hitung-anggaran { position: sticky; bottom: calc(4.2rem + env(safe-area-inset-bottom)); z-index: 1; background: var(--malam); color: #fff; border-radius: 10px; padding: .55rem .85rem; display: flex; flex-wrap: wrap; gap: .1rem 1.25rem; font-variant-numeric: tabular-nums; font-size: .9375rem; }
+  @media (min-width: 48rem) { .hitung-anggaran { bottom: .75rem; } }
+  .isian .taut { min-height: 2.5rem; padding: .35rem 0; justify-self: start; }
   fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: .6rem; }
   fieldset legend { font-weight: 600; font-size: 1rem; padding: 0; margin-bottom: .5rem; }
   .sektor { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); }
@@ -416,6 +434,7 @@ const IKON = {
   unduh: 'M12 4v11M7.5 11L12 15.5 16.5 11M5 20h14',
   rekap: 'M3.5 20h17M6.5 16.5v-5M12 16.5V5M17.5 16.5v-8',
   daftar: 'M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1',
+  anggaran: 'M6 4h12a1 1 0 0 1 1 1v15H7a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1zM9 8.5h6M9 12h6M9 15.5h3',
   cari: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.3 15.3L20 20'
 };
 function ikon(nama) {
@@ -1124,6 +1143,12 @@ function panelDering(ajakan) {
 
 /** Versi yang sedang berjalan ada di atas. bangun.js menyalinnya ke versi.json, yang dibaca aplikasi versi sebelumnya. */
 const RIWAYAT = [
+  { versi: 17, tanggal: '2026-12-27', ringkas: 'Pengurus melihat realisasi batang tubuh anggaran cabang dan rantingnya.', isi: [
+    'Halaman Realisasi anggaran di Beranda pengurus menunjukkan yang dianggarkan, realisasinya, dan persentasenya untuk setiap kode mata anggaran.',
+    'Ketua, sekretaris, dan bendahara mengisi jumlah yang dianggarkan di jenjangnya sendiri. Pengurus lain melihat.',
+    'Belanja yang melebihi anggarannya diberi tanda.',
+    'Kode catatan kas yang baru mengikuti PO III 2024: kolekta cabang masuk Bidang III, iuran tahun lalu menjadi tunggakan, dan belanja dirinci per bidang. Catatan lama tidak diubah.'
+  ] },
   { versi: 16, tanggal: '2026-12-26', ringkas: 'Kegiatan punya tahun anggaran sendiri, terpisah dari tanggal pelaksanaannya.', isi: [
     'Waktu menambah kegiatan, pengurus memilih tahun anggarannya, mulai 2026.',
     'Kegiatan yang dilaksanakan setelah tahun anggarannya lewat tetap dihitung sebagai realisasi tahun anggaran itu. Uangnya dicatat pada tanggal sebenarnya.',
@@ -1862,7 +1887,9 @@ const HALAMAN_LAIN = {
   'isi-kegiatan': { isi: tabIsiKegiatan, induk: 'kegiatan', kerja: true },
   'isi-pelaksanaan': { isi: tabIsiPelaksanaan, induk: 'kegiatan', kerja: true },
   'daftar-hadir': { isi: tabDaftarHadir, induk: 'kegiatan', kerja: true },
-  'catat-iuran': { isi: tabCatatIuran, induk: 'iuran', kerja: true }
+  'catat-iuran': { isi: tabCatatIuran, induk: 'iuran', kerja: true },
+  anggaran: { isi: tabAnggaran, induk: 'beranda', kerja: true },
+  'isi-anggaran': { isi: tabIsiAnggaran, induk: 'beranda', kerja: true }
 };
 
 function halamanIni(nama) {
@@ -2000,7 +2027,8 @@ function panelKerja() {
       pintu('isi-pelaksanaan', 'rekap', 'Isi pelaksanaan', function () { dipilih.kegiatan = null; dipilih.pelaksanaan = null; }),
       pintu('daftar-hadir', 'hadir', 'Daftar hadir', function () { dipilih.kegiatan = null; dipilih.tanggal = ''; }),
       data.pengurus.bendahara ? pintu('catat-iuran', 'iuran', 'Catat iuran') : '',
-      pintu('rekap', 'daftar', data.pengurus.semua ? 'Rekap kehadiran' : 'Rekap anggota')));
+      pintu('rekap', 'daftar', data.pengurus.semua ? 'Rekap kehadiran' : 'Rekap anggota'),
+      pintu('anggaran', 'anggaran', 'Realisasi anggaran', function () { dipilih.unit = ''; dipilih.hasilAnggaran = null; })));
 }
 
 function sebutNama(orang) {
@@ -3497,7 +3525,7 @@ function kirimHadir(j) {
 
 /* ---------- Pekerjaan pengurus ---------- */
 
-const dipilih = { kegiatan: null, pelaksanaan: null, tanggal: '', masa: '', susun: '', kelompok: '', ranting: '', tahun: '', cari: '' };   // kegiatan dan tanggal yang tombolnya ditekan, dan pilihan terakhir di halaman Rekap
+const dipilih = { kegiatan: null, pelaksanaan: null, tanggal: '', masa: '', susun: '', kelompok: '', ranting: '', tahun: '', cari: '', unit: '', tahunAnggaran: '', anggaran: null, hasilAnggaran: null };   // kegiatan dan tanggal yang tombolnya ditekan, dan pilihan terakhir di halaman Rekap
 
 function ganti(wadah, isi) { wadah.replaceChildren.apply(wadah, isi.reduce(function (h, x) { return h.concat(x); }, []).filter(Boolean)); }
 
@@ -4308,6 +4336,171 @@ function rekapSaya(masa, namaMasa) {
       });
     })) : ''
   ];
+}
+
+/* ---------- Realisasi anggaran ---------- */
+
+/** "II.7.03" ada di bagian "II.7". */
+function bagianKode(kode) { return kode.split('.').slice(0, 2).join('.'); }
+
+function jumlahKode(isi, awalan) {
+  return Object.keys(isi).reduce(function (n, k) { return k === awalan || k.indexOf(awalan + '.') === 0 ? n + isi[k] : n; }, 0);
+}
+
+function angkaRibuan(n) { return new Intl.NumberFormat('id-ID').format(n); }
+
+/** Batang tubuh anggaran cabang atau ranting: yang dianggarkan dan realisasinya per kode. Hanya untuk pengurus. */
+function tabAnggaran() {
+  const wadah = el('div', {});
+  const muat = function (tahun) { ganti(wadah, [muatKe('anggaran', { tahun: tahun }, function (d) { return isiAnggaran(d, muat); })]); };
+  const h = dipilih.hasilAnggaran;     // baru saja disimpan, jadi tidak perlu diambil lagi
+  dipilih.hasilAnggaran = null;
+  if (h) wadah.append(el('div', { kelas: 'tumpuk muatan' }, isiAnggaran(h, muat)));
+  else muat(dipilih.tahunAnggaran);
+  return [
+    el('div', { kelas: 'bagian' }, el('h1', {}, 'Realisasi anggaran'), el('p', { kelas: 'redup' }, 'Batang tubuh anggaran menurut PO III AMGPM. Realisasi dihitung dari catatan Transaksi, pada tahun uangnya masuk atau keluar.')),
+    wadah
+  ];
+}
+
+function isiAnggaran(d, muat) {
+  const nama = d.unit.map(function (u) { return u.nama; });
+  if (nama.indexOf(dipilih.unit) < 0) dipilih.unit = nama[0];
+  dipilih.tahunAnggaran = d.tahun;
+  const daftarnya = [];
+  for (let t = TAHUN_ANGGARAN_AWAL; t <= d.sampai; t++) daftarnya.push(String(t));
+  const tahun = isian('Tahun anggaran', { pilihan: daftarnya, value: String(d.tahun), required: true });
+  tahun.input.querySelector('option').remove();
+  tahun.input.addEventListener('change', function () { muat(tahun.input.value); });
+  const isi = el('div', { kelas: 'tumpuk' });
+  const gambarkan = function () { ganti(isi, batangTubuh(d, d.unit.filter(function (u) { return u.nama === dipilih.unit; })[0])); };
+  const unit = isian('Anggaran milik', { pilihan: nama, value: dipilih.unit, required: true });
+  unit.input.querySelector('option').remove();
+  unit.input.addEventListener('change', function () { dipilih.unit = unit.input.value; gambarkan(); });
+  gambarkan();
+  return [el('div', { kelas: 'grid' }, unit, tahun), isi];
+}
+
+function batangTubuh(d, u) {
+  const masuk = jumlahKode(u.realisasi, 'I'), keluar = jumlahKode(u.realisasi, 'II');
+  const ada = Object.keys(u.anggaran).length, milik = d.unit[0].nama === u.nama;
+  const isikan = u.boleh ? el('div', {}, el('button', { kelas: 'tombol', type: 'button', klik: function () { dipilih.anggaran = { d: d, u: u }; bukaTab('isi-anggaran'); } }, (ada ? 'Ubah' : 'Isi') + ' anggaran ' + d.tahun))
+    : milik ? el('p', { kelas: 'redup' }, 'Jumlah yang dianggarkan diisi ketua, sekretaris, atau bendahara ' + u.nama + '.') : '';
+  if (!ada && !masuk && !keluar) return [el('p', {}, 'Belum ada anggaran dan catatan kas ' + u.nama + ' di tahun ' + d.tahun + '.'), isikan];
+  const baris = function (judul, jumlah, awalan) {
+    const batas = jumlahKode(u.anggaran, awalan), lebih = awalan === 'II' && jumlah > batas;
+    return el('li', {}, el('span', {}, judul), el('strong', {}, batas ? persenDari(jumlah, batas) : ''),
+      el('div', { kelas: 'batang', 'aria-hidden': 'true' }, el('span', { kelas: lebih ? 'lebih' : '', style: 'width:' + (batas ? Math.min(100, jumlah / batas * 100) : 0) + '%' })),
+      el('small', {}, rupiah(jumlah) + (batas ? ' dari ' + rupiah(batas) + ' yang dianggarkan' : ', belum dianggarkan')));
+  };
+  return [
+    el('section', { kelas: 'panel tumpuk' }, el('ul', { kelas: 'per-bagian lepas' }, baris('Pendapatan', masuk, 'I'), baris('Belanja', keluar, 'II')),
+      el('p', {}, 'Selisih pendapatan dan belanja yang tercatat: ', el('strong', {}, (masuk < keluar ? 'kurang ' : '') + rupiah(Math.abs(masuk - keluar))))),
+    isikan, tabelAnggaran(d, u, 'I', 'Pendapatan'), tabelAnggaran(d, u, 'II', 'Belanja'),
+    u.lewat ? el('p', { kelas: 'redup' }, u.lewat + ' catatan Transaksi sebesar ' + rupiah(u.lewatJumlah) + ' belum dihitung karena tanggal atau jenisnya kosong.') : ''
+  ];
+}
+
+/** Satu tabel untuk pendapatan atau belanja. Kode yang masih kosong disembunyikan sampai diminta. */
+function tabelAnggaran(d, u, awalan, judul) {
+  const uraian = {}, dalam = d.mata.filter(function (m) { return m[0].split('.')[0] === awalan; });
+  d.mata.forEach(function (m) { uraian[m[0]] = m[1]; });
+  const sel = function (n) { return el('td', {}, n === undefined ? '-' : angkaRibuan(n)); };
+  const persen = function (r, a) { return r && a ? el('small', {}, persenDari(r, a)) : ''; };
+  const baris = function (kode, nama, a, r, kelas) {
+    const lebih = awalan === 'II' && a !== undefined && r > a, tanpa = !!kode && !!r && a === undefined, ket = u.penjelasan[kode];
+    const kosong = !a && !r && !ket && !kelas;
+    const tr = [el('tr', { kelas: kelas || '' }, el('th', { scope: 'row' }, kode ? el('small', {}, kode) : '', nama), sel(a), el('td', {}, angkaRibuan(r || 0), persen(r, a)))];
+    if (kelas !== 'kelompok' && (lebih || tanpa || ket)) {
+      tr.push(el('tr', { kelas: 'ket' }, el('td', { colSpan: 3 }, lebih ? el('div', { kelas: 'lebih' }, 'Melebihi anggaran ' + rupiah(r - a) + '.') : tanpa ? el('div', { kelas: 'tanda' }, 'Belum dianggarkan.') : '', ket || '')));
+    }
+    tr.kosong = kosong;
+    return tr;
+  };
+  const badan = dalam.filter(function (m) { return bagianKode(m[0]) === m[0]; }).map(function (g) {
+    const pos = dalam.filter(function (m) { return m[0].indexOf(g[0] + '.') === 0; }), punya = function (isi, k) { return Object.prototype.hasOwnProperty.call(isi, k) ? isi[k] : undefined; };
+    const satuan = (pos.length ? pos : [g]).map(function (m) { return baris(m[0], m[1], punya(u.anggaran, m[0]), u.realisasi[m[0]]); });
+    // Belanja bidang yang kegiatannya tidak dikenali tetap terhitung di bagiannya.
+    if (pos.length && u.realisasi[g[0]]) satuan.push(baris('', awalan === 'II' ? 'Belum dirinci per pos' : 'Belum dirinci', undefined, u.realisasi[g[0]]));
+    const kepala = pos.length > 1 ? baris(g[0], g[1], jumlahKode(u.anggaran, g[0]) || undefined, jumlahKode(u.realisasi, g[0]), 'kelompok') : [];
+    return { el: el('tbody', {}, kepala, [].concat.apply([], satuan)), satuan: satuan };
+  });
+  if (u.realisasi[awalan]) badan.push({ el: el('tbody', {}, baris('', 'Belum berkode', undefined, u.realisasi[awalan])), satuan: [[]] });
+  const kosong = badan.reduce(function (n, b) { return n + b.satuan.filter(function (x) { return x.kosong; }).length; }, 0);
+  const saring = function (semua) {
+    badan.forEach(function (b) {
+      b.satuan.forEach(function (x) { if (x.kosong) x[0].hidden = !semua; });
+      b.el.hidden = !semua && b.satuan.every(function (x) { return x.kosong; });
+    });
+    tombol.textContent = semua ? 'Sembunyikan kode yang kosong' : 'Tampilkan ' + kosong + ' kode yang kosong';
+    tombol.setAttribute('aria-expanded', String(semua));
+  };
+  const tombol = el('button', { kelas: 'taut', type: 'button', klik: function () { saring(tombol.getAttribute('aria-expanded') !== 'true'); } });
+  saring(false);
+  return el('section', { kelas: 'panel tumpuk' }, el('div', {}, el('h2', {}, judul), el('p', { kelas: 'redup' }, 'Angka dalam rupiah.')),
+    el('table', { kelas: 'anggaran' },
+      el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Uraian'), el('th', { scope: 'col' }, 'Dianggarkan'), el('th', { scope: 'col' }, 'Realisasi'))),
+      badan.map(function (b) { return b.el; }),
+      el('tfoot', {}, baris('', 'Jumlah ' + judul.toLowerCase(), jumlahKode(u.anggaran, awalan) || undefined, jumlahKode(u.realisasi, awalan), 'jumlah'))),
+    kosong ? el('div', {}, tombol) : '');
+}
+
+/** Kotak rupiah yang titik ribuannya muncul selama diketik. */
+function isianRupiah(label, nilai) {
+  const k = isian(label, { type: 'text', inputMode: 'numeric', autocomplete: 'off', maxLength: 15, value: nilai === undefined ? '' : angkaRibuan(nilai) });
+  k.angka = function () { return k.input.value.replace(/\D/g, ''); };
+  k.input.addEventListener('input', function () {
+    const kanan = k.input.value.slice(k.input.selectionStart).replace(/\D/g, '').length, n = k.angka().replace(/^0+(?=\d)/, '');
+    const baru = n ? angkaRibuan(+n) : '';
+    if (baru === k.input.value) return;
+    k.input.value = baru;
+    let i = baru.length;
+    for (let sisa = kanan; sisa > 0 && i > 0; i--) if (/\d/.test(baru.charAt(i - 1))) sisa--;
+    k.input.setSelectionRange(i, i);
+  });
+  return k;
+}
+
+/** Ketua, sekretaris, dan bendahara mengisi jumlah yang dianggarkan untuk jenjangnya sendiri. */
+function tabIsiAnggaran() {
+  const a = dipilih.anggaran, d = a.d, u = a.u, kunci = kunciBaru(), kotak = {}, ket = {};
+  let dasar = u.versi;
+  const hitungan = el('div', { kelas: 'hitung-anggaran', role: 'status' });
+  const jumlah = function (awalan) { return Object.keys(kotak).reduce(function (n, k) { return k.split('.')[0] === awalan ? n + Number(kotak[k].angka()) : n; }, 0); };
+  const hitung = function () {
+    const m = jumlah('I'), k = jumlah('II');
+    ganti(hitungan, [el('span', {}, 'Pendapatan ' + rupiah(m)), el('span', {}, 'Belanja ' + rupiah(k)), el('span', {}, m === k ? 'Seimbang' : (m > k ? 'Lebih ' : 'Kurang ') + rupiah(Math.abs(m - k)))]);
+  };
+  const isianPos = function (m) {
+    const k = kotak[m[0]] = isianRupiah(m[0] + ' ' + m[1], u.anggaran[m[0]]);
+    if (/^II?\.1\./.test(m[0])) k.append(el('small', {}, 'Isi sisa kas tahun lalu yang sebenarnya. Jumlah ini langsung dihitung sebagai realisasi.'));
+    const p = ket[m[0]] = isian('Penjelasan ' + m[0], { rows: 3, maxLength: 300, value: u.penjelasan[m[0]] || '' });
+    p.hidden = !u.penjelasan[m[0]];
+    const buka = el('button', { kelas: 'taut', type: 'button', hidden: !p.hidden, 'aria-label': 'Tambah penjelasan ' + m[0], klik: function () { p.hidden = false; buka.hidden = true; p.input.focus(); } }, 'Tambah penjelasan');
+    k.append(buka);
+    return el('div', { kelas: 'bagian' }, k, p);
+  };
+  const bagian = d.mata.filter(function (m) { return bagianKode(m[0]) === m[0]; }).map(function (g) {
+    const pos = d.mata.filter(function (m) { return m[0].indexOf(g[0] + '.') === 0; });
+    return [g[0], el('section', { kelas: 'panel tumpuk' }, el('h3', {}, g[0] + ' ' + g[1]), el('div', { kelas: 'grid' }, (pos.length ? pos : [g]).map(isianPos)))];
+  });
+  const jenis = function (awalan) { return bagian.filter(function (b) { return b[0].indexOf(awalan) === 0; }).map(function (b) { return b[1]; }); };
+  const f = formulir('Simpan anggaran', function () {
+    const isi = {};
+    Object.keys(kotak).forEach(function (k) { isi[k] = { n: kotak[k].angka(), p: ket[k].input.value }; });
+    return panggil('simpanAnggaran', { token: sesi.kini.token, tahun: d.tahun, isi: isi, dasar: dasar, kunci: kunci }).then(function (h) {
+      dipilih.hasilAnggaran = h;
+      dipilih.unit = u.nama;
+      bukaTab('anggaran', 'Anggaran ' + u.nama + ' tahun ' + d.tahun + ' sudah disimpan.');
+    }).catch(function (e) {
+      // Halaman sebelumnya diambil ulang, supaya angka pengurus lain terlihat waktu kembali ke sana.
+      if (e.sebab === 'berubah') { dasar = ''; jejak.forEach(function (h) { if (h.tab === 'anggaran') delete h.isi; }); }
+      throw e;
+    });
+  }, [].concat(el('h2', {}, 'Pendapatan'), jenis('I.'), el('h2', {}, 'Belanja'), jenis('II.'), hitungan), el('button', { kelas: 'tombol polos', type: 'button', klik: function () { balik('anggaran'); } }, 'Batal'));
+  f.addEventListener('input', hitung);
+  hitung();
+  return [el('div', { kelas: 'bagian' }, el('h1', {}, 'Anggaran ' + d.tahun), el('p', {}, u.nama + '. Isi sesuai anggaran yang sudah ditetapkan. Kode yang tidak dianggarkan dibiarkan kosong.')), f];
 }
 
 function dariIso(v) { const t = v.split('-'); return new Date(+t[0], t[1] - 1, +t[2]); }
