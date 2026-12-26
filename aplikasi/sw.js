@@ -5,7 +5,7 @@
  * menunggu sampai anggota menekan Perbarui, atau sampai aplikasinya ditutup dan dibuka lagi.
  */
 const VERSI = 'gen-sixei-__VERSI__';
-const BERKAS = ['./', 'versi.json', 'manifest.webmanifest', 'ikon-192.png', 'ikon-512.png', 'ikon-apel.png'];
+const BERKAS = ['./', 'versi.json', 'manifest.webmanifest', 'ikon-192.png', 'ikon-512.png', 'ikon-apel.png', 'lencana.png'];
 
 self.addEventListener('install', function (ev) {
   ev.waitUntil(caches.open(VERSI).then(function (c) {
@@ -28,6 +28,30 @@ self.addEventListener('activate', function (ev) {
       .map(function (n) { return caches.delete(n); }));
   }).then(function () { return self.clients.claim(); }));
 });
+
+/* Isinya sudah dibuka browser dengan kunci milik HP ini. Notifikasi dengan tanda yang sama saling menggantikan. */
+self.addEventListener('push', function (ev) {
+  let p = {};
+  try { p = ev.data.json(); } catch (e) { /* tetap ditampilkan, karena browser mewajibkannya */ }
+  ev.waitUntil(Promise.all([
+    self.registration.showNotification(p.judul || 'Gen-Sixei', {
+      body: p.isi || 'Buka aplikasi untuk membacanya.', icon: 'ikon-192.png', badge: 'lencana.png', lang: 'id',
+      tag: p.tanda || 'gen-sixei', renotify: true, vibrate: [200, 100, 200]
+    }),
+    jendela().then(function (w) { w.forEach(function (j) { j.postMessage('selaras'); }); })
+  ]));
+});
+
+self.addEventListener('notificationclick', function (ev) {
+  ev.notification.close();
+  ev.waitUntil(jendela().then(function (w) {
+    if (!w.length) return self.clients.openWindow('./?buka=notifikasi');
+    w[0].postMessage('notifikasi');
+    return w[0].focus();
+  }));
+});
+
+function jendela() { return self.clients.matchAll({ type: 'window', includeUncontrolled: true }); }
 
 self.addEventListener('fetch', function (ev) {
   const r = ev.request;
