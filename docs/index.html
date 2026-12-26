@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/j1nceOX8H6LyT59EcuFdk4b/g8MdBLzP1yN7FocHY0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mHIgDi+LxjbHlKFdJFBa2wL2VbHFYO9/0TqaR4wGrSQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -247,6 +247,7 @@
   .kotak { display: inline-grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem; padding: 0 .3rem; border: 1px solid #a9b3d2; border-radius: 8px; background: var(--kertas); color: var(--utama-gelap); font: 650 1rem/1 var(--judul); }
   button.kotak { cursor: pointer; }
   button.kotak:hover { border-color: var(--utama); }
+  .kotak small { font: 600 .75rem/1 var(--judul); margin-top: .1rem; }
   .kotak.terisi { background: var(--baik); border-color: var(--baik); color: #fff; }
   .kotak.lewat { background: var(--jingga-muda); border-color: #e3b877; color: var(--jingga-tua); }
   .kotak.kini { outline: 2px solid var(--utama); outline-offset: 1px; }
@@ -257,6 +258,8 @@
   .hari button { background: var(--kertas); border: 1px solid #a9b3d2; border-radius: 8px; padding: 0; min-height: 2.75rem; color: var(--utama); font-weight: 600; cursor: pointer; }
   .hari button:hover { border-color: var(--utama); }
   .hari button[aria-pressed=true] { background: var(--utama); border-color: var(--utama); color: #fff; }
+  .dokumentasi { margin-top: .5rem; }
+  .dokumentasi img { display: block; max-width: 100%; max-height: 24rem; border-radius: 10px; }
   .titik { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: center; }
   /* Halaman Kegiatan: pilihan cabang atau ranting, kotak cari, dan gambar pencapaiannya. */
   .ruas { display: flex; background: var(--utama-muda); border-radius: 10px; padding: .25rem; gap: .25rem; max-width: 30rem; }
@@ -286,6 +289,8 @@
   .centang legend { font-weight: 600; font-size: .9375rem; padding: 0; margin-bottom: .4rem; }
   .centang label { display: flex; align-items: center; gap: .55rem; border: 1px solid #a9b3d2; border-radius: 8px; padding: .3rem .7rem; min-height: 2.75rem; cursor: pointer; }
   .centang label:has(:checked) { background: var(--utama-muda); border-color: var(--utama); font-weight: 600; }
+  .centang.orang { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+  .centang.orang small { display: block; font-weight: 400; }
   .centang input { width: 1.15rem; height: 1.15rem; min-height: 0; accent-color: var(--utama); flex: none; }
 
   .pembaruan { background: var(--jingga); color: var(--malam); padding-top: env(safe-area-inset-top); }
@@ -499,7 +504,7 @@ const simpanan = {
 /** Dipanggil setiap kali keluar atau sesi berakhir. Perubahan yang belum terkirim dibiarkan, supaya tidak hilang diam-diam. */
 function hapusDataHp() {
   data = null;
-  Object.keys(fotoSiap).forEach(function (k) { delete fotoSiap[k]; });
+  [fotoSiap, fotoTerbuka].forEach(function (f) { Object.keys(f).forEach(function (k) { delete f[k]; }); });
   lepasLangganan();
   simpanan.hapus(Object.keys(simpanan.isi).filter(function (n) { return /^(sesi|data|pada|kartu|dibaca|foto:.*)$/.test(n); }));
 }
@@ -1072,6 +1077,15 @@ function panelDering(ajakan) {
 
 /** Versi yang sedang berjalan ada di atas. bangun.js menyalinnya ke versi.json, yang dibaca aplikasi versi sebelumnya. */
 const RIWAYAT = [
+  { versi: 13, tanggal: '2026-12-26', ringkas: 'Kegiatan bisa berlangsung beberapa hari atau serentak di beberapa tempat, dan setiap pelaksanaan bisa punya titik peta serta foto.', isi: [
+    'Kegiatan yang berlangsung beberapa hari, misalnya 3 hari, diisi dan dihitung setiap harinya.',
+    'Kegiatan yang serentak di beberapa ranting punya catatan sendiri untuk setiap tempat, lengkap dengan pengurus yang bertugas.',
+    'Kalau dua pengurus mengisi catatan yang sama, isian yang pertama tidak tertimpa tanpa diberi tahu.',
+    'Waktu menambah kegiatan, nama program dipilih dari daftar atau ditambah baru.',
+    'Waktu mengisi pelaksanaan, pengurus bisa mengambil titik peta dari GPS dan memasang satu foto dokumentasi.',
+    'Anggota melihat titik peta untuk pelaksanaan hari ini dan yang akan datang.',
+    'Foto dan titik peta yang sudah lewat hanya terlihat oleh pengurus.'
+  ] },
   { versi: 12, tanggal: '2026-12-26', ringkas: 'Halaman Kegiatan punya gambar pencapaian, kotak cari, dan pilihan kegiatan cabang atau ranting.', isi: [
     'Pencapaian semua kegiatan tampil sebagai gambar, juga menurut bidang atau ranting.',
     'Kegiatan bisa dicari dari nama, bidang, tempat, hari, atau bulannya.',
@@ -1690,12 +1704,12 @@ function keHalamanKodeBaru(ke, kiriman) {
 }
 
 /** Foto dikecilkan di HP pengunjung, jadi hemat kuota dan data lokasi di dalam foto tidak ikut terkirim. */
-function kecilkanFoto(berkas) {
+function kecilkanFoto(berkas, sisi) {
   return new Promise(function (berhasil, gagal) {
     const url = URL.createObjectURL(berkas);
     const g = new Image();
     g.onload = function () {
-      const skala = Math.min(1, 900 / Math.max(g.naturalWidth, g.naturalHeight));
+      const skala = Math.min(1, (sisi || 900) / Math.max(g.naturalWidth, g.naturalHeight));
       const k = el('canvas', { width: Math.round(g.naturalWidth * skala), height: Math.round(g.naturalHeight * skala) });
       const c = k.getContext('2d');
       c.fillStyle = '#fff';
@@ -1759,7 +1773,7 @@ function keluar(yakin) {
   if (APLIKASI && data) simpanan.hapus('antre');
   const token = sesi.kini && sesi.kini.token, alamat = dering.alamat;
   data = null;
-  Object.keys(fotoSiap).forEach(function (k) { delete fotoSiap[k]; });
+  [fotoSiap, fotoTerbuka].forEach(function (f) { Object.keys(f).forEach(function (k) { delete f[k]; }); });
   keHalamanMasuk('Kamu sudah keluar.');
   if (token) panggil('keluar', { token: token, alamat: alamat }, true).catch(function () { });
 }
@@ -2601,7 +2615,14 @@ function polaWaktu(teks) {
   return f && Object.assign(f, { hari: hari, ke: ke, tanggal: tanggal });
 }
 
-/** Bulan yang disebut: { rentang: [hari pertama, hari terakhir], tepat: tanggalnya disebut }, { daftar: [{ a, z, h }] }, atau null. h diisi kalau tanggalnya disebut. */
+/** Berapa hari satu kali kegiatan berlangsung: "3 hari" atau "selama 3 hari". "Setiap 3 hari" dan "3 hari sekali" bukan itu. */
+function lamaWaktu(teks) {
+  const t = bakuWaktu(teks), pola = /(setiap )?\b(\d{1,2}) hari\b(?! (?:setiap )?\d+ kali| (?:sebelum|sesudah|setelah|lagi))/g;
+  for (let m = pola.exec(t); m; m = pola.exec(t)) if (!m[1] && m[2] > 1 && m[2] <= 31) return Number(m[2]);
+  return 1;
+}
+
+/** Bulan yang disebut: { rentang: [hari pertama, hari terakhir], tepat: kedua tanggalnya disebut, mulai: tanggal pertamanya disebut }, { daftar: [{ a, z, h }] }, atau null. h diisi kalau tanggalnya disebut. */
 function bulanWaktu(teks, tahun) {
   const t = bakuWaktu(teks), nama = BULAN.map(function (b) { return b.toLowerCase(); });
   const hari = function (th, bl, tg) { return Date.UTC(th, bl, tg) / 86400000; };
@@ -2618,7 +2639,7 @@ function bulanWaktu(teks, tahun) {
   if (ada.length === 2 && /^ ?(?:sampai|-)/.test(t.slice(x.sampai, y.dari))) r = [x.h || x.a, y.h || y.z];
   else if (ada.length === 1 && /\b(?:mulai|sejak|dari)(?: (?:tanggal|bulan|awal))? ?$/.test(sebelum)) r = [x.h || x.a, akhir];
   else if (ada.length === 1 && /\bsampai(?: (?:tanggal|bulan|akhir))? ?$/.test(sebelum)) r = [awal, x.h || x.z];
-  if (r) return { rentang: r[1] >= r[0] ? r : [r[0], Math.max(r[0], akhir)], tepat: !!(x.h && y && y.h) };
+  if (r) return { rentang: r[1] >= r[0] ? r : [r[0], Math.max(r[0], akhir)], tepat: !!(x.h && y && y.h), mulai: !!x.h && r[0] === x.h };
   return { daftar: ada.map(function (b) { return { a: b.a, z: b.z, h: b.h }; }).sort(function (p, q) { return p.a - q.a || p.h - q.h; }) };
 }
 
@@ -2632,22 +2653,33 @@ function hariKeN(awalBulan, akhirBulan, hari, n) {
 /**
  * Semua kali kegiatannya harus terlaksana, atau null kalau waktunya belum menyebut seberapa sering.
  * Setiap kali: { a, z: jendela harinya, t: tenggatnya, h: hari pastinya atau 0, b: hari di bulan yang disebut }.
+ * Yang berlangsung beberapa hari mendapat satu kali untuk setiap harinya. tunggal: kegiatannya hanya sekali, lama: berapa hari.
  */
 function jadwalWaktu(waktu, bulan, tahun) {
-  const p = polaWaktu(waktu), m = bulanWaktu(waktu, tahun) || bulanWaktu(bulan, tahun);
+  const m = bulanWaktu(waktu, tahun) || bulanWaktu(bulan, tahun), r = m && m.rentang;
   const hari = function (th, bl, tg) { return Date.UTC(th, bl, tg) / 86400000; };
   const awal = hari(tahun, 0, 1), akhir = hari(tahun, 11, 31);
+  let p = polaWaktu(waktu), lama = lamaWaktu(waktu);
+  // "Setiap hari selama 3 hari" adalah satu kegiatan yang berlangsung 3 hari.
+  if (p && p.tiap === 'hari') { if (p.n === 1 && lama > 1) p = null; else lama = 1; }
   if (!p) {
-    if (m && m.tepat) return { sebut: sebutJadwal(null, m, tahun), kali: [{ a: awal, z: akhir, t: m.rentang[1], h: m.rentang[0], b: m.rentang[0] }] };
-    if (!m || !m.daftar) return null;
+    // "12 s.d. 14 Agustus" juga berlangsung beberapa hari; yang lebih panjang dari dua minggu adalah masa, bukan lamanya.
+    if (m && m.tepat && lama < 2 && r[1] - r[0] < 14) lama = r[1] - r[0] + 1;
+    const mulai = r && (m.tepat || lama > 1 && m.mulai) ? r[0] : 0;
+    if (!mulai && lama < 2 && !(m && m.daftar)) return null;
     // Yang terlambat tetap mengisi bulan sebelumnya, sampai bulan berikutnya tiba.
-    return { sebut: sebutJadwal(null, m, tahun), kali: m.daftar.map(function (b, i, s) {
-      return { a: i ? b.a : Math.min(b.a, awal), z: s[i + 1] ? Math.max(b.z, s[i + 1].a - 1) : Math.max(b.z, akhir), t: b.h || b.z, h: b.h, b: b.a };
-    }) };
+    const daftar = m && m.daftar ? m.daftar : [{ a: r ? r[0] : awal, z: r ? r[1] : akhir, h: mulai }];
+    return { sebut: sebutJadwal(null, m, tahun, lama), lama: lama, tunggal: daftar.length === 1, kali: daftar.reduce(function (kali, b, i, s) {
+      const dari = i ? b.a : Math.min(b.a, awal), sampai = s[i + 1] ? Math.max(b.z, s[i + 1].a - 1) : Math.max(b.z, akhir);
+      for (let n = 0; n < lama; n++) kali.push({ a: dari, z: sampai, t: b.h && (lama > 1 || !mulai) ? b.h + n : b.z, h: b.h && b.h + n, b: b.h ? b.h + n : b.a });
+      return kali;
+    }, []) };
   }
   const masa = !m ? [[awal, akhir]] : m.rentang ? [m.rentang] : m.daftar.map(function (b) { return [b.a, b.z]; });
   const kali = [];
-  const tambah = function (a, z, h, n) { for (let i = 0; i < (n || 1); i++) kali.push({ a: a, z: z, t: h || z, h: h, b: h || (z - a < 14 ? Math.min(a + 3, z) : a) }); };
+  const tambah = function (a, z, h, n) {
+    for (let i = 0; i < (n || 1) * lama; i++) kali.push({ a: a, z: Math.max(z, h && h + i), t: h ? h + i : z, h: h && h + i, b: h ? h + i : z - a < 14 ? Math.min(a + 3, z) : a });
+  };
   masa.forEach(function (r) {
     if (p.tiap === 'hari') {
       for (let x = r[0]; x <= r[1]; x += p.n) tambah(x, x + p.n - 1, p.n === 1 ? x : 0);
@@ -2674,11 +2706,11 @@ function jadwalWaktu(waktu, bulan, tahun) {
     }
   });
   if (!kali.length || kali.length > 800) return null;
-  return { sebut: sebutJadwal(p, m, tahun), kali: kali.sort(function (a, b) { return a.t - b.t; }) };
+  return { sebut: sebutJadwal(p, m, tahun, lama), lama: lama, tunggal: false, kali: kali.sort(function (a, b) { return a.t - b.t; }) };
 }
 
-/** "Setiap Kamis, Januari sampai Desember 2026" */
-function sebutJadwal(p, m, tahun) {
+/** "Setiap Kamis, Januari sampai Desember 2026", atau "3 hari, 12 Agustus sampai 14 Agustus 2026" */
+function sebutJadwal(p, m, tahun, lama) {
   const deret = function (s) { return s.length < 2 ? s.join('') : s.slice(0, -1).join(', ') + ' dan ' + s[s.length - 1]; };
   const sebut = function (h, lengkap) {
     const d = new Date(h * 86400000);
@@ -2686,7 +2718,11 @@ function sebutJadwal(p, m, tahun) {
   };
   const daftar = m && m.daftar && deret(m.daftar.map(function (b) { return sebut(b.h || b.a, b.h); }));
   const bertahun = function (s) { return / \d{4}$/.test(s) ? s : s + ' ' + tahun; };
-  if (!p) return bertahun(daftar || sebut(m.rentang[0], true) + ' sampai ' + sebut(m.rentang[1], true));
+  if (!p) {
+    const h = m && m.daftar && m.daftar.length === 1 ? m.daftar[0].h : m && !m.tepat && m.mulai && m.rentang[0], tepat = !!m && (!!h || m.tepat);
+    const dari = m && !m.daftar || h && lama > 1 ? [h || m.rentang[0], h ? h + lama - 1 : m.rentang[1]] : null;
+    return [lama > 1 ? lama + ' hari' : '', !m ? '' : bertahun(dari ? sebut(dari[0], tepat) + ' sampai ' + sebut(dari[1], tepat) : (lama > 1 && m.daftar[0].h ? 'mulai ' : '') + daftar)].filter(Boolean).join(', ');
+  }
   const hari = deret(p.hari.map(function (i) { return HARI[i]; }));
   const setiap = function (satuan) { return p.kali > 1 ? p.kali + ' kali setiap ' + (p.n > 1 ? p.n + ' ' : '') + satuan : 'Setiap ' + (p.n > 1 ? p.n + ' ' : '') + satuan; };
   let s;
@@ -2697,6 +2733,7 @@ function sebutJadwal(p, m, tahun) {
     const ke = deret(p.ke.map(function (n) { return n < 0 ? 'terakhir' : 'ke-' + n; }));
     s = (hari ? (p.hari.indexOf(0) >= 0 ? 'Hari ' : '') + hari : 'Minggu') + ' ' + ke + ' setiap ' + (p.n > 1 ? p.n + ' ' : '') + 'bulan';
   } else s = p.n % 12 ? setiap('bulan') + (hari ? ', hari ' + hari : '') : (p.kali > 1 ? p.kali + ' kali' : 'Satu kali') + (p.n > 12 ? ' dalam ' + p.n / 12 + ' tahun' : ' dalam setahun');
+  if (lama > 1) s += ' selama ' + lama + ' hari';
   if (daftar) return s + ', ' + bertahun(daftar);
   const r = m ? m.rentang : [Date.UTC(tahun, 0, 1) / 86400000, Date.UTC(tahun, 11, 31) / 86400000];
   const utuh = new Date(r[0] * 86400000).getUTCDate() === 1 && new Date((r[1] + 1) * 86400000).getUTCDate() === 1;
@@ -2710,10 +2747,10 @@ function sebutJadwal(p, m, tahun) {
 function iniWaktu(teks) {
   const t = bakuWaktu(teks), bulan = '(?:' + BULAN.join('|').toLowerCase() + ')';
   if (!t.trim()) return false;
-  if (polaWaktu(teks) || / (?:disesuaikan|menyesuaikan|sesuai|menyusul|kondisional|insidentil|sepanjang (?:1 )?tahun) /.test(t)) return true;
+  if (polaWaktu(teks) || /^ (?:selama )?\d+ hari(?: efektif| penuh)?[ ,]*$/.test(t) || / (?:disesuaikan|menyesuaikan|sesuai|menyusul|kondisional|insidentil|sepanjang (?:1 )?tahun) /.test(t)) return true;
   if (/^ setiap (?!ranting|jemaat|sektor|unit|cabang|rumah|keluarga|anggota)/.test(t)) return true;
   if (!new RegExp('\\b(?:' + bulan + '|20\\d\\d)\\b').test(t)) return false;
-  return !t.replace(new RegExp('\\b(?:' + bulan + '|' + POLA_HARI + '|\\d{1,2}|20\\d\\d|sampai|dan|mulai|sejak|dari|awal|akhir|pertengahan|bulan|tahun|tanggal|minggu|hari)\\b|[,-]', 'g'), '').trim();
+  return !t.replace(new RegExp('\\b(?:' + bulan + '|' + POLA_HARI + '|\\d{1,2}|20\\d\\d|sampai|dan|mulai|sejak|dari|selama|efektif|penuh|awal|akhir|pertengahan|bulan|tahun|tanggal|minggu|hari)\\b|[,-]', 'g'), '').trim();
 }
 
 /** Kolom "Lokasi/Waktu Rencana" berisi "Tempat / Waktu", kadang hanya salah satunya. */
@@ -2728,18 +2765,34 @@ function pisahWaktu(teks) {
   return { tempat: bagian.filter(function (b) { return waktu.indexOf(b) < 0; }).join('/'), waktu: waktu.join('/') };
 }
 
+/** "Serentak di Ranting 1, Ranting 2, Ranting 3" menjadi daftar tempatnya. Tempat yang biasa menjadi daftar kosong. */
+function tempatSerentak(teks) {
+  const m = /^\s*serentak(?:\s+di)?\s*:?\s+(.+)$/i.exec(teks || '');
+  const daftar = m ? m[1].split(/[,;]/).map(function (x) { return x.replace(/^\s*dan\s+/i, '').trim(); }).filter(function (x, i, s) { return x && s.indexOf(x) === i; }) : [];
+  return daftar.length > 1 ? daftar : [];
+}
+
+/** Tempat mana dari daftarnya yang disebut di depan lokasi, misalnya "Ranting 1, Rumah Bapak Contoh". Kosong kalau tidak ada. */
+function tempatDari(daftar, lokasi) {
+  const v = String(lokasi || '').trim().toLowerCase();
+  return daftar.filter(function (x) { const d = x.toLowerCase(); return v.indexOf(d) === 0 && !/[a-z0-9]/.test(v.charAt(d.length)); })
+    .sort(function (a, b) { return b.length - a.length; })[0] || '';
+}
+
 /* ---------- Memasangkan dengan pelaksanaan ---------- */
 
 /**
  * Memasangkan catatan pelaksanaan dengan kali yang seharusnya: yang tanggalnya tepat dulu, lalu yang masih dalam jendelanya.
- * catatan: [{ h: nomor hari, isi: sudah terlaksana }]. Hasilnya ditaruh di .c; yang tidak mendapat tempat dikembalikan.
+ * catatan: [{ h: nomor hari, isi: sudah terlaksana, d: tempatnya kalau serentak }]. Hasilnya ditaruh di .c; yang tidak mendapat
+ * tempat dikembalikan. tunggal: kegiatannya hanya sekali, jadi tanggal mana pun cocok.
  */
-function pasangkan(kali, catatan) {
-  const sisa = catatan.slice().sort(function (a, b) { return a.h - b.h; });
+function pasangkan(kali, catatan, tunggal) {
+  const sisa = catatan.slice().sort(function (a, b) { return !a.d - !b.d || a.h - b.h; });
+  const setempat = function (k, c) { return !k.d || !c.d || k.d === c.d; };
   [true, false].forEach(function (isi) {
-    [function (k, c) { return k.h === c.h; }, function (k, c) { return c.h >= k.a && c.h <= k.z; }, function () { return kali.length === 1; }].forEach(function (cocok) {
+    [function (k, c) { return k.h === c.h; }, function (k, c) { return c.h >= k.a && c.h <= k.z; }, function () { return tunggal; }].forEach(function (cocok) {
       for (let i = 0; i < sisa.length; i++) {
-        const c = sisa[i], k = !!c.isi === isi && kali.filter(function (x) { return !x.c && cocok(x, c); })[0];
+        const c = sisa[i], k = !!c.isi === isi && kali.filter(function (x) { return !x.c && setempat(x, c) && cocok(x, c); })[0];
         if (k) { k.c = c; sisa.splice(i--, 1); }
       }
     });
@@ -2748,21 +2801,30 @@ function pasangkan(kali, catatan) {
 }
 
 /**
- * Keadaan satu kegiatan pada hari kini. k: { waktu, bulan, tahun, tanggal: nomor hari yang ditetapkan atau 0, sudah: sudah dinilai }.
- * Hasil: sebut dan kali (dengan .s: terisi, lewat, atau nanti), hari: semua hari pertemuannya, tercatat: hari yang memang
- * ditetapkan atau diisi, serta jumlahnya: terisi, belum (sudah lewat tetapi kosong), semua. kali null kalau belum bisa dihitung.
+ * Keadaan satu kegiatan pada hari kini. k: { waktu, bulan, tahun, tempat, tanggal: nomor hari yang ditetapkan atau 0, sudah: sudah dinilai }.
+ * catatan: [{ h, isi, d: tempatnya kalau serentak }]. Yang serentak harus terisi di setiap tempat, dan yang berlangsung beberapa
+ * hari setiap harinya. Hasil: sebut dan kali (dengan .d dan .s: terisi, lewat, atau nanti), hari: semua hari pertemuannya, tercatat:
+ * hari yang memang ditetapkan atau diisi, serta jumlahnya: terisi, belum (sudah lewat tetapi kosong), semua. kali null kalau belum
+ * bisa dihitung. lama: berapa hari, untuk kegiatan yang hanya sekali.
  */
 function pelaksanaan(k, catatan, kini) {
-  const j = jadwalWaktu(k.waktu, k.bulan, k.tahun);
-  const kali = j ? j.kali : k.tanggal ? [{ a: k.tanggal, z: k.tanggal, t: k.tanggal, h: 0, b: k.tanggal }] : [];
-  const satu = kali.length === 1;
-  const ditetapkan = k.tanggal && !catatan.some(function (c) { return c.h === k.tanggal; }) ? [{ h: k.tanggal, isi: satu && k.sudah && k.tanggal <= kini, ditetapkan: true }] : [];
-  const sisa = pasangkan(kali, catatan.concat(ditetapkan)).filter(function (c) { return !c.ditetapkan; });
+  const j = jadwalWaktu(k.waktu, k.bulan, k.tahun), tempat = tempatSerentak(k.tempat);
+  const satu = !j || j.tunggal || j.kali.length === 1, lama = j && j.tunggal ? j.lama : 1;
+  let kali = j ? j.kali : k.tanggal ? [{ a: k.tanggal, z: k.tanggal, t: k.tanggal, h: 0, b: k.tanggal }] : [];
+  const tetap = [];   // hari yang ditetapkan; yang belum punya catatan tetap ditampilkan
+  if (k.tanggal) for (let i = 0; i < lama; i++) tetap.push(k.tanggal + i);
+  if (lama > 1) tetap.forEach(function (h, i) { Object.assign(kali[i], { a: Math.min(kali[i].a, h), z: Math.max(kali[i].z, h), t: h, h: h, b: h }); });
+  if (tempat.length) kali = kali.reduce(function (s, x) { return s.concat(tempat.map(function (d) { return Object.assign({ d: d }, x); })); }, []);
+  const ditetapkan = tetap.reduce(function (s, h) {
+    return s.concat((tempat.length ? tempat : ['']).filter(function (d) { return !catatan.some(function (c) { return c.h === h && (c.d || '') === d; }); })
+      .map(function (d) { return { h: h, d: d, isi: satu && k.sudah && h <= kini, ditetapkan: true }; }));
+  }, []);
+  const sisa = pasangkan(kali, catatan.concat(ditetapkan), satu).filter(function (c) { return !c.ditetapkan; });
   kali.forEach(function (x) { x.s = x.c && x.c.isi || satu && k.sudah ? 'terisi' : (x.c ? x.c.h : x.t) < kini ? 'lewat' : 'nanti'; });
   const urut = function (s) { return s.filter(function (h, i) { return h && s.indexOf(h) === i; }).sort(function (a, b) { return a - b; }); };
   const jumlah = function (s) { return kali.filter(function (x) { return x.s === s; }).length; };
   return {
-    sebut: j ? j.sebut : '', kali: j || k.tanggal ? kali : null, sisa: sisa,
+    sebut: j ? j.sebut : '', kali: j || k.tanggal ? kali : null, sisa: sisa, lama: lama, serentak: tempat,
     hari: urut(sisa.concat(kali.map(function (x) { return x.c || x; })).map(function (c) { return c.h; })),
     tercatat: urut(sisa.concat(kali.filter(function (x) { return x.c; }).map(function (x) { return x.c; })).map(function (c) { return c.h; })),
     terisi: jumlah('terisi'), belum: jumlah('lewat'), semua: kali.length
@@ -2777,8 +2839,8 @@ const dihitung = new WeakMap();   // satu kali hitung untuk setiap kegiatan, sam
 function jadwalKegiatan(k) {
   const kini = nomorHari(new Date()), t = tanggalKegiatan(k), ada = dihitung.get(k);
   if (ada && ada.kini === kini) return ada;
-  const j = pelaksanaan({ waktu: k.waktu, bulan: k.bulan, tahun: +k.tahun || new Date().getFullYear(), tanggal: t ? nomorHari(t) : 0, sudah: !!k.status },
-    k.laksana.map(function (c) { const h = nomorHari(dariIso(c.t)); return { h: h, isi: h <= kini && c.n > 0, c: c }; }), kini);
+  const j = pelaksanaan({ waktu: k.waktu, bulan: k.bulan, tahun: +k.tahun || new Date().getFullYear(), tanggal: t ? nomorHari(t) : 0, tempat: k.tempat, sudah: !!k.status },
+    k.laksana.map(function (c) { const h = nomorHari(dariIso(c.t)); return { h: h, isi: h <= kini && c.n > 0, d: c.d || '', c: c }; }), kini);
   j.kini = kini;
   dihitung.set(k, j);
   return j;
@@ -2793,8 +2855,17 @@ function pertemuan(k, arah, maks) {
 /** Pertemuan berikutnya, atau yang terakhir kalau semuanya sudah lewat. */
 function tanggalTampil(k) { return pertemuan(k, 1, 1)[0] || pertemuan(k, -1, 1)[0] || null; }
 
-/** Pelaksanaan yang tercatat atau direncanakan pada tanggal itu. */
-function catatanPada(k, t) { return t && k.laksana.filter(function (c) { return c.t === iso(t); })[0]; }
+/** Pelaksanaan yang tercatat atau direncanakan pada tanggal itu. Yang serentak: di tempat d, atau di ranting pemilik akun kalau d tidak diisi. */
+function catatanPada(k, t, d) {
+  const ada = t ? k.laksana.filter(function (c) { return c.t === iso(t); }) : [];
+  if (!d && !jadwalKegiatan(k).serentak.length) return ada[0];
+  return ada.filter(function (c) { return c.d && (d ? c.d === d : tempatDari([c.d], data.saya.ranting)); })[0];
+}
+
+/** Tempat pertama yang jumlah hadirnya belum diisi pada tanggal itu, untuk kegiatan yang serentak. */
+function tempatKosong(k, t) {
+  return jadwalKegiatan(k).serentak.filter(function (d) { return !(catatanPada(k, t, d) || {}).n; })[0] || '';
+}
 
 /** Kegiatan yang diurus pemilik akun sebagai pengurus. Server hanya mengirim biayanya untuk yang ini. */
 function milikku(k) { return !!data.pengurus && !!k.kode && k.biaya !== undefined; }
@@ -2856,7 +2927,12 @@ function diMana(k, denganPenyelenggara) {
 
 function titikPeta(v) { return /^-?\d+\.\d+\s*,\s*-?\d+\.\d+$/.test(v || '') ? v.replace(/\s/g, '') : ''; }
 
-function petaKegiatan(k) { return titikPeta(k.peta) || titikPeta(k.tempat); }
+/** Titik peta pada tanggal itu. Titik di rencana tidak dipakai kalau pelaksanaannya ditentukan di tempat lain. */
+function petaKegiatan(k, t) {
+  const c = catatanPada(k, t);
+  if (c && (c.p || c.l && c.l !== k.tempat) || jadwalKegiatan(k).serentak.length) return titikPeta(c && c.p);
+  return titikPeta(k.peta) || titikPeta(k.tempat);
+}
 function tautPeta(titik) { return el('a', { kelas: 'taut', href: 'https://www.google.com/maps?q=' + titik, target: '_blank', rel: 'noopener' }, 'Buka lokasi di peta'); }
 function sasaranTertulis(k) { return k.sasaran.replace(/\s*,\s*/g, ', '); }
 
@@ -2866,18 +2942,25 @@ function kapanKegiatan(k) {
     const jam = jamTertulis(k, t);
     return t ? tanggalPanjang(t) + (jam ? ', ' + jam : '') : j.sebut || k.bulan + (k.waktu ? ' (' + k.waktu + ')' : '');
   }
-  const nanti = pertemuan(k, 1, 1)[0], jam = jamTertulis(k, nanti);
-  return j.sebut + (jam ? ', ' + jam : '') + '.' + (nanti ? ' Berikutnya ' + (nomorHari(nanti) === nomorHari(new Date()) ? 'hari ini' : tanggalPanjang(nanti)) + '.' : '');
+  const nanti = pertemuan(k, 1, 1)[0], jam = jamTertulis(k, nanti), hariIni = !!nanti && nomorHari(nanti) === nomorHari(new Date());
+  if (j.lama > 1 && j.kali.every(function (x) { return x.c || x.h; })) {
+    return j.lama + ' hari, ' + tanggalPanjang(dariNomor(j.hari[0])) + ' sampai ' + tanggalPanjang(dariNomor(j.hari[j.hari.length - 1])) + (jam ? ', ' + jam : '') + '.' +
+      (hariIni ? ' Hari ini hari ke-' + (j.hari.indexOf(nomorHari(nanti)) + 1) + '.' : '');
+  }
+  return j.sebut + (jam ? ', ' + jam : '') + '.' + (nanti ? ' Berikutnya ' + (hariIni ? 'hari ini' : tanggalPanjang(nanti)) + '.' : '');
 }
 
 function persen(j) { return Math.round(j.terisi / j.semua * 100) + '%'; }
 
+/** Yang dihitung: hari untuk satu kegiatan yang berlangsung beberapa hari, selain itu kali. */
+function satuanKali(j) { return j.lama > 1 && !j.serentak.length ? 'hari' : 'kali'; }
+
 /** "8 dari 53 kali terlaksana (15%)" */
-function capaianTertulis(j) { return j.terisi + ' dari ' + j.semua + ' kali terlaksana (' + persen(j) + ')'; }
+function capaianTertulis(j) { return j.terisi + ' dari ' + j.semua + ' ' + satuanKali(j) + ' terlaksana (' + persen(j) + ')'; }
 
 function barisKegiatan(k) {
   const t = tanggalTampil(k), j = jadwalKegiatan(k);
-  const peta = petaKegiatan(k);
+  const peta = petaKegiatan(k, t);
   const pengurus = data.pengurus && k.kode;
   const pintu = function (label, nama) {
     return el('button', { kelas: data.pengurus ? 'taut' : 'tombol polos', type: 'button', 'aria-label': label + ', ' + k.nama, klik: function () { dipilih.kegiatan = k; dipilih.tanggal = ''; bukaTab(nama); } }, label);
@@ -3172,7 +3255,10 @@ const MINGGU_KE = [['ke-1', 'Minggu ke-1'], ['ke-2', 'Minggu ke-2'], ['ke-3', 'M
 function berhari(sering) { return BERULANG.indexOf(sering) > 0 && sering !== 'Setahun sekali'; }
 function berminggu(sering) { return /bulan sekali$/i.test(sering); }
 
-/** Kalimat Waktu dari pilihannya. s: { sering, hari: [0 sampai 6], ke: 'ke-2' atau 'terakhir', bulan: [dari, sampai] atau null }. */
+/** Yang bisa berlangsung beberapa hari berturut-turut. */
+function bisaLama(sering) { return sering === SEKALI || sering === 'Setahun sekali' || berminggu(sering); }
+
+/** Kalimat Waktu dari pilihannya. s: { sering, hari: [0 sampai 6], ke: 'ke-2' atau 'terakhir', lama: berapa hari, bulan: [dari, sampai] atau null }. */
 function susunWaktu(s) {
   const nama = berhari(s.sering) ? URUTAN_HARI.filter(function (i) { return s.hari.indexOf(i) >= 0; }).map(function (i) { return HARI[i]; }) : [];
   const hari = nama.length < 2 ? nama.join('') : nama.slice(0, -1).join(', ') + ' dan ' + nama[nama.length - 1];
@@ -3180,6 +3266,7 @@ function susunWaktu(s) {
   return (berminggu(s.sering) && s.ke ? (hari === 'Minggu' ? 'Hari ' : '') + (hari || 'Minggu') + ' ' + s.ke + ' setiap ' + (n ? n + ' ' : '') + 'bulan'
     : s.sering === 'Setiap minggu' && hari ? 'Setiap ' + (hari === 'Minggu' ? 'hari ' : '') + hari
       : s.sering + (hari ? ', hari ' + hari : ''))
+    + (s.lama > 1 && bisaLama(s.sering) ? ' selama ' + s.lama + ' hari' : '')
     + (s.bulan ? ', ' + BULAN[s.bulan[0]] + (s.bulan[1] === s.bulan[0] ? '' : ' sampai ' + BULAN[s.bulan[1]]) : '');
 }
 
@@ -3193,7 +3280,7 @@ function rentangBulan(teks, tahun) {
 function uraikanWaktu(teks, bulan, tahun) {
   const p = polaWaktu(teks), j = p && jadwalWaktu(teks, bulan, tahun);
   if (!j) return null;
-  const s = { hari: p.hari, ke: p.ke.length === 1 ? (p.ke[0] < 0 ? 'terakhir' : 'ke-' + p.ke[0]) : '', bulan: bulanWaktu(teks, tahun) && rentangBulan(teks, tahun) };
+  const s = { hari: p.hari, lama: j.lama, ke: p.ke.length === 1 ? (p.ke[0] < 0 ? 'terakhir' : 'ke-' + p.ke[0]) : '', bulan: bulanWaktu(teks, tahun) && rentangBulan(teks, tahun) };
   s.sering = BERULANG.filter(function (x) {
     const sama = jadwalWaktu(susunWaktu(Object.assign({}, s, { sering: x })), bulan, tahun);
     return sama && sama.sebut === j.sebut && sama.kali.length === j.kali.length;
@@ -3205,7 +3292,7 @@ function uraikanWaktu(teks, bulan, tahun) {
 function seringSemula(k, tahun) {
   if (!k) return '';
   const j = jadwalWaktu(k.waktu, k.bulan, tahun);
-  if (j && j.kali.length === 1 && !polaWaktu(k.waktu)) return SEKALI;
+  if (j && j.tunggal) return SEKALI;
   if (k.waktu && !/^disesuaikan$/i.test(k.waktu)) return TULIS_SENDIRI;
   return tanggalKegiatan(k) ? SEKALI : '';
 }
@@ -3214,12 +3301,18 @@ function seringSemula(k, tahun) {
 function isianWaktu(k, tahun, berubah) {
   const semula = k ? k.waktu : '', bulan = k ? k.bulan : '';
   const asal = k ? rentangBulan(bulan, tahun) || (bulan ? null : [0, 11]) : [0, 11];
-  const s = uraikanWaktu(semula, bulan, tahun) || { sering: seringSemula(k, tahun), hari: [], ke: '', bulan: null };
+  const s = uraikanWaktu(semula, bulan, tahun) || { sering: seringSemula(k, tahun), hari: [], ke: '', bulan: null, lama: lamaWaktu(semula) };
   const mula = s.sering, rencana = jadwalWaktu('', bulan, tahun), beberapa = !!rencana && rencana.kali.length > 1;   // misalnya Juli dan Desember
   const sering = isian('Waktu', { pilihan: [SEKALI].concat(BERULANG, TULIS_SENDIRI), kosong: k ? 'Belum ditentukan' : 'Pilih seberapa sering', value: s.sering, required: !k },
     'Seberapa sering kegiatannya. Ini yang menentukan berapa kali harus terlaksana.');
   const tulis = isian('Tulis waktunya', { type: 'text', maxLength: 120, autocomplete: 'off', value: semula }, 'Misalnya Setiap tanggal 15, atau Minggu ke-1 dan ke-3 setiap bulan.');
   const ke = isian('Minggu ke berapa', { pilihan: MINGGU_KE, kosong: 'Tidak ditentukan', value: s.ke });
+  const banyakLama = [];
+  for (let i = 1; i <= Math.max(14, s.lama); i++) banyakLama.push([String(i), i + ' hari']);
+  const lama = isian('Berlangsung berapa hari', { pilihan: banyakLama, value: String(s.lama), required: true }, 'Kalau lebih dari sehari, setiap harinya diisi sendiri.');
+  lama.input.querySelector('option').remove();
+  // Waktu lamanya tanpa "3 hari", misalnya tinggal "Agustus 2026".
+  const tanpaLama = s.lama > 1 && lamaWaktu(semula) > 1 ? semula.replace(/(?:\bselama\s+)?\b\d{1,2}\s+hari\b(?:\s+(?:efektif|penuh))?/i, '').replace(/^[\s,]+|[\s,]+$/g, '') : semula;
   const namaBulan = BULAN.map(function (b, i) { return [String(i), b]; }), awal = s.bulan || asal || ['', ''];
   const dari = isian('Dari bulan', { pilihan: namaBulan, kosong: 'Sesuai rencana', value: String(awal[0]) }), sampai = isian('Sampai bulan', { pilihan: namaBulan, kosong: 'Sesuai rencana', value: String(awal[1]) });
   if (asal) [dari, sampai].forEach(function (x) { x.input.querySelector('option').remove(); });
@@ -3239,6 +3332,7 @@ function isianWaktu(k, tahun, berubah) {
     judulHari.textContent = banyakHari() ? 'Hari (boleh lebih dari satu)' : 'Hari (boleh kosong)';
     ke.hidden = !berminggu(v);
     masa.hidden = !berulang || v === 'Setahun sekali';
+    lama.hidden = !bisaLama(v);
     tulis.hidden = v !== TULIS_SENDIRI;
     tulis.input.required = !tulis.hidden;
     tombol.forEach(function (t, i) { t.setAttribute('aria-pressed', String(s.hari.indexOf(URUTAN_HARI[i]) >= 0)); });
@@ -3246,24 +3340,27 @@ function isianWaktu(k, tahun, berubah) {
   const pilih = function () {
     const v = sering.input.value;
     if (!banyakHari()) s.hari = s.hari.slice(0, 1);
+    lama.hidden = !bisaLama(v);
     if (v !== TULIS_SENDIRI) {
       const b = [+(dari.input.value || 0), +(sampai.input.value || 11)], semuaKosong = !dari.input.value && !sampai.input.value;
       const setahun = v === 'Setahun sekali' || v === SEKALI && beberapa, tetap = semuaKosong || asal && b[0] === asal[0] && b[1] === asal[1];
-      tulis.input.value = v === mula && BERULANG.indexOf(v) < 0 ? semula                       // tulisan lamanya tidak hilang
-        : setahun ? 'Setahun sekali' + (beberapa ? ', Januari sampai Desember' : '')
-          : BERULANG.indexOf(v) < 0 ? ''
-            : susunWaktu({ sering: v, hari: s.hari, ke: ke.input.value, bulan: tetap ? null : b });
+      const n = lama.hidden ? 1 : +lama.input.value, berhari = n > 1 ? n + ' hari' : '';
+      tulis.input.value = v === mula && BERULANG.indexOf(v) < 0 ? (n === s.lama ? semula : [berhari, tanpaLama].filter(Boolean).join(', '))   // tulisan lamanya tidak hilang
+        : setahun ? 'Setahun sekali' + (berhari ? ' selama ' + berhari : '') + (beberapa ? ', Januari sampai Desember' : '')
+          : BERULANG.indexOf(v) < 0 ? berhari
+            : susunWaktu({ sering: v, hari: s.hari, ke: ke.input.value, lama: n, bulan: tetap ? null : b });
     }
     tampilkanPilihan();
     berubah();
   };
   sering.input.addEventListener('change', pilih);
   ke.input.addEventListener('change', pilih);
+  lama.input.addEventListener('change', pilih);
   dari.input.addEventListener('change', function () { if (sampai.input.value && +dari.input.value > +sampai.input.value) sampai.input.value = '11'; pilih(); });
   sampai.input.addEventListener('change', function () { if (dari.input.value && +dari.input.value > +sampai.input.value) dari.input.value = '0'; pilih(); });
   tulis.input.addEventListener('input', berubah);
   tampilkanPilihan();
-  const kotak = el('div', { kelas: 'tumpuk' }, sering, hari, ke, masa, tulis);
+  const kotak = el('div', { kelas: 'tumpuk' }, sering, hari, ke, lama, masa, tulis);
   kotak.input = tulis.input;
   kotak.sering = sering.input;
   return kotak;
@@ -3315,6 +3412,66 @@ function isianPeta(semula) {
   return kotak;
 }
 
+const SERENTAK = 'Serentak di ', PROGRAM_BARU = '+';
+
+/** Satu tempat, atau beberapa tempat sekaligus. .input berisi kalimatnya, misalnya "Serentak di Ranting 1, Ranting 2, Ranting 3". */
+function isianTempat(semula, berubah) {
+  const ada = tempatSerentak(semula), sama = function (a) { return function (b) { return a.toLowerCase() === b.toLowerCase(); }; };
+  // Untuk pengurus cabang ketiga rantingnya, untuk pengurus ranting sektornya.
+  const usul = data.pengurus.semua ? data.anggota.map(function (o) { return (/^ranting\s*\d+/i.exec(o.ranting) || [''])[0]; }).filter(function (x, i, s) { return x && s.indexOf(x) === i; }).sort() : data.pelaksanaan.sektor;
+  const nilai = el('input', { type: 'hidden', value: semula });
+  const cara = isian('Tempat', { pilihan: ['Satu tempat', 'Beberapa tempat sekaligus'], value: ada.length ? 'Beberapa tempat sekaligus' : 'Satu tempat', required: true });
+  cara.input.querySelector('option').remove();
+  const satu = isian('Nama tempat', { type: 'text', maxLength: 120, autocomplete: 'off', value: ada.length ? '' : semula });
+  const daftar = el('fieldset', { kelas: 'centang' }, el('legend', {}, 'Berlangsung bersamaan di'), usul.map(function (u) {
+    return el('label', {}, el('input', { type: 'checkbox', value: u, checked: !ada.length || ada.some(sama(u)) }), u);
+  }));
+  const lain = isian('Tempat lain (boleh kosong)', { type: 'text', maxLength: 120, autocomplete: 'off', value: ada.filter(function (x) { return !usul.some(sama(x)); }).join(', ') }, 'Pisahkan dengan koma kalau lebih dari satu.');
+  const banyak = el('div', { kelas: 'tumpuk' }, daftar, lain, el('p', { kelas: 'redup' }, 'Setiap tempat punya catatan sendiri: lokasi, titik peta, jumlah hadir, dan foto.'));
+  const susun = function (ev) {
+    const serentak = cara.input.value !== 'Satu tempat';
+    satu.hidden = serentak;
+    banyak.hidden = !serentak;
+    const pilih = [].filter.call(daftar.querySelectorAll('input'), function (i) { return i.checked; }).map(function (i) { return i.value; }).concat(lain.input.value.split(/[,;]/).map(function (x) { return x.trim(); }).filter(Boolean));
+    cara.input.setCustomValidity(serentak && tempatSerentak(SERENTAK + pilih.join(', ')).length < 2 ? 'Pilih paling sedikit dua tempat, atau ganti menjadi Satu tempat.' : '');
+    if (ev) { nilai.value = serentak ? SERENTAK + pilih.join(', ') : satu.input.value; berubah(); }
+  };
+  const kotak = el('div', { kelas: 'tumpuk' }, cara, satu, banyak);
+  ['change', 'input'].forEach(function (n) { kotak.addEventListener(n, susun); });
+  susun();
+  kotak.input = nilai;
+  return kotak;
+}
+
+/** Program yang sudah ada, menurut bidang yang dipilih, atau program baru yang diketik. .nilai() berisi namanya. */
+function isianProgram(bidang) {
+  const semua = [];
+  data.kegiatan.forEach(function (k) { const n = (k.program || '').trim(); if (n && !semua.some(function (x) { return x.n === n && x.b === k.bidang; })) semua.push({ n: n, b: k.bidang }); });
+  const pilih = el('div', {}), baru = isian('Nama program baru', { type: 'text', maxLength: 200, autocomplete: 'off' });
+  let kini = null;
+  const gambarkan = function () {
+    const semula = kini ? kini.input.value : '';
+    const ada = semua.filter(function (x) { return !bidang.value || x.b === bidang.value; }).map(function (x) { return x.n; }).filter(function (n, i, s) { return s.indexOf(n) === i; }).sort(function (a, b) { return a.localeCompare(b); });
+    kini = isian('Nama program', { pilihan: ada.concat([[PROGRAM_BARU, 'Tambah program baru']]), kosong: 'Tanpa program', value: semula });
+    kini.input.addEventListener('change', function () {
+      const x = semua.filter(function (y) { return y.n === kini.input.value; })[0];
+      if (x && !bidang.value) { bidang.value = x.b; gambarkan(); }
+      tampilkanBaru();
+    });
+    ganti(pilih, [kini]);
+    tampilkanBaru();
+  };
+  const tampilkanBaru = function () {
+    baru.hidden = kini.input.value !== PROGRAM_BARU;
+    baru.input.required = !baru.hidden;
+  };
+  bidang.addEventListener('change', gambarkan);
+  gambarkan();
+  const kotak = el('div', { kelas: 'tumpuk' }, pilih, baru);
+  kotak.nilai = function () { return kini.input.value === PROGRAM_BARU ? baru.input.value : kini.input.value; };
+  return kotak;
+}
+
 /** Menambah kegiatan di luar rencana, atau memperbarui waktu, tempat, sasaran, dan biaya kegiatan yang sudah ada. */
 function tabIsiKegiatan() {
   // Data bisa terbarui selagi halaman ini dibuka, jadi kegiatannya dicari lagi menurut kodenya.
@@ -3324,12 +3481,12 @@ function tabIsiKegiatan() {
   const jam = k && /^(\d{1,2})[.:](\d{2})/.exec(k.jam || '');
   const nama = isian('Nama kegiatan', { type: 'text', required: true, maxLength: 120, autocomplete: 'off' }, 'Harus berbeda dari kegiatan lain, misalnya dengan menyebut ranting atau bulannya.');
   const bidang = isian('Bidang', { pilihan: data.bidang, required: true });
-  const program = isian('Nama program (boleh kosong)', { type: 'text', maxLength: 120, autocomplete: 'off' });
+  const program = isianProgram(bidang.input);
   const isi = {
     waktu: isianWaktu(k, tahun, function () { baca(); }),
     tanggal: isian('Tanggal', { type: 'date', value: mulai ? iso(mulai) : '' }, 'Untuk kegiatan yang hanya sekali.'),
     jam: isian('Jam', { type: 'time', value: jam ? dua(jam[1]) + ':' + jam[2] : '' }),
-    tempat: isian('Tempat', { type: 'text', maxLength: 120, autocomplete: 'off', value: k ? k.tempat : '' }),
+    tempat: isianTempat(k ? k.tempat : '', function () { baca(); }),
     peta: isianPeta(k && k.peta || ''),
     sasaran: isian('Sasaran', { pilihan: SASARAN.concat(k && k.sasaran && SASARAN.indexOf(k.sasaran) < 0 ? k.sasaran : []), kosong: 'Belum ditentukan', value: k ? k.sasaran : '' }),
     biaya: isian('Perkiraan biaya (Rp)', { type: 'text', inputMode: 'numeric', autocomplete: 'off', maxLength: 15, value: k ? k.biaya : '' })
@@ -3339,14 +3496,19 @@ function tabIsiKegiatan() {
   const terbaca = el('p', { kelas: 'kabar', role: 'status' });
   const baca = function () {
     const w = isi.waktu.input.value.trim(), v = isi.tanggal.input.value;
-    const j = jadwalWaktu(w, k ? k.bulan : '', tahun), berulang = !!j && j.kali.length > 1;
+    const j = jadwalWaktu(w, k ? k.bulan : '', tahun), berulang = !!j && j.kali.length > 1 && !j.tunggal, lama = j && j.tunggal ? j.lama : 1;
+    const di = tempatSerentak(isi.tempat.input.value), n = (j ? j.kali.length : 1) * di.length;
     isi.tanggal.hidden = berulang;
+    isi.tanggal.querySelector('label').textContent = lama > 1 ? 'Tanggal mulai' : 'Tanggal';
+    isi.peta.hidden = di.length > 0;   // setiap tempat punya titiknya sendiri, diambil waktu mengisi pelaksanaannya
     isi.tanggal.input.required = !j && isi.waktu.sering.value === SEKALI;
     terbaca.textContent = w && pisahWaktu(w).tempat ? 'Waktu ini belum terbaca. Tulis misalnya Setiap tanggal 15, atau Minggu ke-1 dan ke-3 setiap bulan.'
       : berulang ? j.sebut + '. Harus terlaksana ' + j.kali.length + ' kali, dan setiap kali diisi tanggal, lokasi, jumlah hadir, serta kolektanya.'
+        : lama > 1 ? (v ? lama + ' hari, ' + tanggalPanjang(dariIso(v)) + ' sampai ' + tanggalPanjang(dariNomor(nomorHari(dariIso(v)) + lama - 1)) : j.sebut) + '. Setiap harinya diisi sendiri, dan pencapaiannya dihitung per hari.' + (v ? '' : ' Isi tanggal mulainya kalau sudah pasti.')
         : v ? 'Satu kali, ' + tanggalPanjang(dariIso(v)) + '. Kehadiran ditanyakan pada hari itu.'
           : j ? 'Satu kali, ' + j.sebut + '. Isi tanggalnya kalau sudah pasti.'
             : w ? 'Belum menyebut seberapa sering, jadi pencapaiannya belum bisa dihitung.' : '';
+    if (di.length && (j || v)) terbaca.textContent += ' Serentak di ' + di.length + ' tempat, jadi seluruhnya ' + n + ' catatan yang harus terisi.';
     terbaca.hidden = !terbaca.textContent;
   };
   isi.waktu.input.addEventListener('change', function () {
@@ -3367,24 +3529,29 @@ function tabIsiKegiatan() {
       if (k) {
         if (Object.keys(kirim).length === 2) return bukaTab('kegiatan', 'Tidak ada yang berubah.');
         kirim.kode = k.kode;
-      } else { kirim.nama = nama.input.value; kirim.bidang = bidang.input.value; kirim.program = program.input.value; }
+      } else { kirim.nama = nama.input.value; kirim.bidang = bidang.input.value; kirim.program = program.nilai(); }
       return panggil('simpanKegiatan', kirim).then(function () {
         return muatBeranda('kegiatan', (k ? k.nama : nama.input.value.trim()) + ' sudah disimpan dan terlihat oleh anggota.');
       });
     }, [k ? '' : nama, k ? '' : el('div', { kelas: 'grid' }, bidang, program),
       isi.waktu, terbaca, el('div', { kelas: 'grid' }, isi.tanggal, isi.jam),
-      el('div', { kelas: 'grid' }, isi.tempat, isi.peta), el('div', { kelas: 'grid' }, isi.sasaran, isi.biaya)],
+      isi.tempat, isi.peta, el('div', { kelas: 'grid' }, isi.sasaran, isi.biaya)],
       el('button', { kelas: 'tombol polos', type: 'button', klik: function () { balik('kegiatan'); } }, 'Batal'))
   ];
 }
 
 /* ---------- Pelaksanaan ---------- */
 
-/** Membuka formulir satu pelaksanaan: yang sudah tercatat (c), atau yang baru pada tanggal t kalau tanggalnya sudah diketahui. */
-function bukaPelaksanaan(k, t, c) {
+/** Membuka formulir satu pelaksanaan: yang sudah tercatat (c), atau yang baru pada tanggal t kalau tanggalnya sudah diketahui. d: tempatnya kalau serentak. */
+function bukaPelaksanaan(k, t, c, d) {
   dipilih.kegiatan = k;
-  dipilih.pelaksanaan = c || t && catatanPada(k, t) || { t: t ? iso(t) : '' };
+  dipilih.pelaksanaan = c || awalPelaksanaan(k, t, d);
   bukaTab('isi-pelaksanaan');
+}
+
+function awalPelaksanaan(k, t, d) {
+  d = d || tempatKosong(k, t);
+  return t && catatanPada(k, t, d) || { t: t ? iso(t) : '', d: d };
 }
 
 /** "34 hadir, kolekta Rp 365.000, pengeluaran Rp 150.000 (Honor Pendeta)" */
@@ -3393,12 +3560,14 @@ function hasilTertulis(c) {
     c.b ? 'pengeluaran ' + rupiah(c.b) + (c.g ? ' (' + c.g + ')' : '') : ''].filter(Boolean).join(', ');
 }
 
+function petugasTertulis(c) { return c.o.split(' , ').join(', '); }
+
 /** Untuk anggota: yang di akun pengurus sudah tertulis di daftarnya. */
 function rincianKegiatan(k, j) {
-  const t = tanggalTampil(k), tempat = tempatTertulis(k, t), peta = petaKegiatan(k);
+  const t = tanggalTampil(k), c = catatanPada(k, t), tempat = tempatTertulis(k, t), peta = petaKegiatan(k, t);
   return el('div', { kelas: 'panel' }, el('dl', { style: 'margin-top:0' },
     butir('Tempat', tempat || (peta ? '' : 'Belum ditentukan'), peta ? tautPeta(peta) : ''),
-    butir('Bidang', namaBidang(k.bidang), k.program),
+    c && c.o ? butir('Petugas', petugasTertulis(c)) : '', butir('Bidang', namaBidang(k.bidang), k.program),
     k.sasaran ? butir('Sasaran', sasaranTertulis(k)) : '',
     k.status || j.semua === 1 ? butir('Status', k.status ? tampil(k.status) : j.terisi ? 'Terlaksana' : 'Belum terlaksana') : ''));
 }
@@ -3409,8 +3578,9 @@ function tabPelaksanaan() {
   if (!k) return [el('h1', {}, 'Pelaksanaan'), el('p', { kelas: 'redup' }, 'Kegiatan ini tidak ada lagi di daftarmu.')];
   const j = jadwalKegiatan(k), milik = milikku(k), lepas = milik ? data.pelaksanaan.lepas : [];
   const terisi = k.laksana.filter(function (c) { return c.n; }), jumlah = function (f) { return terisi.reduce(function (n, c) { return n + (c[f] || 0); }, 0); };
-  const baris = function (c, tombol) {
-    return el('li', {}, el('div', { kelas: 'isi' }, el('div', {}, tanggalPanjang(dariIso(c.t))), c.l ? el('div', {}, c.l) : '', el('div', {}, hasilTertulis(c))), tombol.length ? el('div', { kelas: 'baris' }, tombol) : '');
+  const baris = function (c, tombol, berfoto) {
+    return el('li', {}, el('div', { kelas: 'isi' }, el('div', {}, tanggalPanjang(dariIso(c.t))), c.l || c.d ? el('div', {}, c.l || c.d) : '', el('div', {}, hasilTertulis(c)),
+      c.o ? el('div', {}, 'Petugas: ' + petugasTertulis(c)) : '', titikPeta(c.p) ? el('div', {}, tautPeta(titikPeta(c.p))) : '', berfoto && c.f && k.kode ? lihatFoto(k, c) : ''), tombol.length ? el('div', { kelas: 'baris' }, tombol) : '');
   };
   const taut = function (label, c, klik) { return el('button', { kelas: 'taut', type: 'button', 'aria-label': label + ', ' + tanggalPanjang(dariIso(c.t)), klik: klik }, label); };
   return [
@@ -3418,22 +3588,23 @@ function tabPelaksanaan() {
     data.pengurus ? '' : rincianKegiatan(k, j),
     j.semua > 1 ? el('section', { kelas: 'panel capaian' }, el('strong', {}, persen(j)), el('div', {},
       el('div', { kelas: 'batang', 'aria-hidden': 'true' }, el('span', { style: 'width:' + persen(j) })),
-      el('p', {}, j.terisi + ' dari ' + j.semua + ' kali terlaksana.'),
-      el('p', { kelas: 'redup' }, j.belum ? j.belum + ' kali sudah lewat dan belum diisi.' : 'Sampai hari ini tidak ada yang tertinggal.')))
+      el('p', {}, j.terisi + ' dari ' + j.semua + ' ' + satuanKali(j) + ' terlaksana.'),
+      el('p', { kelas: 'redup' }, j.belum ? j.belum + ' ' + satuanKali(j) + ' sudah lewat dan belum diisi.' : 'Sampai hari ini tidak ada yang tertinggal.')))
       : milik && !j.kali ? el('p', { kelas: 'kabar' }, 'Waktunya belum menyebut seberapa sering, jadi persentasenya belum bisa dihitung. Ketuk Ubah di halaman Kegiatan, lalu pilih Waktunya, misalnya Sebulan sekali.') : '',
     terisi.length ? el('div', { kelas: 'panel' }, el('dl', { style: 'margin-top:0' }, butir('Rata-rata hadir', Math.round(jumlah('n') / terisi.length) + ' orang'),
       milik ? butir('Kolekta', rupiah(jumlah('u'))) : '', milik && jumlah('b') ? butir('Pengeluaran', rupiah(jumlah('b'))) : '')) : '',
     milik ? el('div', {}, el('button', { kelas: 'tombol', type: 'button', klik: function () { bukaPelaksanaan(k, tanggalUsulan(k)); } }, 'Isi pelaksanaan')) : '',
     j.semua > 1 ? el('section', { kelas: 'bagian' }, el('h2', {}, 'Yang harus terlaksana'),
       el('div', { kelas: 'arti' }, [['terisi', 'Terlaksana'], ['lewat', 'Belum diisi'], ['nanti', 'Akan datang']].map(function (a) { return el('span', {}, el('i', { kelas: 'kotak ' + a[0] }), a[1]); })),
-      milik ? el('p', { kelas: 'redup' }, 'Ketuk tanggalnya untuk mengisi atau mengubah.') : '', kotakKali(k, j, milik)) : '',
+      milik ? el('p', { kelas: 'redup' }, 'Ketuk tanggalnya untuk mengisi atau mengubah.') : '',
+      j.serentak.length ? el('p', { kelas: 'redup' }, 'Setiap tempat punya kotaknya sendiri: ' + j.serentak.map(function (d) { return singkatTempat(d) + ' untuk ' + d; }).join(', ') + '.') : '', kotakKali(k, j, milik)) : '',
     lepas.length ? el('section', { kelas: 'bagian' }, el('h2', {}, 'Tercatat tanpa nama kegiatan'),
       el('p', { kelas: 'redup' }, 'Diisi lewat AppSheet, tetapi kegiatannya belum dipilih. Masukkan kalau memang bagian dari ' + k.nama + '.'),
       el('ul', { kelas: 'daftar' }, lepas.map(function (c) { return baris(c, [taut('Masukkan ke kegiatan ini', c, function () { bukaPelaksanaan(k, null, c); })]); }))) : '',
     k.laksana.length ? el('section', { kelas: 'bagian' }, el('h2', {}, 'Yang tercatat'),
       el('ul', { kelas: 'daftar' }, k.laksana.slice().sort(function (a, b) { return a.t < b.t ? 1 : -1; }).map(function (c) {
         return baris(c, [milik ? taut(c.n ? 'Ubah' : 'Isi hasilnya', c, function () { bukaPelaksanaan(k, null, c); }) : '',
-          data.pengurus && k.kode && dariIso(c.t) <= new Date() ? taut('Daftar hadir', c, function () { dipilih.kegiatan = k; dipilih.tanggal = c.t; bukaTab('daftar-hadir'); }) : ''].filter(Boolean));
+          data.pengurus && k.kode && dariIso(c.t) <= new Date() ? taut('Daftar hadir', c, function () { dipilih.kegiatan = k; dipilih.tanggal = c.t; bukaTab('daftar-hadir'); }) : ''].filter(Boolean), true);
       }))) : el('p', { kelas: 'redup' }, 'Belum ada pelaksanaan yang tercatat.')
   ];
 }
@@ -3441,8 +3612,15 @@ function tabPelaksanaan() {
 /** Yang paling mungkin hendak diisi: hari ini, lalu pertemuan terakhir yang masih kosong. */
 function tanggalUsulan(k) {
   const kini = new Date(), kosong = terakhirKosong(k);
-  if (jadwalKegiatan(k).hari.indexOf(nomorHari(kini)) >= 0) return kini;
+  const j = jadwalKegiatan(k);
+  if (j.hari.indexOf(nomorHari(kini)) >= 0 && (!j.serentak.length || !kosong || tempatKosong(k, kini))) return kini;
   return kosong ? dariNomor(kosong) : null;
+}
+
+/** "Ranting 2" menjadi "R2", "Sektor Yabok" menjadi "Yab". */
+function singkatTempat(d) {
+  const m = /^ranting\s*(\d+)/i.exec(d);
+  return m ? 'R' + m[1] : d.replace(/^sektor\s+(bukit\s+)?/i, '').slice(0, 3);
 }
 
 /** Satu kotak untuk setiap kali, dikelompokkan menurut bulannya. Yang tanggalnya tidak pasti diberi tanda + sampai diisi. */
@@ -3457,13 +3635,86 @@ function kotakKali(k, j, milik) {
   return el('div', { kelas: 'kali' }, kelompok.map(function (g) {
     return el('div', {}, el('span', {}, g.nama), el('ul', {}, g.kali.map(function (x) {
       const h = x.c ? x.c.h : x.h, c = x.c && x.c.c;
-      const label = (h ? tanggalPanjang(dariNomor(h)) : 'Satu kali di ' + g.nama) + ', ' + { terisi: 'terlaksana' + (c ? ', ' + c.n + ' hadir' : ''), lewat: 'belum diisi', nanti: c ? 'direncanakan' : 'akan datang' }[x.s];
+      const label = (h ? tanggalPanjang(dariNomor(h)) : (j.lama > 1 ? 'Satu hari di ' : 'Satu kali di ') + g.nama) + ', ' + (x.d ? x.d + ', ' : '') + { terisi: 'terlaksana' + (c ? ', ' + c.n + ' hadir' : ''), lewat: 'belum diisi', nanti: c ? 'direncanakan' : 'akan datang' }[x.s];
       const sifat = { kelas: 'kotak ' + x.s + (h === kini ? ' kini' : ''), title: label, 'aria-label': label };
-      const isi = h ? String(new Date(h * 86400000).getUTCDate()) : milik ? '+' : '-';
+      const isi = [h ? String(new Date(h * 86400000).getUTCDate()) : milik ? '+' : '-', x.d ? el('small', {}, singkatTempat(x.d)) : ''];
       if (!milik) return el('li', {}, el('span', Object.assign(sifat, { role: 'img' }), isi));
-      return el('li', {}, el('button', Object.assign(sifat, { type: 'button', klik: function () { bukaPelaksanaan(k, h ? dariNomor(h) : x.b <= kini && kini <= x.t ? new Date() : null, c); } }), isi));
+      return el('li', {}, el('button', Object.assign(sifat, { type: 'button', klik: function () { bukaPelaksanaan(k, h ? dariNomor(h) : x.b <= kini && kini <= x.t ? new Date() : null, c, x.d); } }), isi));
     })));
   }));
+}
+
+/** Foto pelaksanaan yang sudah dibuka atau baru saja dikirim, menurut tandanya. */
+const fotoTerbuka = {};
+
+/** Fotonya baru diunduh kalau diketuk, supaya daftar yang panjang tidak menghabiskan kuota. */
+function lihatFoto(k, c) {
+  const wadah = el('div', { kelas: 'dokumentasi', role: 'status', hidden: true });
+  const tampilkanFoto = function () { ganti(wadah, [el('img', { src: fotoTerbuka[c.f], alt: 'Foto ' + k.nama + ', ' + tanggalPanjang(dariIso(c.t)) })]); };
+  const tombol = el('button', { kelas: 'taut', type: 'button', 'aria-label': 'Lihat foto, ' + tanggalPanjang(dariIso(c.t)), 'aria-expanded': 'false', klik: function () {
+    wadah.hidden = !wadah.hidden;
+    tombol.setAttribute('aria-expanded', String(!wadah.hidden));
+    tombol.textContent = wadah.hidden ? 'Lihat foto' : 'Tutup foto';
+    if (wadah.hidden) return;
+    if (fotoTerbuka[c.f]) return tampilkanFoto();
+    ganti(wadah, [el('p', {}, 'Memuat foto')]);
+    panggil('fotoKegiatan', { token: sesi.kini.token, kode: k.kode, tanggal: c.t, foto: c.f }, true).then(function (h) { fotoTerbuka[c.f] = h.foto; tampilkanFoto(); }).catch(function (e) {
+      if (e.sebab === 'sesi') return sesiBerakhir(e.message);
+      ganti(wadah, [el('p', { kelas: 'galat' }, e.message)]);
+    });
+  } }, 'Lihat foto');
+  return el('div', {}, tombol, wadah);
+}
+
+/** Satu foto untuk satu pelaksanaan, sesuai kolom Dokumentasi yang juga dibaca AppSheet. .siap() menunggu fotonya selesai dikecilkan. */
+function isianDokumentasi(ada) {
+  const kotak = isian('Foto dokumentasi', { type: 'file', accept: 'image/*' }, ada ? 'Sudah ada fotonya. Foto yang baru akan menggantikannya.' : 'Satu foto, boleh kosong.');
+  const pratinjau = el('div', { kelas: 'dokumentasi', hidden: true });
+  let kerja = Promise.resolve('');
+  kotak.input.addEventListener('change', function () {
+    const berkas = kotak.input.files[0];
+    kotak.input.setCustomValidity('');
+    pratinjau.hidden = true;
+    kerja = !berkas ? Promise.resolve('') : kecilkanFoto(berkas, 1600).then(function (f) {
+      if (kotak.input.files[0] === berkas) { ganti(pratinjau, [el('img', { src: f, alt: 'Foto yang dipilih' })]); pratinjau.hidden = false; }
+      return f;
+    });
+    kerja.catch(function (e) { kotak.input.setCustomValidity(e.message); kotak.input.reportValidity(); });
+  });
+  kotak.append(pratinjau);
+  kotak.siap = function () { return kerja; };
+  return kotak;
+}
+
+/** Pengurus yang bertugas, dipilih dari yang sedang menjabat. .nilai() undefined kalau sheetnya belum punya kolom Petugas. */
+function isianPetugas(k, c, kapan) {
+  const calon = data.pelaksanaan.petugas, semula = c.o ? c.o.split(' , ') : [];
+  if (!calon) { const kosong = el('div', { hidden: true }); kosong.nilai = kosong.periksa = function () {}; return kosong; }
+  const ringkas = el('summary', {}), daftar = el('fieldset', { kelas: 'centang orang', 'aria-label': 'Pengurus yang bertugas' });
+  const kotak = calon.concat(semula.filter(function (n) { return !calon.some(function (o) { return o[0] === n; }); }).map(function (n) { return [n, '']; })).map(function (o) {
+    const input = el('input', { type: 'checkbox', value: o[0], checked: semula.indexOf(o[0]) >= 0 }), ket = el('small', {});
+    daftar.append(el('label', {}, input, el('span', {}, o[0], ket)));
+    return { input: input, ket: ket, jabatan: o[1] };
+  });
+  const hitung = function () {
+    const n = kotak.filter(function (x) { return x.input.checked; }).length;
+    ringkas.textContent = 'Pengurus yang bertugas (' + (n ? n + ' orang' : 'boleh kosong') + ')';
+  };
+  // Yang sudah bertugas di tempat lain pada hari yang sama diberi keterangan, supaya pembagiannya tidak bertumpuk.
+  const periksa = function () {
+    const w = kapan(), lain = k.laksana.filter(function (x) { return x.t === w[0] && x.id !== c.id && x.d && x.d !== w[1] && x.o; });
+    kotak.forEach(function (x) {
+      const ada = lain.filter(function (y) { return y.o.split(' , ').indexOf(x.input.value) >= 0; })[0];
+      x.ket.textContent = ada ? 'Sudah bertugas di ' + ada.d : x.jabatan;
+    });
+  };
+  daftar.addEventListener('change', hitung);
+  hitung();
+  periksa();
+  const wadah = el('details', { open: jadwalKegiatan(k).serentak.length > 0 }, ringkas, daftar);
+  wadah.periksa = periksa;
+  wadah.nilai = function () { return kotak.filter(function (x) { return x.input.checked; }).map(function (x) { return x.input.value; }); };
+  return wadah;
 }
 
 /** Satu pelaksanaan: tanggal, jam, dan lokasinya; setelah berlangsung juga jumlah hadir setiap sektor, kolekta, dan pengeluaran. */
@@ -3476,15 +3727,20 @@ function tabIsiPelaksanaan() {
   // Yang rutin dan sedang menunggu diisi ada di atas.
   if (bebas) milik.sort(function (a, b) { return terakhirKosong(b) - terakhirKosong(a) || jadwalKegiatan(b).semua - jadwalKegiatan(a).semua || a.nama.localeCompare(b.nama); });
   k = k || milik[0];
-  const c = !bebas && dipilih.pelaksanaan || {};
+  const c = !bebas && dipilih.pelaksanaan || awalPelaksanaan(k, tanggalUsulan(k));
   const akhir = k.laksana.filter(function (x) { return x.n; }).sort(function (a, b) { return a.t < b.t ? 1 : -1; })[0] || {};
   const pukul = function (v) { const m = /^(\d{1,2})[.:](\d{2})/.exec(v || ''); return m ? dua(m[1]) + ':' + m[2] : ''; };
   const pilih = isian('Kegiatan', { pilihan: milik.map(function (x) { return [x.kode, x.nama]; }), value: k.kode, required: true });
   pilih.input.querySelector('option').remove();
-  const awal = c.t || (bebas && tanggalUsulan(k) ? iso(tanggalUsulan(k)) : '');
-  const tanggal = isian('Tanggal', { type: 'date', required: true, value: awal });
+  const tanggal = isian('Tanggal', { type: 'date', required: true, value: c.t });
+  const daftarTempat = jadwalKegiatan(k).serentak;
+  const di = isian('Tempat', { pilihan: daftarTempat, value: c.d, required: !!daftarTempat.length }, 'Kegiatan ini serentak, jadi setiap tempat diisi sendiri.');
   const jam = isian('Jam mulai', { type: 'time', value: pukul(c.id ? c.j : akhir.j || k.jam) }), selesai = isian('Jam selesai', { type: 'time', value: pukul(c.id ? c.z : akhir.z) });
-  const tempat = isian('Lokasi', { type: 'text', maxLength: 120, autocomplete: 'off', value: c.l || '' }, 'Misalnya nama keluarga yang rumahnya dipakai, atau nama gedungnya.');
+  // Di sheet, tempatnya tertulis di depan lokasinya.
+  const lokasi = c.d && tempatDari([c.d], c.l) ? c.l.trim().slice(c.d.length).replace(/^[\s,]+/, '') : c.l || '';
+  const tempat = isian('Lokasi', { type: 'text', maxLength: 120, autocomplete: 'off', value: lokasi }, 'Misalnya nama keluarga yang rumahnya dipakai, atau nama gedungnya.');
+  const peta = isianPeta(c.p || ''), foto = isianDokumentasi(!!c.f), petugas = isianPetugas(k, c, function () { return [tanggal.input.value, di.input.value]; });
+  let dasar = c.v;
   const angka = function (label, nilai) { return isian(label, { type: 'text', inputMode: 'numeric', maxLength: 15, autocomplete: 'off', value: nilai || '' }); };
   const sektor = data.pelaksanaan.sektor.map(function (n, i) { return angka(n.replace('Sektor ', ''), c.k && c.k[i]); });
   const kolekta = angka('Kolekta (Rp)', c.u), keluar = angka('Pengeluaran (Rp)', c.b);
@@ -3492,7 +3748,7 @@ function tabIsiPelaksanaan() {
   const total = el('p', { role: 'status' }), nanti = el('p', { kelas: 'kabar', role: 'status' }, 'Kegiatannya belum berlangsung. Jam dan lokasinya sudah bisa disimpan supaya anggota tahu tempatnya. Jumlah hadir dan kolekta diisi mulai hari kegiatannya.');
   const hasil = el('div', { kelas: 'tumpuk' },
     el('fieldset', {}, el('legend', {}, 'Jumlah hadir setiap sektor'), el('div', { kelas: 'sektor' }, sektor), total),
-    el('div', { kelas: 'grid' }, kolekta, keluar, untuk));
+    el('div', { kelas: 'grid' }, kolekta, keluar, untuk), foto);
   const hitung = function () {
     const n = sektor.reduce(function (s, x) { return s + (parseInt(x.input.value, 10) || 0); }, 0);
     ganti(total, ['Semuanya ', el('strong', {}, n + ' orang'), '.']);
@@ -3504,12 +3760,18 @@ function tabIsiPelaksanaan() {
     hasil.hidden = belum;
     nanti.hidden = !belum;
   };
-  tanggal.input.addEventListener('change', function () {
+  let tempatDipilih = !!c.id || !!c.t;
+  const pindah = function (ev) {
+    if (ev.target === di.input) tempatDipilih = true;
+    else if (!tempatDipilih && tanggal.input.value) di.input.value = tempatKosong(k, dariIso(tanggal.input.value)) || di.input.value;
     // Tanggal yang sudah tercatat dibuka catatannya, supaya tidak tertulis dua kali.
-    const ada = tanggal.input.value && k.laksana.filter(function (x) { return x.t === tanggal.input.value && x.id !== c.id; })[0];
-    if (ada && !c.id) return bukaPelaksanaan(k, null, ada);
+    const ada = !c.id && tanggal.input.value && catatanPada(k, dariIso(tanggal.input.value), di.input.value);
+    if (ada) return bukaPelaksanaan(k, null, ada);
+    petugas.periksa();
     gantiTanggal();
-  });
+  };
+  tanggal.input.addEventListener('change', pindah);
+  di.input.addEventListener('change', pindah);
   pilih.input.addEventListener('change', function () {
     const baru = milik.filter(function (x) { return x.kode === pilih.input.value; })[0];
     bukaPelaksanaan(baru, tanggalUsulan(baru));
@@ -3522,17 +3784,24 @@ function tabIsiPelaksanaan() {
       bebas ? '' : el('p', {}, el('strong', {}, k.nama), jadwalKegiatan(k).semua > 1 ? ', ' + capaianTertulis(jadwalKegiatan(k)) + '.' : '.')),
     formulir('Simpan pelaksanaan', function () {
       const v = tanggal.input.value, belum = dariIso(v) > new Date();
-      return panggil('simpanPelaksanaan', {
-        token: sesi.kini.token, kunci: kunci, kode: k.kode, id: c.id, tanggal: v, jam: jam.input.value, selesai: selesai.input.value, tempat: tempat.input.value,
+      let gambar = '';
+      return (belum ? Promise.resolve('') : foto.siap()).then(function (f) { gambar = f; return panggil('simpanPelaksanaan', {
+        token: sesi.kini.token, kunci: kunci, kode: k.kode, id: c.id, dasar: dasar, tanggal: v, di: di.input.value, petugas: petugas.nilai(), jam: jam.input.value, selesai: selesai.input.value, tempat: tempat.input.value,
+        peta: peta.input.value === (c.p || '') ? '' : peta.input.value, foto: f,
         hadir: belum ? [] : sektor.map(function (x) { return x.input.value; }), kolekta: belum ? '' : kolekta.input.value, pengeluaran: belum ? '' : keluar.input.value, untuk: belum ? '' : untuk.input.value
-      }).then(function () {
+      }); }).catch(function (e) {
+        // Yang lain sudah lebih dulu menyimpan. Setelah diberi tahu, simpan sekali lagi berarti isian ini yang dipakai.
+        if (e.sebab === 'berubah') { dasar = ''; if (APLIKASI) selaraskanDiam(); else segarkanPortal(); }
+        throw e;
+      }).then(function (h) {
         dipilih.kegiatan = k;
         return muatBeranda('pelaksanaan', function () {
-          const j = jadwalKegiatan(data.kegiatan.filter(function (x) { return x.kode === k.kode; })[0] || k);
-          return tanggalPanjang(dariIso(v)) + ' sudah disimpan.' + (!belum && j.semua > 1 ? ' Sekarang ' + capaianTertulis(j) + '.' : '');
+          const kini = data.kegiatan.filter(function (x) { return x.kode === k.kode; })[0] || k, j = jadwalKegiatan(kini), tercatat = kini.laksana.filter(function (x) { return x.id === h.id; })[0];
+          if (gambar && !h.fotoGagal && tercatat && tercatat.f) fotoTerbuka[tercatat.f] = gambar;
+          return tanggalPanjang(dariIso(v)) + (di.input.value ? ' di ' + di.input.value : '') + ' sudah disimpan' + (h.fotoGagal ? ', tetapi fotonya belum. Ketuk Ubah untuk memasangnya lagi.' : '.') + (!belum && j.semua > 1 ? ' Sekarang ' + capaianTertulis(j) + '.' : '');
         });
       });
-    }, [bebas ? pilih : '', el('div', { kelas: 'grid' }, tanggal, jam, selesai), tempat, nanti, hasil],
+    }, [bebas ? pilih : '', daftarTempat.length ? di : '', el('div', { kelas: 'grid' }, tanggal, jam, selesai), el('div', { kelas: 'grid' }, tempat, peta), petugas, nanti, hasil],
       el('button', { kelas: 'tombol polos', type: 'button', klik: function () { dipilih.kegiatan = k; balik('pelaksanaan'); } }, 'Batal'))
   ];
 }
