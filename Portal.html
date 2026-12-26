@@ -104,7 +104,9 @@
     .sampul > div { grid-template-columns: 1fr auto; align-items: center; padding: 1.5rem 1rem 2.25rem; }
     .sampul .ringkas { grid-template-columns: auto minmax(0, 17rem); align-items: center; text-align: left; }
     .sampul .ringkas > div { justify-items: start; }
+    .sampul .ringkas.satu { grid-template-columns: minmax(0, 17rem); }
     .sampul h1 { font-size: 2.25rem; }
+    .sampul h1.panjang { font-size: 1.875rem; }
   }
 
   .panel { background: var(--kertas); border: 1px solid var(--garis); border-radius: 12px; padding: 1rem; }
@@ -135,6 +137,43 @@
   .daftar > li > .baris { flex-basis: 100%; }
   .daftar .hasil { flex-basis: 100%; color: var(--redup); font-size: .9375rem; }
   .daftar .hasil:empty { display: none; }
+
+  /* Pengurus: kartu profil. Anggota yang dilihat pengurus: baris yang bisa dibuka. */
+  .profil { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+  .profil li { display: flex; gap: 1.1rem; align-items: center; background: var(--kertas); border-radius: 12px; padding: 1rem; }
+  .profil .foto { box-shadow: 0 0 0 3px var(--kertas), 0 0 0 5px var(--jingga); }
+  .profil h3 { font: 650 1.0625rem/1.3 var(--judul); overflow-wrap: anywhere; }
+  .profil div + div { min-width: 0; }
+  .profil .jabatan { color: var(--utama); font-weight: 600; }
+  .daftar > li.buka { padding: 0; }
+  .buka details { flex: 1 1 100%; min-width: 0; }
+  .buka summary { display: flex; gap: .85rem; align-items: center; padding: .75rem 1rem; font-weight: 400; list-style: none; }
+  .buka summary::-webkit-details-marker { display: none; }
+  .buka summary::after { content: ""; flex: none; width: .55rem; height: .55rem; border: solid var(--redup); border-width: 0 2px 2px 0; transform: rotate(45deg); margin: -.25rem .2rem 0 0; }
+  .buka details[open] summary { margin: 0; }
+  .buka details[open] summary::after { transform: rotate(225deg); margin-top: .25rem; }
+  .buka dl { margin: 0; padding: .25rem 1rem 1.1rem; }
+  .buka dd .baris { gap: 0 1.5rem; }
+  .buka dd a.taut { padding: .65rem 0; }
+  .darah { flex: none; color: var(--redup); font-size: .9375rem; }
+
+  /* Ucapan ulang tahun: foto anggota menempati lingkaran tengah logo. */
+  dialog.ucapan { border: 0; padding: 0; margin: auto; width: min(24rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); overflow: auto; border-radius: 20px; background: var(--malam); color: #fff; text-align: center; }
+  dialog.ucapan::backdrop { background: rgba(12, 18, 42, .72); }
+  .ucapan > div { padding: 1.5rem 1.5rem 1.75rem; display: grid; gap: .75rem; justify-items: center; }
+  .ucapan .gelang { position: relative; width: min(100%, 16rem); aspect-ratio: 1; display: grid; place-items: center; }
+  .ucapan .gelang .logo { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ucapan .gelang .logo circle:first-child { display: none; }
+  .ucapan .gelang .foto { width: 38%; height: auto; aspect-ratio: 1; font-size: 1.75rem; }
+  .ucapan h2 { font-size: 1.75rem; line-height: 1.15; }
+  .ucapan p { color: #cfd7ef; }
+  .ucapan .tombol { margin-top: .5rem; }
+  .ucapan :focus-visible { outline-color: #fff; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ucapan .logo circle { transform-box: fill-box; transform-origin: center; animation: mekar .5s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+    .ucapan .foto { animation: mekar .5s ease-out backwards; }
+    @keyframes mekar { from { transform: scale(0); } }
+  }
 
   .notif > li { align-items: flex-start; }
   .notif .cincin { width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 2px solid var(--utama); color: var(--utama); display: grid; place-items: center; flex: none; }
@@ -483,15 +522,29 @@ function terimaSelaras(h, kirim, foto) {
 
 /** Bagian data yang membuat halaman perlu digambar ulang kalau berubah. */
 function isiTampil() {
-  return JSON.stringify(data && [data.kelompok, data.anggota, data.iuran, data.kegiatan, data.pengumuman, simpanan.isi.antre]);
+  return JSON.stringify(data && [data.kelompok, data.pengurus, data.anggota, data.iuran, data.kegiatan, data.pengumuman, simpanan.isi.antre]);
 }
 
 function gabung(a, b) { return a.concat(b.filter(function (x) { return a.indexOf(x) < 0; })); }
 
-/** Data yang disimpan aplikasi versi lama belum memuat pengumuman. */
+/**
+ * Server sudah memilih data menurut jabatan. Yang diperiksa di sini hanya data yang tersimpan di HP: masa jabatan
+ * bisa berakhir selagi HP tidak tersambung internet, dan simpanan aplikasi versi lama belum mengenal jabatan.
+ */
 function lengkapi(d) {
   d.pengumuman = d.pengumuman || [];
   d.dibaca = d.dibaca || [];
+  const lewat = function (x) { return x.sampai && x.sampai < new Date().getFullYear(); };
+  // Tanpa versi, server mengirim data lengkapnya lagi begitu tersambung.
+  if (d.pengurus === undefined) { d.pengurus = null; d.anggota = []; d.versi = ''; }
+  if (d.pengurus && lewat(d.pengurus)) {
+    d.pengurus = null;
+    d.versi = '';
+    d.anggota = d.anggota.filter(function (o) { return o.ranting === d.saya.ranting; }).map(function (o) {
+      return { id: o.id, nama: o.nama, ranting: o.ranting, jabatan: o.jabatan, jenjang: o.jenjang, foto: o.foto, menjabat: o.menjabat };
+    });
+  }
+  if (!d.pengurus) d.anggota = d.anggota.filter(function (o) { return o.menjabat && !lewat(o.menjabat); });
   return d;
 }
 
@@ -503,18 +556,21 @@ function segarkanPortal() {
     if (b.tetap || !data || !sesi.kini || sesi.kini.token !== token) return;
     const sebelum = isiTampil();
     b.dibaca = gabung(b.dibaca, data.dibaca);
-    data = b;
+    data = lengkapi(b);
     if (sebelum !== isiTampil()) segarkan();
     perbaruiLonceng();
   }).catch(function (e) { if (e.sebab === 'sesi' && sesi.kini && sesi.kini.token === token) keHalamanMasuk(e.message); });
 }
 
 /** Menggambar ulang halaman dengan data baru, kecuali kalau pemakainya sedang mengisi sesuatu. */
+let hakTampil = '';
 function segarkan() {
   if (!tabKini) return;
   const mengisi = document.querySelector('main form:not([data-ringan])') ||
-    [].some.call(document.querySelectorAll('main input, main select'), function (i) { return i.value; });
-  if (mengisi) { adaBaru = true; return perbaruiStatus(); }
+    [].some.call(document.querySelectorAll('main input, main select'), function (i) { return i.value; }) || document.querySelector('main details[open]');
+  // Kalau jabatannya berubah, daftar anggota langsung diganti walaupun sedang dibuka.
+  const hakBerubah = tabKini === 'anggota' && hakTampil !== JSON.stringify(data.pengurus);
+  if (mengisi && !hakBerubah) { adaBaru = true; return perbaruiStatus(); }
   bukaTab(tabKini, '', true);
 }
 
@@ -722,7 +778,7 @@ function mulaiAplikasi() {
   addEventListener('beforeinstallprompt', function (ev) { ev.preventDefault(); ajakanPasang = ev; if (diDepan()) keHalamanMasuk(); });
   addEventListener('online', function () { luring = false; if (diDepan()) keHalamanMasuk(); selaraskanDiam(); });
   addEventListener('offline', function () { luring = true; if (diDepan()) keHalamanMasuk(); perbaruiStatus(); });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) selaraskanDiam(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { sapaUlangTahun(); selaraskanDiam(); } });
   setInterval(function () { if (!document.hidden && navigator.onLine !== false) selaraskanDiam(); }, JEDA_CEK);
   luring = navigator.onLine === false;
 
@@ -734,6 +790,7 @@ function mulaiAplikasi() {
     sesi.kini = simpanan.isi.sesi;
     if (!simpanan.isi.data) return muatBeranda('beranda', '');
     data = lengkapi(simpanan.isi.data);
+    if (!data.versi) { simpanan.tulis('data', data).catch(abaikan); buangFotoLama(); }
     if (jumlahAntre() && antre().foto) fotoSiap[data.saya.id] = antre().foto;
     bukaTab('beranda');
     selaraskanDiam();
@@ -1167,6 +1224,7 @@ let data = null;
 let tabKini = '';
 
 function masukSebagaiAnggota(h, pesan) {
+  catatSapaan('');
   sesi.simpan({ jenis: 'anggota', token: h.token });
   if (APLIKASI && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(abaikan);
   return muatBeranda(pesan ? 'saya' : 'beranda', pesan || '');
@@ -1204,13 +1262,62 @@ const HALAMAN = TAB.concat([['notifikasi', 'Notifikasi', tabNotifikasi]]);   // 
 function bukaTab(nama, pesan, tetapDiTempat) {
   tabKini = nama;
   adaBaru = false;
+  hakTampil = JSON.stringify(data.pengurus);
+  // Pengurus yang sedang menjabat melihat anggota; anggota lain melihat profil pengurus rantingnya.
+  const label = function (t) { return t[0] === 'anggota' && !data.pengurus ? 'Pengurus' : t[1]; };
   const menu = el('nav', { 'aria-label': 'Menu' }, el('div', {}, TAB.map(function (t) {
-    return el('button', { type: 'button', 'aria-current': t[0] === nama ? 'page' : null, klik: function () { bukaTab(t[0]); } }, ikon(t[0]), t[1]);
+    return el('button', { type: 'button', 'aria-current': t[0] === nama ? 'page' : null, klik: function () { bukaTab(t[0]); } }, ikon(t[0]), label(t));
   })));
   const isi = HALAMAN.filter(function (t) { return t[0] === nama; })[0][2](tetapDiTempat);
   tampilkan(tombolLonceng(), el('div', { kelas: 'tumpuk' }, pesan ? el('p', { kelas: 'kabar', role: 'status' }, pesan) : '', isi),
     false, menu, tetapDiTempat, nama === 'beranda' ? sampulBeranda() : '');
   perbaruiStatus();
+  sapaUlangTahun();
+}
+
+/* ---------- Ulang tahun ---------- */
+
+/** Nama depan dan umur kalau pemilik akun berulang tahun hari ini, atau null. Lahir 29 Februari dirayakan 28 Februari di tahun biasa. */
+function ulangTahun() {
+  const isian = data.kelompok.reduce(function (s, k) { return s.concat(k.isian); }, []).filter(function (f) { return f.kolom === 'Tanggal_Lahir'; })[0];
+  const m = isian && /^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/.exec(isian.nilai.trim());
+  if (!m) return null;
+  const kini = new Date();
+  const kabisat = new Date(kini.getFullYear(), 1, 29).getMonth() === 1;
+  const hari = +m[1] === 29 && +m[2] === 2 && !kabisat ? 28 : +m[1];
+  if (hari !== kini.getDate() || +m[2] !== kini.getMonth() + 1) return null;
+  const umur = kini.getFullYear() - m[3];
+  return { umur: umur >= 10 && umur <= 100 ? umur : 0 };   // tahun lahir yang salah ketik tidak ikut diucapkan
+}
+
+let sapaanTerakhir = '';
+function catatSapaan(isi) {
+  sapaanTerakhir = isi;
+  try { localStorage.setItem('sapaan', isi); } catch (e) { /* mode privat */ }
+}
+
+/** Muncul setiap kali masuk, dan sekali sehari kalau aplikasinya dibuka tanpa perlu masuk lagi. */
+function sapaUlangTahun() {
+  const u = data && ulangTahun();
+  if (!u || document.querySelector('dialog.ucapan')) return;
+  const tanda = data.saya.id + ' ' + new Date().toDateString();
+  let tercatat = '';
+  try { tercatat = localStorage.getItem('sapaan'); } catch (e) { /* mode privat */ }
+  if (sapaanTerakhir === tanda || tercatat === tanda) return;
+  catatSapaan(tanda);
+  const d = el('dialog', { kelas: 'ucapan', 'aria-labelledby': 'ucapan' });
+  if (!d.showModal) return;   // browser lama tetap mendapat ucapannya di Beranda
+  const cincin = logo(256);
+  cincin.querySelectorAll('circle').forEach(function (c, i) { c.style.animationDelay = (0.15 + i * 0.07) + 's'; });
+  d.append(el('div', {},
+    el('div', { kelas: 'gelang' }, cincin, fotoOrang(data.saya, true)),
+    el('h2', { id: 'ucapan' }, 'Selamat ulang tahun' + (u.umur ? ' yang ke-' + u.umur : '') + ', ' + namaDepan() + '!'),
+    el('p', {}, 'Kiranya Tuhan memberkati dan menyertai setiap langkahmu di usia yang baru.'),
+    el('p', {}, 'Dari keluarga besar AMGPM Cabang Kyrie Eleison VI'),
+    el('button', { kelas: 'tombol terang', type: 'button', klik: function () { d.close(); } }, 'Terima kasih')));
+  d.addEventListener('close', function () { d.remove(); });
+  document.body.append(d);
+  d.showModal();
 }
 
 /* ---------- Beranda ---------- */
@@ -1223,8 +1330,8 @@ function namaDepan() {
 function sampulBeranda() {
   const h = hitungIuran();
   return el('section', { kelas: 'sampul' }, el('div', {},
-    el('div', { kelas: 'diri' }, fotoOrang(data.saya), el('div', {}, el('h1', {}, 'Syalom, ' + namaDepan()), el('p', {}, keterangan(data.saya)))),
-    el('div', { kelas: 'ringkas' },
+    el('div', { kelas: 'diri' }, fotoOrang(data.saya), el('div', {}, ulangTahun() ? el('h1', { kelas: 'panjang' }, 'Selamat ulang tahun, ' + namaDepan()) : el('h1', {}, 'Syalom, ' + namaDepan()), el('p', {}, keterangan(data.saya)))),
+    el('div', { kelas: 'ringkas' + (h.kartu ? '' : ' satu') },
       h.kartu ? lingkarIuran(h.kartu) : '',
       el('div', {}, el('h2', {}, h.judul), h.ket.map(function (k) { return el('p', { kelas: 'ket' }, k); }),
         el('button', { kelas: 'tombol terang', type: 'button', klik: function () { bukaTab('iuran'); } }, 'Lihat iuran')))));
@@ -1235,7 +1342,7 @@ function tabBeranda() {
   const dekat = k.terjadwal.concat(k.bulanIni);
   const semua = function (label, tab) { return el('button', { kelas: 'taut', type: 'button', klik: function () { bukaTab(tab); } }, label); };
   return [
-    data.baru ? el('p', { kelas: 'kabar' }, 'Pendaftaranmu menunggu diterima pengurus rantingmu. Setelah itu daftar anggota dan pengumuman rantingmu terbuka.') : '',
+    data.baru ? el('p', { kelas: 'kabar' }, 'Pendaftaranmu menunggu diterima pengurus rantingmu. Setelah itu profil pengurus dan pengumuman rantingmu terbuka.') : '',
     el('div', { kelas: 'belah' },
       el('section', { kelas: 'bagian' }, el('h2', {}, 'Pengumuman'),
         data.pengumuman.length ? el('ul', { kelas: 'daftar' }, data.pengumuman.slice(0, 3).map(function (p) {
@@ -1344,7 +1451,8 @@ function keterangan(o) {
 function tabSaya() {
   return panelAntre().concat([
     el('div', { kelas: 'diri' }, fotoOrang(data.saya, true), el('div', {}, el('h1', {}, data.saya.nama), el('p', { kelas: 'redup' }, keterangan(data.saya)), tombolFoto())),
-    el('p', { kelas: 'redup' }, 'Data lengkap ini hanya terlihat olehmu dan pengurus. Anggota lain hanya melihat nama, foto, ranting, dan jabatanmu.')
+    el('p', { kelas: 'redup' }, 'Data lengkap ini hanya terlihat olehmu dan pengurus. ' + (data.pengurus
+      ? 'Karena kamu pengurus, anggota rantingmu juga melihat nama, foto, jabatan, dan masa jabatanmu.' : 'Anggota lain tidak melihat datamu.'))
   ], data.kelompok.map(panelIsian), panelPassword(), el('div', {}, el('button', { kelas: 'tombol polos', type: 'button', klik: function () { keluar(); } }, 'Keluar')));
 }
 
@@ -1471,31 +1579,73 @@ function panelPassword() {
   return panel;
 }
 
-/** Kotak cari dan pilihan ranting di atas sebuah daftar. */
-function daftarTersaring(semua, buatBaris) {
+/** Kotak cari dan pilihan ranting di atas sebuah daftar. Dengan bisaPengurus, daftarnya bisa dipersempit ke pengurus. */
+function daftarTersaring(semua, buatBaris, bisaPengurus) {
   const ranting = semua.map(function (o) { return o.ranting; }).filter(function (r, i, s) { return r && s.indexOf(r) === i; }).sort();
   const cari = isian('Cari nama', { type: 'search', autocomplete: 'off' });
   const pilih = isian('Ranting', { pilihan: ranting, kosong: 'Semua ranting' });
+  const siapa = isian('Tampilkan', { pilihan: ['Pengurus saja'], kosong: 'Semua anggota' });
   const jumlah = el('p', { kelas: 'redup', role: 'status' });
   const ul = el('ul', { kelas: 'daftar' });
   function saring() {
     const kata = cari.input.value.trim().toLowerCase();
-    const cocok = semua.filter(function (o) { return o.nama.toLowerCase().indexOf(kata) >= 0 && (!pilih.input.value || o.ranting === pilih.input.value); });
+    const cocok = semua.filter(function (o) { return o.nama.toLowerCase().indexOf(kata) >= 0 && (!pilih.input.value || o.ranting === pilih.input.value) && (!siapa.input.value || o.menjabat); });
     jumlah.textContent = cocok.length ? cocok.length + ' anggota' : 'Tidak ada anggota yang cocok.';
     ul.hidden = !cocok.length;
     ul.replaceChildren.apply(ul, cocok.map(buatBaris));
   }
   cari.input.addEventListener('input', saring);
   pilih.input.addEventListener('change', saring);
+  siapa.input.addEventListener('change', saring);
   saring();
-  return [el('div', { kelas: 'grid' }, cari, ranting.length > 1 ? pilih : ''), jumlah, ul];
+  return [el('div', { kelas: 'grid' }, cari, ranting.length > 1 ? pilih : '', bisaPengurus ? siapa : ''), jumlah, ul];
 }
 
 function tabAnggota() {
-  if (data.baru) return [el('h1', {}, 'Anggota'), el('p', {}, 'Daftar anggota terbuka setelah pengurus rantingmu menerima pendaftaranmu. Data milikmu sendiri sudah bisa kamu lihat dan ubah.')];
-  return [el('h1', {}, 'Anggota')].concat(daftarTersaring(data.anggota, function (o) {
-    return el('li', {}, fotoOrang(o), el('div', { kelas: 'isi' }, el('div', {}, o.nama), el('div', {}, keterangan(o))));
-  }));
+  if (data.baru) return [el('h1', {}, 'Pengurus'), el('p', {}, 'Profil pengurus terbuka setelah pengurus rantingmu menerima pendaftaranmu. Data milikmu sendiri sudah bisa kamu lihat dan ubah.')];
+  if (!data.pengurus) return tabPengurus();
+  const p = data.pengurus;
+  return [
+    el('div', { kelas: 'bagian' }, el('h1', {}, 'Anggota'),
+      el('p', { kelas: 'redup' }, 'Kamu melihat ' + (p.semua ? 'data semua ranting sebagai pengurus cabang' : 'data anggota rantingmu sebagai pengurus ranting') +
+        (p.sampai ? ', sampai masa jabatanmu berakhir di akhir ' + p.sampai : '') + '. Pakai hanya untuk urusan organisasi.'))
+  ].concat(daftarTersaring(data.anggota, barisAnggota, true));
+}
+
+/** Yang dilihat anggota biasa: pengurus yang sedang menjabat dan berasal dari rantingnya. */
+function tabPengurus() {
+  const cabang = data.anggota.filter(function (o) { return o.jenjang.toUpperCase() === 'PENGURUS CABANG'; });
+  const ranting = data.anggota.filter(function (o) { return cabang.indexOf(o) < 0; });
+  const bagian = function (judul, isi) { return isi.length ? el('section', { kelas: 'bagian' }, el('h2', {}, judul), el('ul', { kelas: 'profil' }, isi.map(kartuPengurus))) : ''; };
+  return [
+    el('div', { kelas: 'bagian' }, el('h1', {}, 'Pengurus'), el('p', { kelas: 'redup' }, data.anggota.length ? 'Pengurus yang sedang menjabat dari ' + data.saya.ranting + '.'
+      : data.versi ? 'Belum ada pengurus ' + data.saya.ranting + ' yang masa jabatannya tercatat masih berjalan.' : 'Profil pengurus terunduh begitu HP ini tersambung internet.')),
+    bagian('Pengurus ranting', ranting), bagian('Pengurus cabang dari rantingmu', cabang)
+  ];
+}
+
+function kartuPengurus(o) {
+  return el('li', {}, fotoOrang(o, true), el('div', {}, el('h3', {}, o.nama), el('p', { kelas: 'jabatan' }, o.jabatan), el('p', { kelas: 'redup' }, masaTertulis(o.menjabat))));
+}
+
+function masaTertulis(m) {
+  if (m.mulai && m.sampai) return m.mulai === m.sampai ? 'Masa jabatan ' + m.mulai : 'Masa jabatan ' + m.mulai + ' sampai ' + m.sampai;
+  return m.sampai ? 'Menjabat sampai ' + m.sampai : m.mulai ? 'Menjabat sejak ' + m.mulai : '';
+}
+
+function barisAnggota(o) {
+  const angka = o.hp.replace(/\D/g, '').replace(/^0/, '62').replace(/^8/, '628');
+  const bisaDihubungi = /^62\d{8,13}$/.test(angka);
+  const isi = [
+    ['Nomor HP', o.hp && el('div', {}, o.hp, bisaDihubungi ? el('div', { kelas: 'baris' }, el('a', { kelas: 'taut', href: 'tel:+' + angka }, 'Telepon'),
+      el('a', { kelas: 'taut', href: 'https://wa.me/' + angka, target: '_blank', rel: 'noopener' }, 'WhatsApp')) : '')],
+    ['Golongan darah', o.darah], ['Pendidikan terakhir', o.pendidikan], ['Jurusan', o.jurusan], ['Sekolah atau perguruan tinggi', o.sekolah],
+    ['Status keanggotaan', o.status], ['Masa jabatan', o.menjabat && masaTertulis(o.menjabat).replace(/^Masa jabatan /, '')]
+  ].filter(function (f) { return f[0] !== 'Masa jabatan' || f[1]; });
+  return el('li', { kelas: 'buka' }, el('details', {},
+    el('summary', {}, fotoOrang(o), el('div', { kelas: 'isi' }, el('div', {}, o.nama), el('div', {}, data.pengurus.semua ? keterangan(o) : [o.jabatan, o.jenjang].filter(Boolean).join(', '))),
+      o.darah ? el('span', { kelas: 'darah' }, 'Gol. ' + o.darah) : ''),
+    el('dl', {}, isi.map(function (f) { return el('div', {}, el('dt', {}, f[0]), el('dd', {}, f[1] || 'Belum diisi')); }))));
 }
 
 function bukaBerkas(k) {
@@ -1772,7 +1922,7 @@ function barisPendaftar(o) {
 
 (function () {
   if (APLIKASI) return mulaiAplikasi();
-  document.addEventListener('visibilitychange', segarkanPortal);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) sapaUlangTahun(); segarkanPortal(); });
   setInterval(segarkanPortal, JEDA_CEK);
   const s = sesi.baca();
   if (!s) return keHalamanMasuk();
