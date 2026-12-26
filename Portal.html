@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+  :root {
+    --tinta: #14262f; --redup: #566870; --garis: #d5dee1; --latar: #eef3f4; --kertas: #ffffff;
+    --utama: #0f5c63; --utama-gelap: #0a454b; --utama-muda: #dcecec; --emas: #b7791f;
+    --baik: #1c6b45; --bahaya: #a3271f; --bahaya-muda: #fbeae8;
+    font-family: -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+    color: var(--tinta); background: var(--latar); font-size: 16px; line-height: 1.5;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100vh; }
+  h1, h2, h3, p { margin: 0; text-wrap: pretty; }
+  h1 { font-size: 1.5rem; line-height: 1.25; letter-spacing: -.01em; }
+  h2 { font-size: 1.0625rem; line-height: 1.35; }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--emas); outline-offset: 2px; }
+
+  .kepala { background: var(--utama-gelap); color: #fff; }
+  .kepala > div { max-width: 60rem; margin: auto; padding: .75rem 1rem; display: flex; align-items: center; gap: 1rem; }
+  .kepala strong { font-weight: 650; flex: 1; }
+  .kepala button { background: none; border: 1px solid rgba(255,255,255,.45); color: #fff; border-radius: 6px; padding: .35rem .8rem; min-height: 2.5rem; cursor: pointer; }
+  .kepala .status { padding-top: 0; font-size: .875rem; justify-content: space-between; }
+  .kepala .status button { border: 0; padding: .35rem 0; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  main { max-width: 60rem; margin: auto; padding: 1.25rem 1rem 6rem; }
+  main.sempit { max-width: 26rem; padding-top: 2rem; }
+
+  .tombol { background: var(--utama); color: #fff; border: 1px solid var(--utama); border-radius: 8px; padding: .65rem 1.1rem; min-height: 2.9rem; font-weight: 600; cursor: pointer; }
+  .tombol:hover { background: var(--utama-gelap); }
+  .tombol.polos { background: var(--kertas); color: var(--utama); border-color: var(--garis); }
+  .tombol.polos:hover { border-color: var(--utama); }
+  .tombol:disabled { opacity: .55; cursor: default; }
+  .taut { background: none; border: 0; padding: .5rem 0; color: var(--utama); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; min-height: 2.75rem; }
+
+  form { display: grid; gap: 1rem; }
+  .pintasan { display: grid; justify-items: start; }
+  summary { font-weight: 650; cursor: pointer; min-height: 2.75rem; display: list-item; align-content: center; }
+  summary span { font-weight: 400; }
+  details[open] summary { margin-bottom: .75rem; }
+  input[type=file] { padding: .5rem; }
+  input[readonly] { background: var(--latar); }
+  .isian { display: grid; gap: .3rem; align-content: start; }
+  .isian label { font-weight: 600; font-size: .9375rem; }
+  .isian small { color: var(--redup); font-size: .875rem; }
+  input, select { width: 100%; background: var(--kertas); border: 1px solid #a9b8bd; border-radius: 8px; padding: .6rem .75rem; min-height: 2.9rem; }
+  input.kode { letter-spacing: .15em; text-transform: uppercase; }
+  .galat { background: var(--bahaya-muda); color: var(--bahaya); border-radius: 8px; padding: .65rem .8rem; }
+  .tanda, .daftar .isi > .tanda { color: #8a5512; font-weight: 600; }
+  .kabar { background: var(--utama-muda); border-radius: 8px; padding: .65rem .8rem; }
+  .redup { color: var(--redup); }
+  .tumpuk { display: grid; gap: 1.25rem; }
+  .baris { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+  .angka { font-variant-numeric: tabular-nums; }
+
+  .panel { background: var(--kertas); border: 1px solid var(--garis); border-radius: 10px; padding: 1rem; }
+  .panel > header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.75rem; }
+  .panel > header .taut { padding: .5rem; margin-right: -.5rem; }
+  .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+  dl { margin: .5rem 0 0; display: grid; gap: .85rem 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+  dt { color: var(--redup); font-size: .875rem; }
+  dd { margin: 0; overflow-wrap: anywhere; }
+
+  .foto { width: 3rem; height: 3rem; border-radius: 50%; background: var(--utama-muda); color: var(--utama-gelap); display: grid; place-items: center; font-weight: 650; overflow: hidden; flex: none; }
+  .foto img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block; }
+  .foto.besar { width: 5rem; height: 5rem; font-size: 1.5rem; }
+  .diri { display: flex; gap: 1rem; align-items: center; }
+
+  .daftar { list-style: none; margin: 0; padding: 0; background: var(--kertas); border: 1px solid var(--garis); border-radius: 10px; }
+  .daftar > li { display: flex; gap: .85rem; align-items: center; flex-wrap: wrap; padding: .75rem 1rem; border-top: 1px solid var(--garis); }
+  .daftar > li:first-child { border-top: 0; }
+  .daftar .isi { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+  .daftar .isi > div:first-child { font-weight: 600; }
+  .daftar .isi > div + div { color: var(--redup); font-size: .9375rem; }
+
+  .bulan { list-style: none; margin: .75rem 0 0; padding: 0; display: grid; gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }
+  .bulan li { border: 1px solid var(--garis); border-radius: 8px; padding: .5rem .75rem; }
+  .bulan span { display: block; color: var(--redup); font-size: .875rem; }
+  .bulan .lunas { border-color: #a9cfbb; background: #eef7f1; }
+  .bulan .lunas span { color: var(--baik); font-weight: 600; }
+
+  .daftar > li > .baris { flex-basis: 100%; }
+  .daftar .hasil { flex-basis: 100%; color: var(--redup); font-size: .9375rem; }
+  .daftar .hasil:empty { display: none; }
+  .kode-besar { color: var(--tinta); white-space: nowrap; font-size: 1.9rem; font-weight: 700; letter-spacing: .08em; font-family: ui-monospace, Menlo, Consolas, monospace; user-select: all; }
+
+  nav { position: fixed; inset: auto 0 0 0; background: var(--kertas); border-top: 1px solid var(--garis); display: flex; z-index: 2; padding-bottom: env(safe-area-inset-bottom); }
+  nav button { flex: 1; background: none; border: 0; border-top: 3px solid transparent; padding: .75rem .25rem .8rem; min-height: 3.25rem; color: var(--redup); font-weight: 600; font-size: .9375rem; cursor: pointer; }
+  nav button[aria-current] { color: var(--utama); border-top-color: var(--utama); }
+  @media (min-width: 48rem) {
+    nav { position: static; border: 0; border-bottom: 1px solid var(--garis); }
+    nav > div { display: flex; width: 100%; max-width: 60rem; margin: auto; padding: 0 1rem; gap: 1.75rem; }
+    nav button { flex: none; padding: .85rem 0; border-top: 0; border-bottom: 3px solid transparent; }
+    nav button[aria-current] { border-bottom-color: var(--utama); }
+    main { padding-bottom: 3rem; }
+  }
+  @media (max-width: 47.99rem) { nav > div { display: contents; } }
+
+  .muat { height: 3px; position: fixed; inset: 0 0 auto 0; z-index: 9; overflow: hidden; }
+  .muat::after { content: ""; display: block; height: 100%; width: 35%; background: var(--emas); animation: geser 1.1s infinite ease-in-out; }
+  @keyframes geser { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+  @media (prefers-reduced-motion: reduce) { .muat::after { animation: none; width: 100%; } }
+</style>
+</head>
+<body>
+<div class="muat" id="muat" role="progressbar" aria-label="Memuat" hidden></div>
+<div id="isi"></div>
+<script>
+'use strict';
+
+/* ---------- Alat bantu ---------- */
+
+/** Semua teks masuk lewat textContent, jadi isi sheet tidak pernah dibaca sebagai HTML. */
+function el(tag, sifat) {
+  const n = document.createElement(tag);
+  Object.keys(sifat || {}).forEach(function (k) {
+    const v = sifat[k];
+    if (v === undefined || v === null || v === false) return;
+    if (k === 'klik') n.addEventListener('click', v);
+    else if (k === 'kirim') n.addEventListener('submit', v);
+    else if (k === 'kelas') n.className = v;
+    else if (k in n && k !== 'list') n[k] = v;
+    else n.setAttribute(k, v);
+  });
+  for (let i = 2; i < arguments.length; i++) {
+    [].concat(arguments[i]).forEach(function (a) { if (a || a === 0) n.append(a); });
+  }
+  return n;
+}
+
+let berjalan = 0;
+function panggil(nama, isi, diam) {
+  if (!diam) { berjalan++; document.getElementById('muat').hidden = false; }
+  const selesai = function () { if (!diam && --berjalan === 0) document.getElementById('muat').hidden = true; };
+  return (APLIKASI ? lewatInternet : lewatGoogle)(nama, isi || {}).then(function (r) {
+    selesai();
+    if (r && r.ok) return r.data;
+    const e = new Error(r ? r.pesan : 'Portal sedang terganggu. Coba lagi sebentar lagi.');
+    e.sebab = r && r.sebab;
+    throw e;
+  }, function () {
+    selesai();
+    const e = new Error('Portal tidak bisa dihubungi. Periksa sambungan internetmu, lalu coba lagi.');
+    e.luring = true;
+    throw e;
+  });
+}
+
+function lewatGoogle(nama, isi) {
+  return new Promise(function (berhasil, gagal) {
+    google.script.run.withSuccessHandler(berhasil).withFailureHandler(gagal).panggil(nama, isi);
+  });
+}
+
+const sesi = {
+  baca: function () { try { return JSON.parse(sessionStorage.getItem('sesi') || 'null'); } catch (e) { return null; } },
+  simpan: function (s) {
+    sesi.kini = s;
+    if (APLIKASI && s && s.jenis === 'anggota') return simpanan.tulis('sesi', s).catch(abaikan);
+    if (APLIKASI && !s) hapusDataHp();
+    try { s ? sessionStorage.setItem('sesi', JSON.stringify(s)) : sessionStorage.removeItem('sesi'); } catch (e) { /* mode privat */ }
+  },
+  kini: null
+};
+
+/* ---------- Aplikasi di HP ---------- */
+
+/*
+ * Halaman ini dipakai di dua tempat: sebagai portal di Google Script, dan sebagai aplikasi yang dipasang di HP
+ * (disusun oleh aplikasi/bangun.js). Hanya aplikasi yang menyimpan data di HP dan bisa dibuka tanpa internet.
+ * Yang disimpan hanya data yang memang boleh dilihat pemilik akunnya. Password tidak pernah disimpan.
+ */
+const APLIKASI = !(window.google && window.google.script);
+const SERVER = 'https://script.google.com/macros/s/AKfycbw4lwi9JWuNS_-a-vh4FMfqZIlbEwEW8t4RWtQLdlzi-3AnKyMdiFB5ZrdBM2wFZi6c/exec';
+const JEDA_CEK = 60 * 1000;          // selama aplikasi terbuka, perubahan dari tempat lain dicek setiap menit
+const UMUR_KARTU = 24 * 3600 * 1000;
+
+let luring = false;                  // panggilan terakhir gagal karena tidak ada internet
+let adaBaru = false;                 // ada data baru, tetapi layar tidak diganti karena sedang diisi
+
+function abaikan() { }
+
+function lewatInternet(nama, isi) {
+  if (navigator.onLine === false) { luring = true; return Promise.reject(new Error('offline')); }
+  const batas = new AbortController();
+  const jam = setTimeout(function () { batas.abort(); }, 90000);
+  // ingat: aplikasi mendapat tanda masuk yang berlaku lama, supaya tidak perlu masuk ulang setiap dibuka.
+  return fetch(SERVER, { method: 'POST', body: JSON.stringify([nama, Object.assign({ ingat: true }, isi)]), signal: batas.signal })
+    .then(function (r) { return r.json(); })
+    .then(function (r) { clearTimeout(jam); luring = false; return r; },
+      function (e) { clearTimeout(jam); luring = true; throw e; });
+}
+
+/** Penyimpanan di HP (IndexedDB). Semua isinya dibaca sekali waktu aplikasi dibuka, lalu dipakai dari simpanan.isi. */
+const simpanan = {
+  isi: {},
+  db: null,
+  sambung: function () {
+    if (simpanan.db) return Promise.resolve(simpanan.db);
+    return new Promise(function (berhasil, gagal) {
+      const r = indexedDB.open('gen-sixei', 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('isi'); };
+      r.onerror = function () { gagal(r.error); };
+      r.onsuccess = function () {
+        simpanan.db = r.result;
+        r.result.onclose = function () { simpanan.db = null; };
+        berhasil(r.result);
+      };
+    });
+  },
+  jalankan: function (mode, kerja) {
+    const coba = function () {
+      return simpanan.sambung().then(function (db) {
+        return new Promise(function (berhasil, gagal) {
+          const t = db.transaction('isi', mode);
+          kerja(t.objectStore('isi'));
+          t.oncomplete = function () { berhasil(); };
+          t.onabort = t.onerror = function () { gagal(t.error); };
+        });
+      });
+    };
+    // iPhone kadang memutus sambungan penyimpanan selama aplikasi di belakang layar.
+    return coba().catch(function () { simpanan.db = null; return coba(); });
+  },
+  buka: function () {
+    let nama, nilai;
+    return simpanan.jalankan('readonly', function (t) { nama = t.getAllKeys(); nilai = t.getAll(); }).then(function () {
+      nama.result.forEach(function (n, i) { simpanan.isi[n] = nilai.result[i]; });
+    }).catch(abaikan);
+  },
+  tulis: function (nama, nilai) {
+    simpanan.isi[nama] = nilai;
+    return simpanan.jalankan('readwrite', function (t) { t.put(nilai, nama); });
+  },
+  hapus: function (nama) {
+    const daftar = [].concat(nama).filter(function (n) { return n in simpanan.isi; });
+    daftar.forEach(function (n) { delete simpanan.isi[n]; });
+    if (daftar.length) simpanan.jalankan('readwrite', function (t) { daftar.forEach(function (n) { t.delete(n); }); }).catch(abaikan);
+  }
+};
+
+/** Dipanggil setiap kali keluar atau sesi berakhir. Perubahan yang belum terkirim dibiarkan, supaya tidak hilang diam-diam. */
+function hapusDataHp() {
+  data = null;
+  Object.keys(fotoSiap).forEach(function (k) { delete fotoSiap[k]; });
+  simpanan.hapus(Object.keys(simpanan.isi).filter(function (n) { return /^(sesi|data|pada|kartu|foto:.*)$/.test(n); }));
+}
+
+/** Perubahan yang belum sampai ke server: { id, ubah: { kolom: { awal, nilai, label, keadaan, pesan } }, foto }. */
+function antre() {
+  if (!simpanan.isi.antre) simpanan.isi.antre = { id: data.saya.id, ubah: {}, foto: '' };
+  return simpanan.isi.antre;
+}
+
+function simpanAntre() {
+  if (jumlahAntre()) return simpanan.tulis('antre', antre());
+  simpanan.hapus('antre');
+  return Promise.resolve();
+}
+
+function jumlahAntre() {
+  const a = simpanan.isi.antre;
+  return a ? Object.keys(a.ubah).length + (a.foto ? 1 : 0) : 0;
+}
+
+function menunggu(kolom) {
+  return APLIKASI && simpanan.isi.antre && simpanan.isi.antre.ubah[kolom] || null;
+}
+
+function nilaiServer(kolom) {
+  let nilai = '';
+  data.kelompok.forEach(function (k) { k.isian.forEach(function (f) { if (f.kolom === kolom) nilai = f.nilai; }); });
+  return nilai;
+}
+
+/**
+ * Mengirim yang tertunda, lalu mengambil data terbaru kalau spreadsheet berubah sejak pengambilan terakhir.
+ * penting: tunggu giliran dan laporkan kegagalannya. terlihat: tampilkan garis pemuatan. penuh: selalu ambil ulang.
+ */
+let selarasJalan = null;
+function selaraskan(opsi) {
+  const o = opsi || {};
+  if (!sesi.kini || sesi.kini.jenis !== 'anggota') return Promise.resolve();
+  if (selarasJalan) {
+    if (!o.penting) return selarasJalan;
+    return selarasJalan.catch(abaikan).then(function () { return selaraskan(o); });
+  }
+  const token = sesi.kini.token;
+  const milikku = data && simpanan.isi.antre && simpanan.isi.antre.id === data.saya.id;
+  const foto = milikku ? antre().foto : '';
+  const kirim = {};
+  if (milikku) {
+    Object.keys(antre().ubah).forEach(function (k) {
+      const u = antre().ubah[k];
+      if (!u.keadaan || (u.keadaan === 'password' && o.password)) kirim[k] = { awal: u.awal, nilai: u.nilai };
+    });
+  }
+  const masihSama = function () { return sesi.kini && sesi.kini.token === token; };
+  selarasJalan = (foto ? kirimFoto(token, foto) : Promise.resolve()).then(function () {
+    return panggil('selaras', {
+      token: token, perubahan: kirim, password: o.password,
+      versi: foto || o.penuh || !data ? '' : data.versi
+    }, !o.terlihat);
+  }).then(function (h) {
+    if (masihSama()) terimaSelaras(h, kirim, foto);
+  });
+  const beres = function () { selarasJalan = null; perbaruiStatus(); };
+  selarasJalan.then(beres, beres);
+  return selarasJalan;
+}
+
+function selaraskanDiam() {
+  return selaraskan().catch(function (e) {
+    if (e.sebab === 'sesi' && sesi.kini) sesiBerakhir(e.message);
+  });
+}
+
+function sesiBerakhir(pesan) {
+  const n = jumlahAntre();
+  keHalamanMasuk(pesan + (n ? ' Perubahanmu yang belum terkirim tetap tersimpan di HP ini.' : ''));
+}
+
+function kirimFoto(token, foto) {
+  return panggil('gantiFoto', { token: token, foto: foto }, true).catch(function (e) {
+    if (e.luring || e.sebab === 'sesi') throw e;
+    // Ditolak server, jadi mengirim ulang foto yang sama tidak ada gunanya.
+    if (antre().foto === foto) antre().foto = '';
+    delete fotoSiap[data.saya.id];
+    return simpanAntre().then(function () { throw e; });
+  });
+}
+
+function terimaSelaras(h, kirim, foto) {
+  const sebelum = JSON.stringify([data && data.kelompok, data && data.anggota, data && data.iuran, data && data.kegiatan, simpanan.isi.antre]);
+  const b = h.beranda;
+  if (!b.tetap) {
+    if (b.token) sesi.simpan({ jenis: 'anggota', token: b.token });
+    delete b.token;
+    data = b;
+    simpanan.tulis('data', b).catch(abaikan);
+    if (simpanan.isi.antre && simpanan.isi.antre.id !== b.saya.id) simpanan.hapus('antre');
+  }
+  const a = simpanan.isi.antre;
+  if (a) {
+    Object.keys(h.hasil).forEach(function (k) {
+      const u = a.ubah[k];
+      if (!u) return;
+      const berubahLagi = u.nilai !== kirim[k].nilai;   // diisi ulang selagi yang lama dikirim
+      if (h.hasil[k].keadaan !== 'tersimpan') { if (!berubahLagi) { u.keadaan = h.hasil[k].keadaan; u.pesan = h.hasil[k].pesan; } }
+      else if (berubahLagi) { u.awal = nilaiServer(k); delete u.keadaan; }
+      else delete a.ubah[k];
+    });
+    if (foto) {
+      if (a.foto === foto) a.foto = '';
+      catatFoto(data.saya.id, foto);
+    }
+    simpanAntre().catch(abaikan);
+  }
+  simpanan.tulis('pada', Date.now()).catch(abaikan);
+  buangFotoLama();
+  unduhLatar();
+  if (sebelum !== JSON.stringify([data.kelompok, data.anggota, data.iuran, data.kegiatan, simpanan.isi.antre])) segarkan();
+}
+
+/** Menggambar ulang halaman dengan data baru, kecuali kalau pemakainya sedang mengisi sesuatu. */
+function segarkan() {
+  if (!tabKini) return;
+  const mengisi = document.querySelector('main form:not([data-ringan])') ||
+    [].some.call(document.querySelectorAll('main input, main select'), function (i) { return i.value; });
+  if (mengisi) { adaBaru = true; return perbaruiStatus(); }
+  bukaTab(tabKini, '', true);
+}
+
+/** Foto dan kartu iuran diunduh diam-diam, supaya bisa dilihat juga saat offline. */
+let kartuBerikut = 0;
+function unduhLatar() {
+  data.anggota.concat(data.saya).forEach(function (o) { if (o.foto) mintaFoto(o.id); });
+  const k = simpanan.isi.kartu;
+  const iuran = JSON.stringify(data.iuran);
+  if (k && k.iuran !== iuran && k.menunggu !== iuran) {
+    // AppSheet perlu beberapa menit untuk mencetak ulang kartu setelah iurannya berubah.
+    k.menunggu = iuran;
+    kartuBerikut = Date.now() + 3 * 60 * 1000;
+  }
+  if (Date.now() < kartuBerikut || (k && k.iuran === iuran && Date.now() - k.pada < UMUR_KARTU)) return;
+  kartuBerikut = Date.now() + 30 * 60 * 1000;
+  ambilKartu(true).catch(abaikan);
+}
+
+function ambilKartu(diam) {
+  const token = sesi.kini.token;
+  return panggil('kartu', { token: token }, diam).then(function (h) {
+    if (!APLIKASI || !sesi.kini || sesi.kini.token !== token) return h;
+    const k = { nama: h.nama, isi: h.isi, pada: Date.now(), iuran: JSON.stringify(data.iuran) };
+    simpanan.tulis('kartu', k).catch(abaikan);
+    return k;
+  });
+}
+
+function waktuSingkat(ms) {
+  const t = new Date(ms);
+  const jam = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit' }).format(t);
+  if (t.toDateString() === new Date().toDateString()) return 'pukul ' + jam;
+  return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short' }).format(t) + ' pukul ' + jam;
+}
+
+function barisStatus() {
+  return el('div', { kelas: 'status' }, el('span', { id: 'status' }),
+    el('button', {
+      id: 'perbarui', type: 'button', klik: function () {
+        if (adaBaru) return bukaTab(tabKini);
+        selaraskan({ penting: true, terlihat: true }).catch(function (e) { if (e.sebab === 'sesi') sesiBerakhir(e.message); });
+      }
+    }));
+}
+
+function perbaruiStatus() {
+  const s = document.getElementById('status');
+  if (!s) return;
+  const n = jumlahAntre();
+  const pada = simpanan.isi.pada ? waktuSingkat(simpanan.isi.pada) : '';
+  s.textContent = (luring ? 'Offline. Data ' : 'Diperbarui ') + pada + (n ? '. ' + n + ' belum terkirim' : '');
+  document.getElementById('perbarui').textContent = adaBaru ? 'Tampilkan yang baru' : 'Perbarui';
+}
+
+/** Daftar perubahan yang belum terkirim, dengan pilihan kalau ada yang bentrok atau ditolak. */
+function panelAntre() {
+  if (!APLIKASI || !jumlahAntre()) return [];
+  const a = antre();
+  const ulang = function (kirimLagi) {
+    simpanAntre().catch(abaikan).then(function () { bukaTab('saya'); if (kirimLagi) selaraskanDiam(); });
+  };
+  const tombol = function (label, nama, kerja) {
+    return el('button', { kelas: 'tombol polos', type: 'button', 'aria-label': label + ', ' + nama, klik: kerja }, label);
+  };
+  const baris = Object.keys(a.ubah).map(function (k) {
+    const u = a.ubah[k];
+    const buang = function () { delete a.ubah[k]; ulang(); };
+    const bentrok = u.keadaan === 'bentrok';
+    return el('li', {},
+      el('div', { kelas: 'isi' },
+        el('div', {}, u.label),
+        el('div', {}, 'Perubahanmu: ' + (tampil(u.nilai) || 'dikosongkan')),
+        bentrok ? el('div', {}, 'Sudah diubah dari tempat lain menjadi: ' + (tampil(nilaiServer(k)) || 'kosong')) : '',
+        el('div', { kelas: 'tanda' }, bentrok ? 'Pilih yang benar' : u.keadaan === 'ditolak' ? u.pesan : u.keadaan === 'password' ? 'Menunggu password' : 'Menunggu internet')),
+      bentrok ? el('div', { kelas: 'baris' },
+        tombol('Pakai yang terbaru', u.label, buang),
+        tombol('Pakai perubahanku', u.label, function () { u.awal = nilaiServer(k); delete u.keadaan; ulang(true); })
+      ) : tombol('Batalkan', u.label, buang));
+  });
+  if (a.foto) {
+    baris.push(el('li', {}, el('div', { kelas: 'isi' }, el('div', {}, 'Foto baru'), el('div', { kelas: 'tanda' }, 'Menunggu internet')),
+      tombol('Batalkan', 'foto baru', function () { a.foto = ''; delete fotoSiap[data.saya.id]; ulang(); })));
+  }
+  const perluPassword = Object.keys(a.ubah).some(function (k) { return a.ubah[k].keadaan === 'password'; });
+  const sandi = perluPassword ? isian('Password', { type: 'password', autocomplete: 'current-password', required: true, maxLength: 100 }, 'Diperlukan untuk mengubah nomor HP atau email.') : null;
+  const form = sandi && formulir('Kirim', function () {
+    return selaraskan({ penting: true, terlihat: true, password: sandi.input.value }).then(function () {
+      const u = Object.keys(antre().ubah).map(function (k) { return antre().ubah[k]; }).filter(function (x) { return x.keadaan === 'password'; })[0];
+      if (u) throw new Error(u.pesan);
+      bukaTab('saya', 'Perubahanmu sudah disimpan.');
+    });
+  }, [sandi]);
+  if (form) form.dataset.ringan = '1';
+  return [el('section', { kelas: 'tumpuk' }, el('h2', {}, 'Belum terkirim'), el('ul', { kelas: 'daftar' }, baris), form ? el('div', { kelas: 'panel' }, form) : '')];
+}
+
+/** Menyimpan perubahan di HP dulu, lalu langsung mencoba mengirimnya. */
+function simpanLewatHp(k, perubahan, password) {
+  const a = antre();
+  k.isian.forEach(function (f) {
+    if (!(f.kolom in perubahan)) return;
+    if (perubahan[f.kolom] === f.nilai) delete a.ubah[f.kolom];
+    else a.ubah[f.kolom] = { awal: f.nilai, nilai: perubahan[f.kolom], label: f.label };
+  });
+  return simpanAntre().catch(function () { throw new Error('HP ini menolak menyimpan data. Periksa sisa ruang penyimpanannya.'); }).then(function () {
+    return selaraskan({ penting: true, terlihat: true, password: password });
+  }).then(function () {
+    const sisa = Object.keys(perubahan).some(menunggu);
+    bukaTab('saya', sisa ? '' : k.judul + ' sudah disimpan.');
+  }, laporTertunda);
+}
+
+function laporTertunda(e) {
+  if (e.sebab === 'sesi') return sesiBerakhir(e.message);
+  if (!e.luring && !jumlahAntre()) throw e;
+  bukaTab('saya', e.luring ? 'Tersimpan di HP ini. Perubahanmu terkirim sendiri waktu aplikasi dibuka dengan internet.'
+    : 'Tersimpan di HP ini, tetapi belum terkirim. ' + e.message);
+}
+
+function keHalamanBelumTerunduh(pesan) {
+  tabKini = '';
+  tampilkan(tombolKeluar(), el('div', { kelas: 'tumpuk' },
+    el('h1', {}, 'Datamu belum terunduh'),
+    el('p', {}, 'Kamu sudah masuk, tetapi datamu belum sempat disimpan di HP ini. Sambungkan internet, lalu coba lagi.'),
+    pesan ? el('p', { kelas: 'galat', role: 'alert' }, pesan) : '',
+    el('div', {}, el('button', { kelas: 'tombol', type: 'button', klik: function () { muatBeranda('saya', ''); } }, 'Coba lagi'))
+  ), true);
+}
+
+function keHalamanYakinKeluar() {
+  const n = jumlahAntre();
+  tabKini = '';
+  tampilkan('', el('div', { kelas: 'tumpuk' },
+    el('h1', {}, 'Masih ada yang belum terkirim'),
+    el('p', {}, n + ' perubahan baru tersimpan di HP ini. Kalau kamu keluar sekarang, perubahan itu hilang.'),
+    formulir('Kirim dulu', function () {
+      return selaraskan({ penting: true, terlihat: true }).then(function () {
+        if (jumlahAntre()) return bukaTab('saya', 'Masih ada yang perlu kamu periksa sebelum keluar.');
+        keluar(true);
+      });
+    }, []),
+    el('div', { kelas: 'pintasan' },
+      el('button', { kelas: 'taut', type: 'button', klik: function () { keluar(true); } }, 'Keluar dan buang perubahannya'),
+      el('button', { kelas: 'taut', type: 'button', klik: function () { bukaTab('saya'); } }, 'Batal'))
+  ), true);
+}
+
+/** Susunan formulir pendaftaran disimpan di HP supaya bisa diisi offline. Isinya tidak memuat data siapa pun. */
+function ambilFormulir(diam) {
+  const minta = function () {
+    return panggil('formulirBaru', {}, diam).then(function (k) { if (APLIKASI) simpanan.tulis('formulir', k).catch(abaikan); return k; });
+  };
+  if (!APLIKASI || !simpanan.isi.formulir) return minta();
+  diam = true;
+  minta().catch(abaikan);
+  return Promise.resolve(simpanan.isi.formulir);
+}
+
+let ajakanPasang = null;
+function panelPasang() {
+  const terpasang = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (terpasang) return '';
+  const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  return el('section', { kelas: 'panel tumpuk' },
+    el('div', {}, el('h2', {}, 'Pasang di HP-mu'),
+      el('p', {}, ajakanPasang ? 'Setelah dipasang dan masuk satu kali, aplikasi ini bisa dibuka tanpa internet.'
+        : iphone ? 'Ketuk tombol Bagikan di Safari, lalu pilih Tambah ke Layar Utama. Masuklah dari ikon di layar utama itu, supaya bisa dibuka tanpa internet.'
+          : 'Buka menu browser, lalu pilih Instal aplikasi atau Tambahkan ke layar utama. Setelah masuk satu kali, aplikasi ini bisa dibuka tanpa internet.')),
+    ajakanPasang ? el('div', {}, el('button', {
+      kelas: 'tombol', type: 'button', klik: function () {
+        const ajakan = ajakanPasang;
+        ajakanPasang = null;
+        ajakan.prompt();
+        ajakan.userChoice.then(function () { keHalamanMasuk(); });
+      }
+    }, 'Pasang')) : '');
+}
+
+function panelDraf() {
+  const d = simpanan.isi.draf;
+  if (!d) return '';
+  return el('section', { kelas: 'panel tumpuk' },
+    el('div', {}, el('h2', {}, 'Pendaftaran belum terkirim'),
+      el('p', {}, (d.isian.Nama_Lengkap || 'Tanpa nama') + '. Tersimpan di HP ini, ' + waktuSingkat(d.pada) + '.')),
+    el('div', { kelas: 'baris' },
+      el('button', { kelas: 'tombol', type: 'button', klik: function () { keHalamanBaru('', d); } }, 'Lanjutkan'),
+      el('button', { kelas: 'tombol polos', type: 'button', klik: function () { simpanan.hapus('draf'); keHalamanMasuk('Pendaftaran di HP ini sudah dihapus.'); } }, 'Hapus')));
+}
+
+function mulaiAplikasi() {
+  if (navigator.serviceWorker) navigator.serviceWorker.register('sw.js').catch(abaikan);
+  const diDepan = function () { return !sesi.kini && document.getElementById('depan') && !document.querySelector('main input').value; };
+  addEventListener('beforeinstallprompt', function (ev) { ev.preventDefault(); ajakanPasang = ev; if (diDepan()) keHalamanMasuk(); });
+  addEventListener('online', function () { luring = false; if (diDepan()) keHalamanMasuk(); selaraskanDiam(); });
+  addEventListener('offline', function () { luring = true; if (diDepan()) keHalamanMasuk(); perbaruiStatus(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) selaraskanDiam(); });
+  setInterval(function () { if (!document.hidden && navigator.onLine !== false) selaraskanDiam(); }, JEDA_CEK);
+  luring = navigator.onLine === false;
+
+  simpanan.buka().then(function () {
+    Object.keys(simpanan.isi).forEach(function (n) { if (n.indexOf('foto:') === 0) fotoSiap[n.slice(5)] = simpanan.isi[n].gambar; });
+    const pengurus = sesi.baca();
+    if (pengurus) { sesi.kini = pengurus; return keHalamanPengurus().catch(function (e) { keHalamanMasuk(e.message); }); }
+    if (!simpanan.isi.sesi) return keHalamanMasuk();
+    sesi.kini = simpanan.isi.sesi;
+    if (!simpanan.isi.data) return muatBeranda('saya', '');
+    data = simpanan.isi.data;
+    if (jumlahAntre() && antre().foto) fotoSiap[data.saya.id] = antre().foto;
+    bukaTab('saya');
+    selaraskanDiam();
+  });
+}
+
+let nomor = 0;
+function isian(label, sifat, bantuan) {
+  const id = 'f' + (++nomor);
+  const input = sifat.pilihan ? pilihan(sifat) : el('input', sifat);
+  input.id = id;
+  const kotak = el('div', { kelas: 'isian' }, el('label', { htmlFor: id }, label), input);
+  if (bantuan) {
+    kotak.append(el('small', { id: id + 'b' }, bantuan));
+    input.setAttribute('aria-describedby', id + 'b');
+  }
+  kotak.input = input;
+  return kotak;
+}
+
+function pilihan(sifat) {
+  const s = el('select', { required: sifat.required });
+  s.append(el('option', { value: '' }, sifat.kosong || 'Pilih'));
+  sifat.pilihan.forEach(function (p) { s.append(el('option', { value: p, selected: p === sifat.value }, tampil(p))); });
+  return s;
+}
+
+function tampil(v) {
+  return { L: 'Laki-laki', P: 'Perempuan' }[v] || v;
+}
+
+/** Formulir dengan tempat pesan galat dan tombol yang terkunci selama dikirim. */
+function formulir(tombol, kerja, anak, tambahan) {
+  const galat = el('p', { kelas: 'galat', role: 'alert', hidden: true });
+  const kirim = el('button', { kelas: 'tombol', type: 'submit' }, tombol);
+  return el('form', {
+    noValidate: false,
+    kirim: function (ev) {
+      ev.preventDefault();
+      if (kirim.disabled) return;
+      galat.hidden = true;
+      kirim.disabled = true;
+      Promise.resolve().then(kerja).catch(function (e) {
+        if (e.sebab === 'sesi') return keHalamanMasuk(e.message);
+        galat.textContent = e.message;
+        galat.hidden = false;
+      }).then(function () { kirim.disabled = false; });
+    }
+  }, anak, galat, el('div', { kelas: 'baris' }, kirim, tambahan || []));
+}
+
+function tampilkan(judulKanan, isi, sempit, menu, tetapDiTempat) {
+  const wadah = document.getElementById('isi');
+  wadah.replaceChildren(
+    el('div', { kelas: 'kepala' }, el('div', {}, el('strong', {}, 'Portal Anggota Gen-Sixei'), judulKanan), APLIKASI && menu ? barisStatus() : ''),
+    menu || '',
+    el('main', { kelas: sempit ? 'sempit' : '' }, isi)
+  );
+  if (!tetapDiTempat) window.scrollTo(0, 0);
+}
+
+function fotoOrang(orang, besar) {
+  const inisial = orang.nama.split(/\s+/).slice(0, 2).map(function (k) { return k.charAt(0); }).join('').toUpperCase();
+  const f = el('div', { kelas: 'foto' + (besar ? ' besar' : ''), 'aria-hidden': 'true' }, inisial);
+  if (orang.foto) pasangFoto(f, orang.id);
+  return f;
+}
+
+/* Foto dimuat bertahap: yang terlihat di layar lebih dulu. Aplikasi di HP lalu mengunduh sisanya. */
+const fotoSiap = {};
+const fotoGagal = {};
+let antreFoto = [];
+let fotoJalan = false;
+let jedaFoto = 0;
+const pengamat = new IntersectionObserver(function (daftar) {
+  daftar.forEach(function (d) {
+    if (!d.isIntersecting) return;
+    pengamat.unobserve(d.target);
+    mintaFoto(d.target.dataset.id, true);
+  });
+}, { rootMargin: '150px' });
+
+function pasangFoto(kotak, id) {
+  if (fotoSiap[id]) return kotak.replaceChildren(el('img', { src: fotoSiap[id], alt: '' }));
+  kotak.dataset.id = id;
+  pengamat.observe(kotak);
+}
+
+function mintaFoto(id, duluan) {
+  if (fotoSiap[id] || fotoGagal[id]) return;
+  antreFoto = antreFoto.filter(function (x) { return x !== id; });
+  if (duluan) antreFoto.unshift(id); else antreFoto.push(id);
+  clearTimeout(jedaFoto);
+  jedaFoto = setTimeout(muatFoto, 30);
+}
+
+function muatFoto() {
+  if (fotoJalan || !antreFoto.length || !sesi.kini) return;
+  fotoJalan = true;
+  const token = sesi.kini.token;
+  const id = antreFoto.splice(0, 6);
+  panggil('foto', { token: token, id: id }, true).then(function (hasil) {
+    if (!sesi.kini || sesi.kini.token !== token) return;
+    id.forEach(function (i) {
+      if (!hasil[i]) { fotoGagal[i] = true; return; }
+      if (fotoSiap[i]) return;
+      catatFoto(i, hasil[i]);
+      document.querySelectorAll('.foto[data-id="' + i + '"]').forEach(function (k) { pasangFoto(k, i); });
+    });
+  }).catch(function () { if (APLIKASI) antreFoto = []; /* inisial tetap tampil */ })
+    .then(function () { fotoJalan = false; muatFoto(); });
+}
+
+function tandaFoto(id) {
+  const o = [data.saya].concat(data.anggota).filter(function (x) { return x.id === id; })[0];
+  return o ? o.foto : '';
+}
+
+function catatFoto(id, gambar) {
+  fotoSiap[id] = gambar;
+  if (APLIKASI && data) simpanan.tulis('foto:' + id, { tanda: tandaFoto(id), gambar: gambar }).catch(abaikan);
+}
+
+/** Foto yang sudah diganti atau dihapus dari tempat lain diunduh ulang. */
+function buangFotoLama() {
+  const tanda = {};
+  [data.saya].concat(data.anggota).forEach(function (o) { tanda[o.id] = o.foto; });
+  const lama = Object.keys(simpanan.isi).filter(function (n) { return n.indexOf('foto:') === 0 && simpanan.isi[n].tanda !== tanda[n.slice(5)]; });
+  lama.forEach(function (n) { delete fotoSiap[n.slice(5)]; });
+  simpanan.hapus(lama);
+}
+
+/* ---------- Masuk dan daftar ---------- */
+
+const HP = { type: 'tel', inputMode: 'tel', autocomplete: 'username', required: true, maxLength: 20 };
+
+/** Halaman depan: nomor HP menentukan apakah pengunjung masuk, membuat password, atau mendaftar. */
+function keHalamanMasuk(pesan) {
+  sesi.simpan(null);
+  tabKini = '';
+  if (APLIKASI && !luring && !simpanan.isi.formulir) ambilFormulir(true).catch(abaikan);
+  const hp = isian('Nomor HP', HP);
+  tampilkan('', el('div', { kelas: 'tumpuk', id: 'depan' },
+    APLIKASI && luring ? el('p', { kelas: 'kabar', role: 'status' }, 'Kamu sedang offline. Masuk untuk pertama kali di HP ini perlu internet.' +
+      (simpanan.isi.formulir ? ' Formulir anggota baru sudah bisa diisi sekarang dan dikirim nanti.' : '')) : '',
+    APLIKASI ? panelDraf() : '',
+    el('div', {},
+      el('h1', {}, 'Cek nomor HP-mu'),
+      el('p', { kelas: 'redup' }, 'Masukkan nomor HP untuk masuk, atau untuk melihat apakah kamu sudah tercatat sebagai anggota.')),
+    pesan ? el('p', { kelas: 'kabar', role: 'status' }, pesan) : '',
+    formulir('Lanjut', function () {
+      return panggil('cekHp', { hp: hp.input.value }).then(function (h) {
+        const siapa = Object.assign({ hp: hp.input.value }, h);
+        if (h.keadaan === 'akun') keHalamanPassword(siapa);
+        else if (h.keadaan === 'terdaftar') keHalamanKlaim(siapa);
+        else keHalamanBelumTercatat(hp.input.value);
+      });
+    }, [hp]),
+    el('div', { kelas: 'pintasan' },
+      APLIKASI && luring && simpanan.isi.formulir ? el('button', { kelas: 'taut', type: 'button', klik: function () { keHalamanBaru(hp.input.value); } }, 'Isi formulir anggota baru') : '',
+      el('button', { kelas: 'taut', type: 'button', klik: function () { keHalamanCari(hp.input.value); } }, 'Cari nama atau marga'),
+      el('button', { kelas: 'taut', type: 'button', klik: keMasukPengurus }, 'Halaman pengurus')),
+    APLIKASI ? panelPasang() : ''
+  ), true);
+}
+
+function kembali() {
+  return el('button', { kelas: 'taut', type: 'button', klik: function () { keHalamanMasuk(); } }, 'Kembali ke halaman depan');
+}
+
+function keHalamanPassword(siapa) {
+  const hp = isian('Nomor HP', Object.assign({ value: siapa.hp, readOnly: true }, HP));
+  const sandi = isian('Password', { type: 'password', autocomplete: 'current-password', required: true, maxLength: 100 });
+  tampilkan('', el('div', { kelas: 'tumpuk' },
+    el('div', {}, el('h1', {}, 'Halo, ' + siapa.nama), el('p', { kelas: 'redup' }, siapa.ranting)),
+    formulir('Masuk', function () {
+      return panggil('masuk', { hp: siapa.hp, password: sandi.input.value }).then(masukSebagaiAnggota);
+    }, [hp, sandi]),
+    el('div', { kelas: 'pintasan' },
+      el('button', { kelas: 'taut', type: 'button', klik: function () { keHalamanKlaim(siapa); } }, 'Lupa password'),
+      kembali())
+  ), true);
+  sandi.input.focus();
+}
+
+/** siapa: { hp } dari cek nomor, atau { id, hp } dari pencarian nama. hp adalah nomor yang diketik pengunjung. */
+function keHalamanKlaim(siapa) {
+  const lama = siapa.keadaan === 'akun';
+  const kirim = { hp: siapa.hp, id: siapa.id };
+  tampilkan('', el('div', { kelas: 'tumpuk' },
+    el('div', {},
+      el('h1', {}, lama ? 'Buat password baru' : 'Kamu sudah tercatat'),
+      el('p', {}, el('strong', {}, siapa.nama), ', ' + siapa.ranting + '.')),
+    el('p', {}, lama ? 'Untuk memastikan ini memang kamu, isi kode dulu sebelum mengganti password.'
+      : 'Datamu sudah ada, jadi tidak perlu mendaftar ulang. Buat password supaya hanya kamu yang bisa membukanya.'),
+    siapa.email
+      ? formulir('Kirim kode ke emailku', function () {
+        return panggil('mintaKode', kirim).then(function (h) {
+          if (h.cara !== 'email') { siapa.email = ''; return keHalamanKlaim(siapa); }
+          keHalamanKode(siapa, 'Kode sudah dikirim ke ' + h.ke + ' dan berlaku 10 menit. Kalau belum terlihat, periksa folder Spam.');
+        });
+      }, [el('p', { kelas: 'redup' }, 'Kode akan dikirim ke ' + siapa.email + '.')])
+      : el('p', { kelas: 'kabar' }, 'Emailmu yang tercatat belum bisa menerima kode, karena salah ketik, kosong, atau dipakai anggota lain juga. Minta kode ke pengurus rantingmu.'),
+    el('div', { kelas: 'pintasan' },
+      el('button', { kelas: siapa.email ? 'taut' : 'tombol', type: 'button', klik: function () { keHalamanKode(siapa, 'Isi kode yang kamu terima dari pengurus.'); } },
+        siapa.email ? 'Saya punya kode dari pengurus' : 'Saya sudah punya kode'),
+      kembali())
+  ), true);
+}
+
+function isianKode() {
+  return isian('Kode', { type: 'text', kelas: 'kode', autocomplete: 'one-time-code', required: true, maxLength: 12, autocapitalize: 'characters', spellcheck: false });
+}
+
+function isianPasswordBaru(label) {
+  const baru = isian(label, { type: 'password', autocomplete: 'new-password', required: true, minLength: 8, maxLength: 100 }, 'Minimal 8 karakter.');
+  const ulang = isian('Ulangi ' + label.toLowerCase(), { type: 'password', autocomplete: 'new-password', required: true, maxLength: 100 });
+  return {
+    kotak: [baru, ulang],
+    nilai: function () {
+      if (baru.input.value !== ulang.input.value) throw new Error('Kedua password tidak sama.');
+      return baru.input.value;
+    }
+  };
+}
+
+function keHalamanKode(siapa, pesan) {
+  const kode = isianKode();
+  const sandi = isianPasswordBaru('Password baru');
+  const hp = siapa.id ? isian('Nomor HP yang kamu pakai sekarang', Object.assign({ value: siapa.hp || '' }, HP), 'Nomor ini menggantikan nomor lama di datamu, dan dipakai untuk masuk.') : null;
+  tampilkan('', el('div', { kelas: 'tumpuk' },
+    el('h1', {}, 'Buat password'),
+    el('p', { kelas: 'kabar', role: 'status' }, pesan),
+    formulir('Simpan dan masuk', function () {
+      return panggil('pasangPassword', { hp: siapa.hp, id: siapa.id, hpBaru: hp ? hp.input.value : undefined, kode: kode.input.value, password: sandi.nilai() })
+        .then(masukSebagaiAnggota);
+    }, [kode, hp || ''].concat(sandi.kotak)),
+    kembali()
+  ), true);
+}
+
+function keHalamanBelumTercatat(hp) {
+  tampilkan('', el('div', { kelas: 'tumpuk' },
+    el('div', {},
+      el('h1', {}, 'Nomor ini belum tercatat'),
+      el('p', { kelas: 'redup angka' }, hp)),
+    el('div', { kelas: 'panel tumpuk' },
+      el('div', {}, el('h2', {}, 'Baru pertama kali mendaftar?'), el('p', {}, 'Isi datamu sendiri. Kamu langsung mendapat akun.')),
+      el('div', {}, el('button', { kelas: 'tombol', type: 'button', klik: function () { keHalamanBaru(hp); } }, 'Daftar anggota baru'))),
+    el('div', { kelas: 'panel tumpuk' },
+      el('div', {}, el('h2', {}, 'Sudah pernah didata?'), el('p', {}, 'Mungkin yang tercatat nomor lamamu. Cari namamu supaya datamu tidak tercatat dua kali.')),
+      el('div', {}, el('button', { kelas: 'tombol polos', type: 'button', klik: function () { keHalamanCari(hp); } }, 'Cari nama atau marga'))),
+    kembali()
+  ), true);
+}
+
+function keHalamanCari(hp) {
+  const kata = isian('Nama atau marga', { type: 'search', autocomplete: 'off', required: true, maxLength: 80 }, 'Paling sedikit 3 huruf. Tambahkan nama depan kalau hasilnya terlalu banyak.');
+  const hasil = el('div', { kelas: 'tumpuk', role: 'status' });
+  tampilkan('', el('div', { kelas: 'tumpuk' },
+    el('h1', {}, 'Cari namamu'),
+    formulir('Cari', function () {
+      hasil.replaceChildren();
+      return panggil('cariNama', { kata: kata.input.value }).then(function (h) {
+        if (!h.hasil.length) {
+          return hasil.replaceChildren(
+            el('p', {}, 'Tidak ada nama yang cocok. Coba ejaan lain, atau daftar sebagai anggota baru.'),
+            el('div', {}, el('button', { kelas: 'tombol polos', type: 'button', klik: function () { keHalamanBaru(hp); } }, 'Daftar anggota baru')));
+        }
+        hasil.replaceChildren(
+          el('p', { kelas: 'redup' }, h.lebih ? 'Menampilkan 8 nama pertama. Ketik nama lebih lengkap untuk mempersempit.' : 'Pilih namamu.'),
+          daftarNama(h.hasil, hp));
+      });
+    }, [kata]),
+    hasil,
+    kembali()
+  ), true);
+  kata.input.focus();
+}
+
+function daftarNama(orang, hp) {
+  return el('ul', { kelas: 'daftar' }, orang.map(function (o) {
+    return el('li', {},
+      el('div', { kelas: 'isi' }, el('div', {}, o.nama), el('div', {}, o.ranting + (o.keadaan === 'akun' ? '. Sudah punya akun' : ''))),
+      el('button', { kelas: 'tombol polos', type: 'button', 'aria-label': 'Ini saya, ' + o.nama, klik: function () { keHalamanKlaim(Object.assign({}, o, { hp: hp })); } }, 'Ini saya'));
+  }));
+}
+
+/* ---------- Anggota baru ---------- */
+
+/** draf: pendaftaran yang tersimpan di HP, { isian, foto, pada }. Tanggal di dalamnya berbentuk dd-mm-yyyy. */
+function keHalamanBaru(hp, draf) {
+  return ambilFormulir().then(function (kelompok) {
+    const kotak = [];
+    const terisi = draf ? draf.isian : { Nomor_HP: hp || '', Nama_Jemaat: 'Jemaat GPM Halong Anugerah' };
+    const offline = APLIKASI && luring;
+    const bagian = kelompok.map(function (k) {
+      const isi = k.isian.map(function (f) {
+        const b = isianData(Object.assign({}, f, { nilai: terisi[f.kolom] || '', label: f.label + (f.wajib ? '' : ' (boleh kosong)') }));
+        b.input.required = f.wajib;
+        b.kolom = f.kolom; b.jenis = f.jenis;
+        kotak.push(b);
+        return b;
+      });
+      const grid = el('div', { kelas: 'grid' }, isi);
+      if (k.isian.some(function (f) { return f.wajib; })) return el('section', { kelas: 'panel tumpuk' }, el('h2', {}, k.judul), grid);
+      isi.forEach(function (b) { b.querySelector('label').textContent = b.querySelector('label').textContent.replace(' (boleh kosong)', ''); });
+      return el('details', { kelas: 'panel', open: !!draf && k.isian.some(function (f) { return terisi[f.kolom]; }) }, el('summary', {}, k.judul, el('span', { kelas: 'redup' }, ' (boleh diisi nanti)')), grid);
+    });
+    const foto = isianFoto(draf && draf.foto);
+    const sandi = offline ? null : isianPasswordBaru('Password');
+    let kiriman = null;
+    const isinya = function () {
+      const isian = {};
+      kotak.forEach(function (b) { if (b.input.value) isian[b.kolom] = b.jenis === 'tanggal' ? balikTanggal(b.input.value) : b.input.value; });
+      return isian;
+    };
+    const simpanDraf = function () { return simpanan.tulis('draf', { isian: isinya(), foto: foto.nilai(), pada: Date.now() }); };
+    const simpanLaluKembali = function () {
+      return simpanDraf().then(function () { keHalamanMasuk('Pendaftaranmu tersimpan di HP ini, tetapi belum terkirim. Buka lagi aplikasi ini saat ada internet, lalu pilih Lanjutkan.'); });
+    };
+    const kirimKode = function (bukanMirip) {
+      return panggil('daftarKode', { isian: kiriman.isian, password: kiriman.password, bukanMirip: bukanMirip }).then(function (h) {
+        if (h.mirip) return keHalamanMirip(h.mirip, kiriman, function () { return kirimKode(true); }, bukaFormulir);
+        keHalamanKodeBaru(h.ke, kiriman, bukaFormulir);
+      });
+    };
+    const isi = el('div', { kelas: 'tumpuk' },
+      el('div', {}, el('h1', {}, 'Daftar anggota baru'), el('p', { kelas: 'redup' }, offline
+        ? 'Kamu sedang offline. Isi dulu dan simpan di HP ini. Password dan kode email menyusul saat ada internet.'
+        : 'Setelah formulir ini terkirim, kode dikirim ke emailmu untuk memastikan alamatnya benar.')),
+      formulir(offline ? 'Simpan di HP ini' : 'Kirim dan minta kode', function () {
+        if (offline) return simpanLaluKembali();
+        kiriman = { isian: isinya(), password: sandi.nilai(), foto: foto.nilai() };
+        // Aplikasi bisa tertutup sendiri waktu pemakainya membuka email, jadi isiannya diamankan dulu.
+        return (APLIKASI ? simpanDraf().catch(abaikan) : Promise.resolve()).then(function () { return kirimKode(false); });
+      }, bagian.concat(
+        el('section', { kelas: 'panel tumpuk' }, el('h2', {}, 'Foto'), foto),
+        sandi ? el('section', { kelas: 'panel tumpuk' }, el('h2', {}, 'Password untuk masuk'), el('div', { kelas: 'grid' }, sandi.kotak)) : ''),
+      APLIKASI && !offline ? el('button', { kelas: 'tombol polos', type: 'button', klik: simpanLaluKembali }, 'Simpan dulu di HP ini') : ''),
+      kembali());
+    // Formulirnya disimpan utuh, supaya isian tidak hilang waktu kembali dari halaman kode.
+    function bukaFormulir() { tampilkan('', isi); }
+    bukaFormulir();
+  });
+}
+
+function tombolUbahData(balik) {
+  return el('button', { kelas: 'taut', type: 'button', klik: balik }, 'Kembali mengubah data');
+}
+
+function keHalamanMirip(orang, kiriman, lanjut, balik) {
+  tampilkan('', el('div', { kelas: 'tumpuk' },
+    el('div', {}, el('h1', {}, 'Apakah ini kamu?'), el('p', {}, 'Ada anggota dengan tanggal lahir yang sama dan nama yang mirip.')),
+    daftarNama(orang, kiriman.isian.Nomor_HP),
+    formulir('Bukan, lanjutkan mendaftar', lanjut, []),
+    tombolUbahData(balik)
+  ), true);
+}
+
+function keHalamanKodeBaru(ke, kiriman, balik) {
+  const kode = isianKode();
+  tampilkan('', el('div', { kelas: 'tumpuk' },
+    el('h1', {}, 'Isi kode dari email'),
+    el('p', { kelas: 'kabar', role: 'status' }, 'Kode sudah dikirim ke ' + ke + ' dan berlaku 10 menit. Kalau belum terlihat, periksa folder Spam.'),
+    formulir('Selesaikan pendaftaran', function () {
+      return panggil('daftarBaru', Object.assign({ kode: kode.input.value }, kiriman)).then(function (h) {
+        if (APLIKASI) simpanan.hapus('draf');
+        const kabar = h.fotoGagal ? 'Pendaftaranmu tersimpan, tetapi fotonya belum. Pasang lagi lewat tombol Pasang foto.' : 'Pendaftaranmu sudah tersimpan.';
+        return masukSebagaiAnggota(h, kabar).then(function () {
+          if (!kiriman.foto || h.fotoGagal || !data) return;
+          catatFoto(data.saya.id, kiriman.foto);
+          bukaTab('saya', kabar);
+        });
+      });
+    }, [kode]),
+    tombolUbahData(balik)
+  ), true);
+}
+
+/** Foto dikecilkan di HP pengunjung, jadi hemat kuota dan data lokasi di dalam foto tidak ikut terkirim. */
+function kecilkanFoto(berkas) {
+  return new Promise(function (berhasil, gagal) {
+    const url = URL.createObjectURL(berkas);
+    const g = new Image();
+    g.onload = function () {
+      const skala = Math.min(1, 900 / Math.max(g.naturalWidth, g.naturalHeight));
+      const k = el('canvas', { width: Math.round(g.naturalWidth * skala), height: Math.round(g.naturalHeight * skala) });
+      const c = k.getContext('2d');
+      c.fillStyle = '#fff';
+      c.fillRect(0, 0, k.width, k.height);
+      c.drawImage(g, 0, 0, k.width, k.height);
+      URL.revokeObjectURL(url);
+      berhasil(k.toDataURL('image/jpeg', 0.85));
+    };
+    g.onerror = function () { URL.revokeObjectURL(url); gagal(new Error('Foto ini tidak bisa dibaca. Pilih foto JPG atau PNG.')); };
+    g.src = url;
+  });
+}
+
+function isianFoto(awal) {
+  const pratinjau = el('div', { kelas: 'foto besar', 'aria-hidden': 'true' }, awal ? el('img', { src: awal, alt: '' }) : '');
+  const kotak = isian('Pas foto (boleh kosong)', { type: 'file', accept: 'image/*' });
+  let hasil = awal || '';
+  kotak.input.addEventListener('change', function () {
+    const berkas = kotak.input.files[0];
+    hasil = '';
+    pratinjau.replaceChildren();
+    kotak.input.setCustomValidity('');
+    if (!berkas) return;
+    kecilkanFoto(berkas).then(function (f) { hasil = f; pratinjau.replaceChildren(el('img', { src: f, alt: '' })); })
+      .catch(function (e) { kotak.input.setCustomValidity(e.message); kotak.input.reportValidity(); });
+  });
+  const baris = el('div', { kelas: 'diri' }, pratinjau, kotak);
+  baris.nilai = function () { return hasil; };
+  return baris;
+}
+
+/* ---------- Halaman anggota ---------- */
+
+let data = null;
+let tabKini = '';
+
+function masukSebagaiAnggota(h, pesan) {
+  sesi.simpan({ jenis: 'anggota', token: h.token });
+  if (APLIKASI && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(abaikan);
+  return muatBeranda('saya', typeof pesan === 'string' ? pesan : '');
+}
+
+function muatBeranda(tab, pesan) {
+  if (APLIKASI) {
+    return selaraskan({ penting: true, terlihat: true, penuh: true }).then(function () {
+      bukaTab(tab, pesan);
+      if (jumlahAntre()) selaraskanDiam();
+    }, function (e) {
+      if (e.sebab === 'sesi') return sesiBerakhir(e.message);
+      if (data) bukaTab(tab, pesan); else keHalamanBelumTerunduh(e.message);
+    });
+  }
+  return panggil('beranda', { token: sesi.kini.token }).then(function (d) { data = d; bukaTab(tab, pesan); });
+}
+
+function keluar(yakin) {
+  if (APLIKASI && data && jumlahAntre() && !yakin) return keHalamanYakinKeluar();
+  if (APLIKASI && data) simpanan.hapus('antre');
+  const token = sesi.kini && sesi.kini.token;
+  data = null;
+  Object.keys(fotoSiap).forEach(function (k) { delete fotoSiap[k]; });
+  keHalamanMasuk('Kamu sudah keluar.');
+  if (token) panggil('keluar', { token: token }, true).catch(function () { });
+}
+
+function tombolKeluar() { return el('button', { type: 'button', klik: function () { keluar(); } }, 'Keluar'); }
+
+const TAB = [['saya', 'Data saya', tabSaya], ['anggota', 'Anggota', tabAnggota], ['iuran', 'Iuran', tabIuran], ['kegiatan', 'Kegiatan', tabKegiatan]];
+
+function bukaTab(nama, pesan, tetapDiTempat) {
+  tabKini = nama;
+  adaBaru = false;
+  const menu = el('nav', { 'aria-label': 'Menu' }, el('div', {}, TAB.map(function (t) {
+    return el('button', { type: 'button', 'aria-current': t[0] === nama ? 'page' : null, klik: function () { bukaTab(t[0]); } }, t[1]);
+  })));
+  const isi = TAB.filter(function (t) { return t[0] === nama; })[0][2]();
+  tampilkan(tombolKeluar(), el('div', { kelas: 'tumpuk' }, pesan ? el('p', { kelas: 'kabar', role: 'status' }, pesan) : '', isi), false, menu, tetapDiTempat);
+  perbaruiStatus();
+}
+
+function keterangan(o) {
+  return [o.jabatan, o.jenjang, o.ranting].filter(Boolean).join(', ');
+}
+
+function tabSaya() {
+  return panelAntre().concat([
+    el('div', { kelas: 'diri' }, fotoOrang(data.saya, true), el('div', {}, el('h1', {}, data.saya.nama), el('p', { kelas: 'redup' }, keterangan(data.saya)), tombolFoto())),
+    el('p', { kelas: 'redup' }, 'Data lengkap ini hanya terlihat olehmu dan pengurus. Anggota lain hanya melihat nama, foto, ranting, dan jabatanmu.')
+  ], data.kelompok.map(panelIsian), panelPassword());
+}
+
+function tombolFoto() {
+  const galat = el('p', { kelas: 'galat', role: 'alert', hidden: true });
+  const berkas = el('input', { type: 'file', accept: 'image/*', hidden: true });
+  const tombol = el('button', { kelas: 'taut', type: 'button', klik: function () { berkas.click(); } }, data.saya.foto ? 'Ganti foto' : 'Pasang foto');
+  berkas.addEventListener('change', function () {
+    if (!berkas.files[0]) return;
+    tombol.disabled = true; galat.hidden = true;
+    kecilkanFoto(berkas.files[0]).then(function (f) {
+      if (APLIKASI) {
+        antre().foto = f;
+        fotoSiap[data.saya.id] = f;
+        data.saya.foto = data.saya.foto || 'baru';
+        return simpanAntre().then(function () { return selaraskan({ penting: true, terlihat: true }); })
+          .then(function () { bukaTab('saya', 'Foto sudah disimpan.'); }, laporTertunda);
+      }
+      return panggil('gantiFoto', { token: sesi.kini.token, foto: f }).then(function () {
+        fotoSiap[data.saya.id] = f;
+        data.saya.foto = true;
+        data.anggota.forEach(function (o) { if (o.id === data.saya.id) o.foto = true; });
+        bukaTab('saya', 'Foto sudah disimpan.');
+      });
+    }).catch(function (e) {
+      if (e.sebab === 'sesi') return keHalamanMasuk(e.message);
+      galat.textContent = e.message; galat.hidden = false;
+      berkas.value = '';
+    }).then(function () { tombol.disabled = false; });
+  });
+  return el('div', {}, tombol, berkas, galat);
+}
+
+function panelIsian(k) {
+  const panel = el('section', { kelas: 'panel' });
+  const bisaUbah = k.isian.some(function (f) { return f.jenis !== 'tetap'; });
+
+  function lihat() {
+    const kini = k.isian.map(function (f) {
+      const u = menunggu(f.kolom);
+      return u ? Object.assign({}, f, { nilai: u.nilai, tertunda: true }) : f;
+    });
+    const terisi = kini.filter(function (f) { return f.nilai; });
+    const kosong = k.isian.length - terisi.length;
+    panel.replaceChildren(
+      el('header', {}, el('h2', {}, k.judul),
+        bisaUbah ? el('button', { kelas: 'taut', type: 'button', 'aria-label': 'Ubah ' + k.judul.toLowerCase(), klik: ubah }, 'Ubah') : ''),
+      terisi.length ? el('dl', {}, terisi.map(function (f) { return el('div', {}, el('dt', {}, f.label, f.tertunda ? el('span', { kelas: 'tanda' }, ' (belum terkirim)') : ''), el('dd', {}, tampil(f.nilai))); })) : '',
+      kosong && bisaUbah ? el('p', { kelas: 'redup', style: 'margin-top:.75rem' }, terisi.length ? kosong + ' isian belum diisi.' : 'Belum diisi.') : '',
+      bisaUbah ? '' : el('p', { kelas: 'redup', style: 'margin-top:.75rem' }, 'Bagian ini diubah oleh pengurus.')
+    );
+  }
+
+  function ubah() {
+    const kotak = k.isian.map(function (f) {
+      const u = menunggu(f.kolom);
+      const b = isianData(u ? Object.assign({}, f, { nilai: u.nilai }) : f);
+      b.input.required = !!f.nilai && ['tanggal', 'hp', 'email'].indexOf(f.jenis) >= 0;
+      b.kolom = f.kolom; b.awal = b.input.value; b.jenis = f.jenis;
+      return b;
+    });
+    const sandi = isian('Password', { type: 'password', autocomplete: 'current-password', maxLength: 100 },
+      'Diperlukan untuk mengubah nomor HP atau email.' + (APLIKASI ? ' Kalau sedang offline, kosongkan saja. Nanti diminta lagi.' : ''));
+    sandi.hidden = true;
+    const berubah = function () { return kotak.filter(function (b) { return b.input.value !== b.awal; }); };
+    const f = formulir('Simpan', function () {
+      const perubahan = {};
+      berubah().forEach(function (b) { perubahan[b.kolom] = b.jenis === 'tanggal' ? balikTanggal(b.input.value) : b.input.value; });
+      if (!Object.keys(perubahan).length) return lihat();
+      if (APLIKASI) return simpanLewatHp(k, perubahan, sandi.input.value);
+      return panggil('simpan', { token: sesi.kini.token, perubahan: perubahan, password: sandi.input.value })
+        .then(function () { return muatBeranda('saya', k.judul + ' sudah disimpan.'); });
+    }, [el('div', { kelas: 'grid' }, kotak), sandi],
+      el('button', { kelas: 'tombol polos', type: 'button', klik: lihat }, 'Batal'));
+    f.addEventListener('input', function () {
+      const perlu = berubah().some(function (b) { return b.jenis === 'hp' || b.jenis === 'email'; });
+      sandi.hidden = !perlu;
+      sandi.input.required = perlu && !APLIKASI;
+    });
+    panel.replaceChildren(el('header', {}, el('h2', {}, k.judul)), f);
+    kotak[0].input.focus();
+  }
+
+  lihat();
+  return panel;
+}
+
+function isianData(f) {
+  // Isian lama yang bentuknya lain tetap dibiarkan, supaya tidak menghalangi isian di sebelahnya disimpan.
+  const pola = function (p, contoh) { return !f.nilai || new RegExp('^(?:' + p + ')$').test(f.nilai) ? { pattern: p, title: contoh } : {}; };
+  const teks = function (sifat, bantuan) { return isian(f.label, Object.assign({ type: 'text', value: f.nilai }, sifat), bantuan); };
+  switch (f.jenis) {
+    case 'pilihan': return isian(f.label, { pilihan: f.pilihan, value: f.nilai, kosong: 'Belum diisi' });
+    case 'tanggal': return teks({ type: 'date', value: balikTanggal(f.nilai) });
+    case 'tahun': return teks(Object.assign({ inputMode: 'numeric', maxLength: 4 }, pola('(19|20)[0-9][0-9]', 'Isi 4 angka, misalnya 2024')));
+    case 'hp': return teks(Object.assign({ type: 'tel', maxLength: 20 }, pola('[0-9 +.\\-\\(\\)]{9,20}', 'Isi seperti 081234567890')), 'Dipakai untuk masuk ke portal.');
+    case 'email': return teks({ type: 'email', maxLength: 100 }, 'Dipakai untuk menerima kode.');
+    case 'koordinat': return teks(Object.assign({ maxLength: 40 }, pola('-?[0-9]{1,2}(\\.[0-9]+)?\\s*,\\s*-?[0-9]{1,3}(\\.[0-9]+)?', 'Isi seperti -3.656500, 128.211200')), 'Contoh: -3.656500, 128.211200');
+    default: return teks({ maxLength: 300 });
+  }
+}
+
+/** dd-mm-yyyy menjadi yyyy-mm-dd, dan sebaliknya. */
+function balikTanggal(v) { return v ? v.split('-').reverse().join('-') : ''; }
+
+function panelPassword() {
+  const panel = el('section', { kelas: 'panel' });
+  function tutup() {
+    panel.replaceChildren(el('header', {}, el('h2', {}, 'Password'), el('button', { kelas: 'taut', type: 'button', klik: buka }, 'Ganti password')));
+  }
+  function buka() {
+    const lama = isian('Password lama', { type: 'password', autocomplete: 'current-password', required: true, maxLength: 100 });
+    const baru = isianPasswordBaru('Password baru');
+    panel.replaceChildren(el('header', {}, el('h2', {}, 'Ganti password')),
+      formulir('Simpan password', function () {
+        return panggil('gantiPassword', { token: sesi.kini.token, lama: lama.input.value, baru: baru.nilai() }).then(function (h) {
+          sesi.simpan({ jenis: 'anggota', token: h.token });
+          bukaTab('saya', 'Password sudah diganti.');
+        });
+      }, [lama].concat(baru.kotak), el('button', { kelas: 'tombol polos', type: 'button', klik: tutup }, 'Batal')));
+    lama.input.focus();
+  }
+  tutup();
+  return panel;
+}
+
+/** Kotak cari dan pilihan ranting di atas sebuah daftar. */
+function daftarTersaring(semua, buatBaris) {
+  const ranting = semua.map(function (o) { return o.ranting; }).filter(function (r, i, s) { return r && s.indexOf(r) === i; }).sort();
+  const cari = isian('Cari nama', { type: 'search', autocomplete: 'off' });
+  const pilih = isian('Ranting', { pilihan: ranting, kosong: 'Semua ranting' });
+  const jumlah = el('p', { kelas: 'redup', role: 'status' });
+  const ul = el('ul', { kelas: 'daftar' });
+  function saring() {
+    const kata = cari.input.value.trim().toLowerCase();
+    const cocok = semua.filter(function (o) { return o.nama.toLowerCase().indexOf(kata) >= 0 && (!pilih.input.value || o.ranting === pilih.input.value); });
+    jumlah.textContent = cocok.length ? cocok.length + ' anggota' : 'Tidak ada anggota yang cocok.';
+    ul.hidden = !cocok.length;
+    ul.replaceChildren.apply(ul, cocok.map(buatBaris));
+  }
+  cari.input.addEventListener('input', saring);
+  pilih.input.addEventListener('change', saring);
+  saring();
+  return [el('div', { kelas: 'grid' }, cari, ranting.length > 1 ? pilih : ''), jumlah, ul];
+}
+
+function tabAnggota() {
+  if (data.baru) return [el('h1', {}, 'Anggota'), el('p', {}, 'Daftar anggota terbuka setelah pengurus rantingmu menerima pendaftaranmu. Data milikmu sendiri sudah bisa kamu lihat dan ubah.')];
+  return [el('h1', {}, 'Anggota')].concat(daftarTersaring(data.anggota, function (o) {
+    return el('li', {}, fotoOrang(o), el('div', { kelas: 'isi' }, el('div', {}, o.nama), el('div', {}, keterangan(o))));
+  }));
+}
+
+function bukaBerkas(k) {
+  const byte = Uint8Array.from(atob(k.isi), function (c) { return c.charCodeAt(0); });
+  const berkas = new File([byte], k.nama, { type: 'application/pdf' });
+  // Aplikasi di layar utama iPhone tidak bisa mengunduh, jadi filenya dibuka lewat menu Bagikan.
+  if (navigator.standalone === true && navigator.canShare && navigator.canShare({ files: [berkas] })) {
+    return navigator.share({ files: [berkas] }).catch(function (e) { if (e.name !== 'AbortError') throw e; });
+  }
+  const url = URL.createObjectURL(berkas);
+  const a = el('a', { href: url, download: k.nama, target: '_blank' });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  return Promise.resolve();
+}
+
+function tabIuran() {
+  const galat = el('p', { kelas: 'galat', role: 'alert', hidden: true });
+  const catatan = el('p', { kelas: 'redup', role: 'status', hidden: true });
+  const beri = function (kotak, pesan) { kotak.textContent = pesan; kotak.hidden = !pesan; };
+  const unduh = el('button', {
+    kelas: 'tombol', type: 'button', klik: function () {
+      unduh.disabled = true; beri(galat, ''); beri(catatan, '');
+      ambilKartu().catch(function (e) {
+        const k = APLIKASI && simpanan.isi.kartu;
+        if (!e.luring || !k) throw e;
+        beri(catatan, 'Kamu sedang offline. Ini kartu yang tersimpan ' + waktuSingkat(k.pada) + '.');
+        return k;
+      }).then(function (k) {
+        return bukaBerkas(k).catch(function () { throw new Error('Kartu sudah siap. Ketuk tombolnya sekali lagi untuk membuka.'); });
+      }).catch(function (e) {
+        if (e.sebab === 'sesi') return keHalamanMasuk(e.message);
+        beri(galat, e.message);
+      }).then(function () { unduh.disabled = false; });
+    }
+  }, 'Unduh kartu iuran (PDF)');
+  return [el('h1', {}, 'Iuran saya')].concat(
+    data.iuran.length ? data.iuran.map(function (t) {
+      const lunas = t.bulan.filter(function (b) { return b.status; }).length;
+      return el('section', { kelas: 'panel' },
+        el('header', {}, el('h2', { kelas: 'angka' }, 'Tahun ' + t.tahun), el('span', { kelas: 'redup angka' }, lunas + ' dari 12 bulan lunas')),
+        el('ul', { kelas: 'bulan' }, t.bulan.map(function (b) {
+          return el('li', { kelas: b.status ? 'lunas' : '' }, b.nama, el('span', {}, b.status || 'Belum lunas'));
+        })));
+    }) : [el('p', { kelas: 'redup' }, 'Belum ada catatan iuran untukmu.')],
+    [el('div', { kelas: 'baris' }, unduh), catatan, galat]);
+}
+
+function tabKegiatan() {
+  if (!data.kegiatan.length) return [el('h1', {}, 'Kegiatan 2026'), el('p', { kelas: 'redup' }, 'Belum ada kegiatan yang tercatat.')];
+  return [el('h1', {}, 'Kegiatan 2026'), el('ul', { kelas: 'daftar' }, data.kegiatan.map(function (k) {
+    return el('li', {}, el('div', { kelas: 'isi' },
+      el('div', {}, k.nama),
+      el('div', {}, [k.oleh, k.bidang].filter(Boolean).join(', ')),
+      el('div', {}, [k.tanggal || k.bulan, k.tempat].filter(Boolean).join(', ')),
+      k.status ? el('div', {}, 'Status: ' + k.status) : ''));
+  }))];
+}
+
+/* ---------- Halaman pengurus ---------- */
+
+function keMasukPengurus() {
+  panggil('pengurusPilihan').then(function (daftar) {
+    const ranting = isian('Ranting atau cabang', { pilihan: daftar, required: true });
+    const kode = isian('Passcode', { type: 'password', autocomplete: 'off', required: true, maxLength: 100 }, 'Sama dengan passcode di aplikasi Gen-Sixei.');
+    tampilkan('', el('div', { kelas: 'tumpuk' },
+      el('h1', {}, 'Masuk sebagai pengurus'),
+      el('p', { kelas: 'redup' }, 'Di sini pengurus menerima anggota yang baru mendaftar, dan membuat kode untuk anggota yang tidak bisa menerima kode lewat email.'),
+      formulir('Masuk', function () {
+        return panggil('pengurusMasuk', { ranting: ranting.input.value, passcode: kode.input.value }).then(function (h) {
+          sesi.simpan({ jenis: 'pengurus', token: h.token });
+          return keHalamanPengurus();
+        });
+      }, [ranting, kode]),
+      kembali()
+    ), true);
+  }).catch(function (e) { keHalamanMasuk(e.message); });
+}
+
+const EMAIL = { siap: '', salah: 'Email salah ketik atau kosong, perlu kode', bersama: 'Email dipakai bersama, perlu kode' };
+
+function keHalamanPengurus() {
+  return panggil('pengurusDaftar', { token: sesi.kini.token }).then(function (d) {
+    const sudah = d.anggota.filter(function (o) { return o.akun; }).length;
+    const menunggu = d.anggota.filter(function (o) { return o.baru; });
+    tampilkan(tombolKeluar(), el('div', { kelas: 'tumpuk' },
+      el('div', {}, el('h1', {}, d.ranting), el('p', { kelas: 'redup' }, sudah + ' dari ' + d.anggota.length + ' anggota sudah punya akun.')),
+      menunggu.length ? el('section', { kelas: 'tumpuk' }, el('h2', {}, 'Baru mendaftar'), el('ul', { kelas: 'daftar' }, menunggu.map(barisPendaftar))) : '',
+      daftarTersaring(d.anggota, function (o) {
+        const hasil = el('div', { kelas: 'hasil', role: 'status' });
+        const tombol = el('button', {
+          kelas: 'tombol polos', type: 'button', 'aria-label': 'Buat kode untuk ' + o.nama, klik: function () {
+            tombol.disabled = true;
+            panggil('pengurusKode', { token: sesi.kini.token, id: o.id }).then(function (h) {
+              hasil.replaceChildren(
+                el('div', { kelas: 'kode-besar' }, h.kode),
+                el('div', {}, 'Berikan langsung kepada ' + h.nama + '. Berlaku ' + h.hari + ' hari dan hanya untuk sekali pakai.'));
+            }).catch(function (e) {
+              if (e.sebab === 'sesi') return keHalamanMasuk(e.message);
+              hasil.textContent = e.message;
+            }).then(function () { tombol.disabled = false; });
+          }
+        }, 'Buat kode');
+        return el('li', {}, el('div', { kelas: 'isi' },
+          el('div', {}, o.nama),
+          el('div', {}, [o.akun ? 'Sudah punya akun' : 'Belum mendaftar', EMAIL[o.email]].filter(Boolean).join('. '))), tombol, hasil);
+      })));
+  });
+}
+
+function barisPendaftar(o) {
+  const hasil = el('div', { kelas: 'hasil', role: 'status' });
+  const tombol = el('button', {
+    kelas: 'tombol', type: 'button', 'aria-label': 'Terima ' + o.nama, klik: function () {
+      tombol.disabled = true;
+      panggil('pengurusTerima', { token: sesi.kini.token, id: o.id }).then(function () {
+        tombol.remove();
+        hasil.textContent = 'Sudah diterima. Statusnya sekarang AKTIF.';
+      }).catch(function (e) {
+        if (e.sebab === 'sesi') return keHalamanMasuk(e.message);
+        hasil.textContent = e.message;
+        tombol.disabled = false;
+      });
+    }
+  }, 'Terima');
+  return el('li', {}, el('div', { kelas: 'isi' }, el('div', {}, o.nama), el('div', {}, o.ranting)), tombol, hasil);
+}
+
+/* ---------- Mulai ---------- */
+
+(function () {
+  if (APLIKASI) return mulaiAplikasi();
+  const s = sesi.baca();
+  if (!s) return keHalamanMasuk();
+  sesi.kini = s;
+  (s.jenis === 'pengurus' ? keHalamanPengurus() : muatBeranda('saya')).catch(function (e) { keHalamanMasuk(e.message); });
+})();
+</script>
+</body>
+</html>
