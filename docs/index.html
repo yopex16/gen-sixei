@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FOVr4Ci8MVZ+5dWw5epM3/yD4xDZiuV1AuZAWyFspUQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j9HIPe4+HgphTl4wrXYxW0s/JTNmcrhWhjwZaAt3WIU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -389,6 +389,12 @@
   fieldset legend { font-weight: 600; font-size: 1rem; padding: 0; margin-bottom: .5rem; }
   .sektor { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); }
 
+  .isian .saring { padding: .6rem .75rem; border-bottom: 1px solid var(--garis); }
+  .disposisi { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+  .buka .rinci .disposisi li { display: grid; gap: .25rem; justify-content: stretch; border-top: 1px solid var(--garis); padding-top: .75rem; }
+  .disposisi .pesan { white-space: pre-line; }
+  .disposisi .baris { gap: 0 1.5rem; }
+  .disposisi .ditarik { color: var(--redup); }
   .centang { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); border: 0; padding: 0; margin: 0; }
   .centang legend { font-weight: 600; font-size: .9375rem; padding: 0; margin-bottom: .4rem; }
   .centang label { display: flex; align-items: center; gap: .55rem; border: 1px solid #a9b3d2; border-radius: 8px; padding: .3rem .7rem; min-height: 2.75rem; cursor: pointer; }
@@ -480,6 +486,7 @@ const IKON = {
   anggaran: 'M6 4h12a1 1 0 0 1 1 1v15H7a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1zM9 8.5h6M9 12h6M9 15.5h3',
   kwitansi: 'M6 3.5l1.5 1.2L9 3.5l1.5 1.2L12 3.5l1.5 1.2L15 3.5l1.5 1.2L18 3.5v17l-1.5-1.2-1.5 1.2-1.5-1.2-1.5 1.2-1.5-1.2L9 20.5l-1.5-1.2L6 20.5zM9 9h6M9 12.5h6',
   cari: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.3 15.3L20 20',
+  surat: 'M4 5.5h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1zM3.5 7l8.5 6.5L20.5 7',
   buku: 'M12 6.8C10 5.3 7 4.7 3.5 5v13.2c3.5-.3 6.5.3 8.5 1.8 2-1.5 5-2.1 8.5-1.8V5C17 4.7 14 5.3 12 6.8zM12 6.8V20'
 };
 function ikon(nama) {
@@ -765,7 +772,7 @@ function gabung(a, b) { return a.concat(b.filter(function (x) { return a.indexOf
  * belum mengenal jabatan. Periode yang lewat tidak mencabut hak pengurus: jabatannya berlaku sampai datanya diubah.
  */
 function lengkapi(d) {
-  ['pengumuman', 'dibaca', 'pembayaran', 'hadir', 'bidang'].forEach(function (k) { d[k] = d[k] || []; });
+  ['pengumuman', 'disposisi', 'dibaca', 'pembayaran', 'hadir', 'bidang'].forEach(function (k) { d[k] = d[k] || []; });
   // Tanpa versi, server mengirim data lengkapnya lagi begitu tersambung.
   if (d.pengurus === undefined) { d.pengurus = null; d.anggota = []; d.versi = ''; }
   if (!d.pengurus) d.anggota = d.anggota.filter(function (o) { return o.menjabat; });
@@ -1188,6 +1195,13 @@ function panelDering(ajakan) {
 
 /** Versi yang sedang berjalan ada di atas. bangun.js menyalinnya ke versi.json, yang dibaca aplikasi versi sebelumnya. */
 const RIWAYAT = [
+  { versi: 20, tanggal: '2026-12-27', ringkas: 'Buku agenda surat dan disposisi untuk pengurus. Surat untukmu tampil sebagai spanduk dan di lonceng.', isi: [
+    'Pengurus cabang dan ranting mencatat surat masuk dan surat keluar di buku agendanya sendiri, lengkap dengan foto atau PDF suratnya. Nomor agendanya terisi sendiri.',
+    'Pengurus cabang memberi disposisi ke cabang dan ranting: semua anggota, semua pengurus, ketua dan sekretaris, bendahara, bidang, atau orang tertentu. Pengurus ranting memberi disposisi di rantingnya sendiri.',
+    'Surat dari cabang bisa dicatat pengurus ranting di buku agendanya dengan satu tombol, lalu diteruskan ke anggotanya.',
+    'Yang menerima melihat suratnya di spanduk dan lonceng. Undangan diingatkan lagi sehari sebelumnya dan pada harinya.',
+    'Buku agenda setahun bisa diunduh sebagai PDF.'
+  ] },
   { versi: 19, tanggal: '2026-12-27', ringkas: 'Iuran ranting dan iuran PC dipisah, nominalnya diatur sendiri. Kwitansi dan Buku Kas Umum siap diunduh.', isi: [
     'Setiap ranting mengatur nominal iurannya untuk anggota, pengurus ranting, pembina, dan donatur. Nominal lama tetap berlaku untuk bulan yang sudah lewat.',
     'Pengurus cabang punya dua iuran yang terpisah: iuran ranting sebagai anggota, dan iuran PC yang diatur serta dicatat bendahara cabang.',
@@ -1955,6 +1969,10 @@ const HALAMAN_LAIN = {
   'catat-transaksi': { isi: tabCatatTransaksi, induk: 'beranda', kerja: true },
   'nominal-iuran': { isi: tabNominalIuran, induk: 'beranda', kerja: true },
   'isi-anggaran': { isi: tabIsiAnggaran, induk: 'beranda', kerja: true },
+  surat: { isi: tabSurat, induk: 'beranda', kerja: true },
+  'isi-surat': { isi: tabIsiSurat, induk: 'beranda', kerja: true },
+  'isi-disposisi': { isi: tabIsiDisposisi, induk: 'beranda', kerja: true },
+  'baca-surat': { isi: tabBacaSurat, induk: 'beranda', diam: true },
   aturan: { isi: tabAturan, induk: 'beranda', diam: true },
   'baca-aturan': { isi: tabBacaAturan, induk: 'beranda', diam: true }
 };
@@ -1970,9 +1988,9 @@ function bukaTab(nama, pesan, tetapDiTempat) {
   }
   const halaman = halamanIni(nama), dari = jejak[posisi] || {};
   const jejakIni = {
-    nama: nama + ((nama === 'pelaksanaan' || nama === 'kehadiran') && dipilih.kegiatan ? ' ' + (dipilih.kegiatan.kode || dipilih.kegiatan.nama) : nama === 'aturan' ? ' ' + dipilih.rak : nama === 'baca-aturan' ? ' ' + dipilih.aturan : ''),
+    nama: nama + ((nama === 'pelaksanaan' || nama === 'kehadiran') && dipilih.kegiatan ? ' ' + (dipilih.kegiatan.kode || dipilih.kegiatan.nama) : nama === 'aturan' ? ' ' + dipilih.rak : nama === 'baca-surat' ? ' ' + dipilih.disposisi : nama === 'baca-aturan' ? ' ' + dipilih.aturan : ''),
     tab: nama, sekali: !!halaman.kerja,
-    pilih: { jenisIuran: dipilih.jenisIuran, kegiatan: dipilih.kegiatan, pelaksanaan: dipilih.pelaksanaan, tanggal: dipilih.tanggal, aturan: dipilih.aturan, rak: dipilih.rak, cariAturan: dipilih.cariAturan },
+    pilih: { disposisi: dipilih.disposisi, jenisIuran: dipilih.jenisIuran, kegiatan: dipilih.kegiatan, pelaksanaan: dipilih.pelaksanaan, tanggal: dipilih.tanggal, aturan: dipilih.aturan, rak: dipilih.rak, cariAturan: dipilih.cariAturan },
     akar: !dari.tab && !dari.sekali,   // baru masuk: tombol kembali tidak membuka halaman masuk lagi
     selesai: !!pesan && dari.sekali
   };
@@ -2097,6 +2115,7 @@ function panelKerja() {
       data.pengurus.bendahara ? pintu('catat-iuran', 'iuran', 'Catat iuran', function () { dipilih.jenisIuran = ''; }) : '',
       data.pengurus.bendaharaCabang ? pintu('catat-iuran', 'iuran', 'Catat iuran PC', function () { dipilih.jenisIuran = 'pc'; }) : '',
       pintu('kas', 'kwitansi', 'Kas dan kwitansi', function () { dipilih.bulanKas = ''; dipilih.hasilKas = null; }),
+      pintu('surat', 'surat', 'Surat dan disposisi', function () { dipilih.hasilSurat = null; dipilih.bukaSurat = dipilih.cariSurat = ''; }),
       pintu('rekap', 'daftar', data.pengurus.semua ? 'Rekap kehadiran' : 'Rekap anggota'),
       pintu('anggaran', 'anggaran', 'Realisasi anggaran', function () { dipilih.unit = ''; dipilih.hasilAnggaran = null; })));
 }
@@ -2122,7 +2141,7 @@ function ucapanWa(o) {
 
 /*
  * Di atas semua halaman, kecuali formulir pengurus dan Notifikasi: kegiatan hari ini dan yang sudah pasti dalam 3 hari ke
- * depan, broadcast darurat yang belum dibaca, dan ulang tahun anggota untuk pengurus rantingnya. Di Beranda yang teratas
+ * depan, broadcast darurat yang belum dibaca, surat untuknya, dan ulang tahun anggota untuk pengurus rantingnya. Di Beranda yang teratas
  * langsung terbuka; di halaman lain semuanya ringkas satu baris. Dihitung di sini, jadi tetap tampil saat offline.
  * Satu spanduk: { id, kelas, ikon, judul, kapan, ket: keadaannya, urut, tenang: tidak perlu dibuka sendiri, isi() }.
  */
@@ -2171,7 +2190,7 @@ function perbaruiSpanduk(harus) {
 }
 
 function daftarSpanduk() {
-  return spandukDarurat().concat(spandukKegiatan(), spandukUlangTahun()).sort(function (a, b) { return a.urut - b.urut; });
+  return spandukDarurat().concat(spandukSurat(), spandukKegiatan(), spandukUlangTahun()).sort(function (a, b) { return a.urut - b.urut; });
 }
 
 /** Broadcast darurat yang belum dibaca, sampai 3 hari setelah dikirim. */
@@ -2183,6 +2202,27 @@ function spandukDarurat() {
         el('div', {}, el('button', { kelas: 'tombol polos', type: 'button', klik: function () { tandaiDibaca([p.id]); perbaruiSpanduk(true); perbaruiLonceng(); } }, 'Sudah saya baca')));
     } };
   });
+}
+
+/** Surat yang didisposisikan kepadanya: seminggu selama belum dibaca, lalu sekali lagi sehari sebelum acaranya dan pada harinya. */
+function spandukSurat() {
+  const kini = new Date(), hari = nomorHari(kini), batas = iso(new Date(kini.getFullYear(), kini.getMonth(), kini.getDate() - 7));
+  return data.disposisi.map(function (d, i) {
+    const belum = data.dibaca.indexOf(d.id) < 0, a = d.acara, sisa = a ? nomorHari(dariIso(a.t)) - hari : -1, jam = a ? menitJam(a.j) : null;
+    const lewat = a && (sisa < 0 || !sisa && jam !== null && kini.getHours() * 60 + kini.getMinutes() >= jam + 180);
+    if (lewat || !(belum && d.waktu >= batas) && !(a && sisa <= 1)) return null;
+    const penting = d.segera && belum;
+    return {
+      id: d.id, kelas: penting ? 'darurat' : a && !sisa ? 'kini' : 'nanti', ikon: 'surat', judul: judulDisposisi(d), tenang: !belum,
+      kapan: a ? (d.instruksi === DIHADIRI ? '' : 'Batas waktu ') + [sisa ? (sisa === 1 ? 'besok' : sisa + ' hari lagi') + ', ' + tanggalPanjang(dariIso(a.t)).replace(/ \d{4}$/, '') : 'hari ini', jam === null ? '' : 'pukul ' + tulisJam(jam)].filter(Boolean).join(', ') : d.instruksi || 'Disposisi',
+      ket: 'Dari ' + d.dari, urut: penting ? i - 500 : a && sisa <= SPANDUK_MUKA ? sisa * 24 * 60 + (jam === null ? 24 * 60 - 1 : jam) : 24 * 60 + 2 + i,
+      isi: function () {
+        return [el('div', {}, el('p', { kelas: 'pesan' }, rincianDisposisi(d))),
+          el('div', {}, el('div', { kelas: 'baris' }, el('button', { kelas: 'tombol polos', type: 'button', klik: function () { bacaSurat(d); } }, 'Buka surat'),
+            belum ? el('button', { kelas: 'taut', type: 'button', klik: function () { tandaiDibaca([d.id]); perbaruiSpanduk(true); perbaruiLonceng(); } }, 'Sudah saya baca') : ''))];
+      }
+    };
+  }).filter(Boolean).map(function (x) { x.kapan = x.kapan.charAt(0).toUpperCase() + x.kapan.slice(1); return x; });
 }
 
 /** Untuk pengurus: anggota rantingnya yang berulang tahun hari ini. */
@@ -2265,8 +2305,8 @@ function asalPengumuman(p) {
 }
 
 /**
- * Isi lonceng: broadcast dari pengurus, kegiatan, iuran, dan untuk pengurus ulang tahun anggota rantingnya.
- * Selain broadcast, semuanya dihitung di sini dari tanggal hari ini, jadi tetap benar walaupun aplikasinya offline.
+ * Isi lonceng: broadcast dan disposisi surat dari pengurus, kegiatan, iuran, dan untuk pengurus ulang tahun anggota rantingnya.
+ * Selain broadcast dan surat, semuanya dihitung di sini dari tanggal hari ini, jadi tetap benar walaupun aplikasinya offline.
  * tab dan tombol: halaman yang dibuka. tambahan: elemen lain di bawah isinya.
  */
 function daftarNotifikasi() {
@@ -2277,7 +2317,10 @@ function daftarNotifikasi() {
   const bulan = awalBulan.slice(0, 7);
   const hasil = data.pengumuman.map(function (p) {
     return { id: p.id, ikon: p.darurat ? 'darurat' : 'pesan', judul: judulPengumuman(p), isi: p.pesan, ket: asalPengumuman(p), urut: p.waktu };
-  });
+  }).concat(data.disposisi.map(function (d) {
+    return { id: d.id, ikon: 'surat', judul: judulDisposisi(d), isi: rincianDisposisi(d), ket: asalDisposisi(d), urut: d.waktu,
+      tambahan: [el('div', {}, el('button', { kelas: 'taut', type: 'button', klik: function () { bacaSurat(d); } }, 'Buka surat'))] };
+  }));
   const ultah = anggotaUlangTahun();
   if (ultah.length) {
     hasil.push({ id: 'ultah-' + cap(kini), ikon: 'kue', judul: 'Hari ini ulang tahun ' + (ultah.length > 1 ? ultah.length + ' anggota ' + data.saya.ranting : ultah[0].nama),
@@ -4139,43 +4182,63 @@ function isianDokumentasi(ada) {
   return kotak;
 }
 
-/** Pengurus yang bertugas: satu kotak pilihan yang dibuka untuk mencentang beberapa nama. .nilai() undefined kalau sheetnya belum punya kolom Petugas. */
-function isianPetugas(k, c, kapan) {
-  const calon = data.pelaksanaan.petugas, semula = c.o ? c.o.split(' , ') : [];
-  if (!calon) { const kosong = el('div', { hidden: true }); kosong.nilai = kosong.periksa = function () {}; return kosong; }
+/**
+ * Satu kotak pilihan yang dibuka untuk mencentang beberapa nama. opsi: [{ nilai, nama, ket }]. o: { label, sebutan, kosong, semula: [nilai],
+ * bantuan, cari: true untuk daftar panjang }. .nilai() mengembalikan yang dicentang, .keterangan(f) mengganti tulisan di samping setiap nama.
+ */
+function pilihBanyak(opsi, o) {
   const id = 'f' + (++nomor), terpilih = el('span', {}), ringkas = el('summary', { 'aria-describedby': id + 'b' }, terpilih);
-  const daftar = el('div', { kelas: 'opsi', role: 'group', 'aria-label': 'Pengurus yang bertugas' });
-  const kotak = calon.concat(semula.filter(function (n) { return !calon.some(function (o) { return o[0] === n; }); }).map(function (n) { return [n, '']; })).sort(function (a, b) { return a[0].localeCompare(b[0]); }).map(function (o) {
-    const input = el('input', { type: 'checkbox', value: o[0], checked: semula.indexOf(o[0]) >= 0 }), ket = el('small', {});
-    daftar.append(el('label', {}, input, el('span', {}, o[0]), ket));
-    return { input: input, ket: ket, jabatan: o[1] };
+  const daftar = el('div', { kelas: 'opsi', role: 'group', 'aria-label': o.sebutan });
+  const kotak = opsi.map(function (x) {
+    const input = el('input', { type: 'checkbox', value: x.nilai, checked: o.semula.indexOf(x.nilai) >= 0 }), ket = el('small', {}, x.ket), label = el('label', {}, input, el('span', {}, x.nama), ket);
+    daftar.append(label);
+    return { input: input, ket: ket, label: label, asal: x };
   });
-  const nilai = function () { return kotak.filter(function (x) { return x.input.checked; }).map(function (x) { return x.input.value; }); };
+  const dicentang = function () { return kotak.filter(function (x) { return x.input.checked; }); };
   const tulis = function () {
-    const n = nilai();
-    terpilih.textContent = n.join(', ') || 'Pilih pengurus';
-    ringkas.setAttribute('aria-label', 'Pengurus yang bertugas: ' + (n.length ? n.length + ' orang, ' + n.join(', ') : 'belum dipilih'));
+    const n = dicentang().map(function (x) { return x.asal.nama; });
+    terpilih.textContent = n.join(', ') || o.kosong;
+    ringkas.setAttribute('aria-label', o.sebutan + ': ' + (n.length ? n.length + ' orang, ' + n.join(', ') : 'belum dipilih'));
   };
-  // Yang sudah bertugas di tempat lain pada hari yang sama diberi keterangan, supaya pembagiannya tidak bertumpuk.
-  const periksa = function () {
-    const w = kapan(), lain = k.laksana.filter(function (x) { return x.t === w[0] && x.id !== c.id && x.d && x.d !== w[1] && x.o; });
-    kotak.forEach(function (x) {
-      const ada = lain.filter(function (y) { return y.o.split(' , ').indexOf(x.input.value) >= 0; })[0];
-      x.ket.textContent = ada ? 'Sudah bertugas di ' + ada.d : x.jabatan;
+  const cari = o.cari ? el('input', { type: 'search', 'aria-label': 'Cari nama', placeholder: 'Cari nama', autocomplete: 'off' }) : '';
+  if (cari) {
+    cari.addEventListener('input', function () {
+      const kata = cari.value.trim().toLowerCase();
+      kotak.forEach(function (x) { x.label.hidden = !x.input.checked && (x.asal.nama + ' ' + x.asal.ket).toLowerCase().indexOf(kata) < 0; });
     });
-  };
-  const buka = el('details', {}, ringkas, daftar, el('button', { kelas: 'tombol polos', type: 'button', klik: function () { tutup(); } }, 'Selesai memilih'));
+    cari.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') ev.preventDefault(); });
+  }
+  const buka = el('details', {}, ringkas, cari ? el('div', { kelas: 'saring' }, cari) : '', daftar, el('button', { kelas: 'tombol polos', type: 'button', klik: function () { tutup(); } }, 'Selesai memilih'));
   const tutup = function () { buka.open = false; ringkas.focus(); };
   const diLuar = function (ev) { if (!buka.contains(ev.target)) buka.open = false; };
   buka.addEventListener('toggle', function () { document[buka.open ? 'addEventListener' : 'removeEventListener']('pointerdown', diLuar); });
   buka.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && buka.open) { ev.preventDefault(); tutup(); } });
   daftar.addEventListener('change', tulis);
   tulis();
-  periksa();
-  const wadah = el('div', { kelas: 'isian' }, el('div', { kelas: 'label', klik: function () { ringkas.click(); } }, 'Pengurus yang bertugas (boleh kosong)'), buka,
-    el('small', { id: id + 'b' }, calon.length + ' pengurus ' + (data.pengurus.semua ? 'cabang' : data.saya.ranting) + ' tercatat di Data Base. Yang belum muncul perlu dicatat dulu di sana.'));
-  wadah.periksa = periksa;
-  wadah.nilai = nilai;
+  const wadah = el('div', { kelas: 'isian' }, el('div', { kelas: 'label', klik: function () { ringkas.click(); } }, o.label), buka, el('small', { id: id + 'b' }, o.bantuan));
+  wadah.nilai = function () { return dicentang().map(function (x) { return x.input.value; }); };
+  wadah.keterangan = function (f) { kotak.forEach(function (x) { x.ket.textContent = f(x.asal); }); };
+  return wadah;
+}
+
+/** Pengurus yang bertugas. .nilai() undefined kalau sheetnya belum punya kolom Petugas. */
+function isianPetugas(k, c, kapan) {
+  const calon = data.pelaksanaan.petugas, semula = c.o ? c.o.split(' , ') : [];
+  if (!calon) { const kosong = el('div', { hidden: true }); kosong.nilai = kosong.periksa = function () {}; return kosong; }
+  const semua = calon.concat(semula.filter(function (n) { return !calon.some(function (o) { return o[0] === n; }); }).map(function (n) { return [n, '']; })).sort(function (a, b) { return a[0].localeCompare(b[0]); });
+  const wadah = pilihBanyak(semua.map(function (o) { return { nilai: o[0], nama: o[0], ket: o[1] }; }), {
+    label: 'Pengurus yang bertugas (boleh kosong)', sebutan: 'Pengurus yang bertugas', kosong: 'Pilih pengurus', semula: semula,
+    bantuan: calon.length + ' pengurus ' + (data.pengurus.semua ? 'cabang' : data.saya.ranting) + ' tercatat di Data Base. Yang belum muncul perlu dicatat dulu di sana.'
+  });
+  // Yang sudah bertugas di tempat lain pada hari yang sama diberi keterangan, supaya pembagiannya tidak bertumpuk.
+  wadah.periksa = function () {
+    const w = kapan(), lain = k.laksana.filter(function (x) { return x.t === w[0] && x.id !== c.id && x.d && x.d !== w[1] && x.o; });
+    wadah.keterangan(function (o) {
+      const ada = lain.filter(function (y) { return y.o.split(' , ').indexOf(o.nilai) >= 0; })[0];
+      return ada ? 'Sudah bertugas di ' + ada.d : o.ket;
+    });
+  };
+  wadah.periksa();
   return wadah;
 }
 
@@ -4875,7 +4938,8 @@ function pasangNomor(d, h) {
   document.querySelectorAll('[data-bukti]').forEach(function (x) { if (nomor[x.dataset.bukti]) x.textContent = nomor[x.dataset.bukti]; });
 }
 
-function bukaPdf(f) { return bukaBerkas({ nama: f.nama.replace(/[\\/:*?"<>|]+/g, '-') + '.pdf', isi: btoa(f.isi) }); }
+/** isi: teks biner, atau base64 kalau sudah siap. */
+function bukaPdf(f) { return bukaBerkas({ nama: f.nama.replace(/[\\/:*?"<>|]+/g, '-') + '.pdf', isi: f.base64 || btoa(f.isi) }); }
 
 /** Bendahara mencatat uang masuk atau keluar, atau memperbaiki catatan yang ia buat di sini. */
 function tabCatatTransaksi() {
@@ -4984,7 +5048,7 @@ function isiNominal(d, pesan) {
  * Kwitansi dan Buku Kas Umum dibuat di HP, tanpa pustaka tambahan dan tanpa mengirim isinya ke mana pun. Hurufnya Helvetica,
  * yang ada di semua pembaca PDF. Ukuran dalam titik, dihitung dari kiri atas kertas A4.
  */
-const KERTAS = { l: 595, t: 842 };
+const KERTAS = { l: 595, t: 842 }, KERTAS_REBAH = { l: 842, t: 595 };
 const LEBAR_HURUF = {
   biasa: [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584],
   tebal: [278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611, 975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333, 278, 333, 584, 556, 333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278, 556, 278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584]
@@ -5018,28 +5082,35 @@ function barisTeks(s, lebar, ukuran, tebal) {
   return b || !h.length ? h.concat(b) : h;
 }
 
-/** Satu halaman yang sedang digambar. opsi tulis: { u: ukuran, tebal, rata: 'kanan' | 'tengah' } dihitung dari x. */
-function halamanPdf() {
-  const isi = [], n = function (x) { return (Math.round(x * 100) / 100).toString(); };
+/** Satu halaman yang sedang digambar, A4 tegak kecuali kertasnya disebut. opsi tulis: { u: ukuran, tebal, rata: 'kanan' | 'tengah' } dihitung dari x. */
+function halamanPdf(kertas) {
+  const k = kertas || KERTAS, isi = [], n = function (x) { return (Math.round(x * 100) / 100).toString(); };
   return {
-    isi: isi,
+    isi: isi, kertas: k,
     tulis: function (s, x, y, o) {
       o = o || {};
       const u = o.u || 10, t = hurufPdf(s), w = o.rata ? lebarTeks(t, u, o.tebal) : 0;
-      if (t) isi.push('BT /' + (o.tebal ? 'F2' : 'F1') + ' ' + u + ' Tf ' + n(x - (o.rata === 'kanan' ? w : o.rata ? w / 2 : 0)) + ' ' + n(KERTAS.t - y) + ' Td (' + t.replace(/([\\()])/g, '\\$1') + ') Tj ET');
+      if (t) isi.push('BT /' + (o.tebal ? 'F2' : 'F1') + ' ' + u + ' Tf ' + n(x - (o.rata === 'kanan' ? w : o.rata ? w / 2 : 0)) + ' ' + n(k.t - y) + ' Td (' + t.replace(/([\\()])/g, '\\$1') + ') Tj ET');
     },
-    garis: function (x1, y1, x2, y2, tebal, putus) { isi.push((putus ? '[' + putus + '] 0 d ' : '') + (tebal || 0.6) + ' w ' + [n(x1), n(KERTAS.t - y1), 'm', n(x2), n(KERTAS.t - y2), 'l S'].join(' ') + (putus ? ' [] 0 d' : '')); }
+    garis: function (x1, y1, x2, y2, tebal, putus) { isi.push((putus ? '[' + putus + '] 0 d ' : '') + (tebal || 0.6) + ' w ' + [n(x1), n(k.t - y1), 'm', n(x2), n(k.t - y2), 'l S'].join(' ') + (putus ? ' [] 0 d' : '')); }
   };
 }
 
-/** Menyusun halaman menjadi satu file PDF, sebagai teks biner. */
+/** Menyusun halaman menjadi satu file PDF, sebagai teks biner. Halaman dengan foto: { isi: [], kertas, foto: { isi: JPEG biner, l, t } }. */
 function susunPdf(halaman, judul) {
   const benda = ['<</Type/Catalog/Pages 2 0 R/Lang(id)>>', '', '<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>', '<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>',
     '<</Title(' + hurufPdf(judul).replace(/([\\()])/g, '\\$1') + ')/Producer(Gen-Sixei)>>'], anak = [];
   halaman.forEach(function (h) {
+    let foto = '';
+    if (h.foto) {
+      const skala = Math.min(h.kertas.l / h.foto.l, h.kertas.t / h.foto.t), l = h.foto.l * skala, t = h.foto.t * skala;
+      benda.push('<</Type/XObject/Subtype/Image/Width ' + h.foto.l + '/Height ' + h.foto.t + '/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ' + h.foto.isi.length + '>>stream\n' + h.foto.isi + '\nendstream');
+      foto = '/XObject<</G ' + benda.length + ' 0 R>>';
+      h.isi.push('q ' + [l, 0, 0, t, (h.kertas.l - l) / 2, (h.kertas.t - t) / 2].map(function (x) { return x.toFixed(2); }).join(' ') + ' cm /G Do Q');
+    }
     const teks = h.isi.join('\n');
     benda.push('<</Length ' + teks.length + '>>stream\n' + teks + '\nendstream');
-    benda.push('<</Type/Page/Parent 2 0 R/MediaBox[0 0 ' + KERTAS.l + ' ' + KERTAS.t + ']/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents ' + benda.length + ' 0 R>>');
+    benda.push('<</Type/Page/Parent 2 0 R/MediaBox[0 0 ' + h.kertas.l + ' ' + h.kertas.t + ']/Resources<</Font<</F1 3 0 R/F2 4 0 R>>' + foto + '>>/Contents ' + benda.length + ' 0 R>>');
     anak.push(benda.length + ' 0 R');
   });
   benda[1] = '<</Type/Pages/Kids[' + anak.join(' ') + ']/Count ' + anak.length + '>>';
@@ -5181,6 +5252,431 @@ function pdfBukuKas(d, bulan) {
   });
   if (hal.length > 1) hal.forEach(function (x, i) { x.tulis('Halaman ' + (i + 1) + ' dari ' + hal.length, kolom[6], KERTAS.t - 26, { u: 8, rata: 'kanan' }); });
   return susunPdf(hal, 'Buku Kas Umum ' + namaBulan(bulan) + ' ' + d.unit);
+}
+
+/* ---------- Surat dan disposisi ---------- */
+
+const DIHADIRI = 'Untuk dihadiri', DITINDAKLANJUTI = 'Untuk ditindaklanjuti', INSTRUKSI_LAIN = 'Lainnya';
+const INSTRUKSI = ['Untuk diketahui', DIHADIRI, DITINDAKLANJUTI, 'Untuk dirapatkan', 'Untuk dipelajari', 'Untuk diteruskan ke anggota', INSTRUKSI_LAIN];
+const SEMUA_ANGGOTA = 'Semua anggota';
+/** Kelompok penerima menurut jabatannya, sama dengan KEPADA di Surat.gs. uji/halaman-surat.js membandingkan hasilnya. */
+const KEPADA = [[SEMUA_ANGGOTA], ['Semua pengurus', /^/], ['Ketua dan sekretaris', /^(WAKIL )?(KETUA|SEKRETARIS)( UMUM)?$/i], ['Bendahara', /\bBENDAHARA\b/i]].concat(['I', 'II', 'III', 'IV', 'V'].map(function (romawi, i) {
+  return ['Bidang ' + (i + 1), new RegExp('(\\bBIDANG|^(WAKIL )?(KETUA|SEKRETARIS)) (' + (i + 1) + '|' + romawi + ')$', 'i')];
+}));
+const MAKS_BERKAS_SURAT = 4 * 1024 * 1024, MAKS_LEMBAR = 10;
+
+/** Penerima dari kelompok itu dan orang yang dipilih. cabang: nama jenjang cabang di daftar di. */
+function penerimaDisposisi(kepada, di, orang, cabang) {
+  return data.anggota.filter(function (o) {
+    if (/^\s*baru\s*$/i.test(o.status)) return false;
+    if (orang.indexOf(o.id) >= 0) return true;
+    const unit = !o.menjabat ? '' : o.jenjang.trim().toUpperCase() === 'PENGURUS CABANG' ? cabang : o.ranting;
+    if (kepada.indexOf(SEMUA_ANGGOTA) >= 0 && (di.indexOf(o.ranting) >= 0 || unit && di.indexOf(unit) >= 0)) return true;
+    return !!unit && di.indexOf(unit) >= 0 && KEPADA.some(function (k) { return k[1] && kepada.indexOf(k[0]) >= 0 && k[1].test(o.jabatan.trim()); });
+  });
+}
+
+function judulDisposisi(d) { return (d.segera ? 'Surat segera: ' : 'Surat: ') + d.perihal; }
+
+function waktuTertulis(w) { return tanggalPanjang(dariIso(w.slice(0, 10)), true) + ', ' + w.slice(11).replace(':', '.'); }
+
+function asalDisposisi(d) { return 'Disposisi ' + d.dari + '. ' + d.untuk + (d.waktu ? '. ' + waktuTertulis(d.waktu) : ''); }
+
+/** "Senin, 28 Desember 2026, pukul 18.30, di Gereja" atau "Paling lambat ..." */
+function acaraTertulis(d) {
+  const a = d.acara, jam = a && menitJam(a.j);
+  return !a ? '' : (d.instruksi === DIHADIRI ? '' : 'Paling lambat ') + tanggalPanjang(dariIso(a.t)) + (jam === null ? '' : ', pukul ' + tulisJam(jam)) + (a.l ? ', di ' + a.l : '');
+}
+
+function rincianDisposisi(d) {
+  return [d.instruksi, acaraTertulis(d)].filter(Boolean).map(function (x) { return x + '.'; }).concat(d.catatan || []).join('\n');
+}
+
+function bacaSurat(d) { dipilih.disposisi = d.kode; bukaTab('baca-surat'); }
+
+/** Satu surat yang didisposisikan kepada pemilik akun. */
+function tabBacaSurat() {
+  const d = data.disposisi.filter(function (x) { return x.kode === dipilih.disposisi; })[0];
+  if (!d) return [el('h1', {}, 'Surat'), el('p', {}, 'Surat ini tidak ada lagi. Mungkin sudah ditarik pengirimnya.')];
+  if (data.dibaca.indexOf(d.id) < 0) tandaiDibaca([d.id]);
+  const p = data.pengurus, dariCabang = p && !p.semua && d.dari !== data.saya.ranting;
+  const isi = [['Instruksi', d.instruksi], [d.instruksi === DIHADIRI ? 'Acara' : 'Batas waktu', acaraTertulis(d).replace(/^Paling lambat /, '')], ['Catatan', d.catatan], ['Asal surat', d.asal], ['Nomor surat', d.nomor], ['Tanggal surat', d.tanggal && tanggalIsoTertulis(d.tanggal)], ['Ditujukan', d.untuk]];
+  return [
+    el('div', { kelas: 'bagian' }, el('h1', {}, d.perihal), kotakTeks((d.segera ? 'Segera. ' : '') + 'Disposisi ' + d.dari + ', ' + waktuTertulis(d.waktu) + '.')),
+    el('section', { kelas: 'panel tumpuk' },
+      el('dl', { style: 'margin-top:0' }, isi.filter(function (f) { return f[1]; }).map(function (f) { return el('div', {}, el('dt', {}, f[0]), el('dd', {}, f[1])); })),
+      d.berkas ? lihatSurat({ disposisi: d.kode }, d.berkas, 'tombol') : kotakTeks('Berkas suratnya tidak disertakan. Tanyakan ke pengurus kalau kamu memerlukannya.')),
+    dariCabang ? el('section', { kelas: 'panel tumpuk' }, el('h2', {}, 'Teruskan ke ' + data.saya.ranting), kotakTeks('Catat dulu surat ini di buku agenda ranting. Setelah itu kamu bisa memberi disposisi ke pengurus atau anggota rantingmu.'), tombolTerima(d)) : ''
+  ];
+}
+
+/** Menyalin surat dari cabang ke buku agenda ranting. Mengetuk dua kali tidak menambah catatan. */
+function tombolTerima(d) {
+  const galat = el('p', { kelas: 'galat', role: 'alert', hidden: true });
+  const tombol = el('button', { kelas: 'tombol', type: 'button', klik: function () {
+    tombol.disabled = true;
+    galat.hidden = true;
+    panggil('terimaSurat', { token: sesi.kini.token, disposisi: d.kode }).then(function (h) {
+      const b = h.baris.filter(function (x) { return x.id === h.disimpan; })[0];
+      keBukuAgenda(h, 'Surat ini tercatat di buku agenda ' + h.unit + (b ? ' dengan nomor ' + b.no : '') + '.');
+    }).catch(function (e) {
+      if (e.sebab === 'sesi') return sesiBerakhir(e.message);
+      galat.textContent = e.message;
+      galat.hidden = false;
+    }).then(function () { tombol.disabled = false; });
+  } }, 'Catat di buku agenda');
+  return el('div', { kelas: 'tumpuk' }, el('div', {}, tombol), galat);
+}
+
+/** Tombol untuk membuka berkas surat. Foto tampil di bawahnya, PDF dibuka seperti berkas biasa. */
+function lihatSurat(minta, jenis, kelas) {
+  const wadah = el('div', { kelas: 'dokumentasi', role: 'status', hidden: true });
+  let siap = null;
+  const buka = function (h) {
+    siap = h;
+    if (h.jenis !== 'jpg') { wadah.hidden = true; return bukaPdf({ nama: h.nama, base64: h.isi }); }
+    ganti(wadah, [el('img', { src: 'data:image/jpeg;base64,' + h.isi, alt: h.nama })]);
+    wadah.hidden = false;
+    tombol.textContent = 'Tutup surat';
+    return Promise.resolve();
+  };
+  const gagal = function (e) {
+    if (e.sebab === 'sesi') return sesiBerakhir(e.message);
+    ganti(wadah, [el('p', { kelas: 'galat' }, e.name === 'NotAllowedError' ? 'Suratnya sudah siap. Ketuk tombolnya sekali lagi untuk membuka.' : e.message)]);
+    wadah.hidden = false;
+  };
+  const tombol = el('button', { kelas: kelas || 'tombol polos', type: 'button', klik: function () {
+    if (siap && siap.jenis === 'jpg' && !wadah.hidden) { wadah.hidden = true; tombol.textContent = 'Lihat surat'; return; }
+    if (siap) { buka(siap).catch(gagal); return; }
+    tombol.disabled = true;
+    ganti(wadah, [el('p', {}, 'Memuat surat')]);
+    wadah.hidden = false;
+    panggil('berkasSurat', Object.assign({ token: sesi.kini.token }, minta), true).then(buka).catch(gagal).then(function () { tombol.disabled = false; });
+  } }, 'Lihat surat');
+  return el('div', { kelas: 'surat' }, tombol, wadah);
+}
+
+function keBukuAgenda(h, pesan) {
+  jejak.forEach(function (x) { if (x.tab === 'surat') delete x.isi; });
+  const b = h.baris.filter(function (x) { return x.id === h.disimpan; })[0];
+  dipilih.hasilSurat = h;
+  dipilih.cariSurat = '';
+  if (h.disimpan) dipilih.bukaSurat = h.disimpan;
+  if (b) dipilih.jenisSurat = b.m ? 'masuk' : 'keluar';
+  bukaTab('surat', pesan);
+}
+
+/** Buku agenda jenjangnya sendiri. Hanya untuk pengurus. */
+function tabSurat() {
+  const wadah = el('div', {}), p = data.pengurus;
+  const muat = function (tahun, hasil) {
+    ganti(wadah, [hasil ? el('div', { kelas: 'tumpuk muatan' }, isiSurat(hasil, muat)) : muatKe('surat', { tahun: tahun }, function (d) { return isiSurat(d, muat); })]);
+  };
+  muat('', dipilih.hasilSurat);
+  dipilih.hasilSurat = null;
+  return [
+    el('div', { kelas: 'bagian' }, el('h1', {}, 'Surat dan disposisi'), kotakTeks('Buku agenda ini dilihat semua pengurus ' + (p.semua ? 'cabang' : data.saya.ranting) + '. Anggota' + (p.semua ? ' dan pengurus ranting' : '') + ' hanya melihat surat yang didisposisikan kepadanya.')),
+    disposisiUntukku(), wadah
+  ];
+}
+
+function disposisiUntukku() {
+  const semua = data.disposisi, ul = el('ul', { kelas: 'daftar' });
+  if (!semua.length) return '';
+  const gambarkan = function (n) {
+    ganti(ul, semua.slice(0, n).map(function (d) {
+      return el('li', {}, el('div', { kelas: 'isi' }, el('div', {}, d.perihal), el('div', {}, [d.instruksi, 'dari ' + d.dari, waktuTertulis(d.waktu)].filter(Boolean).join(', '))),
+        el('button', { kelas: 'taut', type: 'button', 'aria-label': 'Buka surat ' + d.perihal, klik: function () { bacaSurat(d); } }, 'Buka'));
+    }));
+    lagi.hidden = n >= semua.length;
+  };
+  const lagi = el('button', { kelas: 'taut', type: 'button', klik: function () { gambarkan(semua.length); } }, 'Lihat ' + (semua.length - 3) + ' surat lagi');
+  gambarkan(3);
+  return el('section', { kelas: 'bagian' }, el('h2', {}, 'Disposisi untukmu'), ul, el('div', {}, lagi));
+}
+
+function isiSurat(d, muat) {
+  const daftar = [], isi = el('div', { kelas: 'tumpuk' });
+  for (let t = d.sampai; t >= TAHUN_ANGGARAN_AWAL; t--) daftar.push(String(t));
+  if (daftar.indexOf(String(d.tahun)) < 0) daftar.unshift(String(d.tahun));
+  const cari = isian('Cari surat', { type: 'search', autocomplete: 'off', value: dipilih.cariSurat || '' });
+  const tahun = isian('Tahun', { pilihan: daftar, value: String(d.tahun), required: true });
+  tahun.input.querySelector('option').remove();
+  if (dipilih.jenisSurat !== 'keluar') dipilih.jenisSurat = 'masuk';
+  const ruas = [['masuk', 'Surat masuk', 1], ['keluar', 'Surat keluar', 0]].map(function (j) {
+    return el('button', { type: 'button', 'data-jenis': j[0], klik: function () { dipilih.jenisSurat = j[0]; gambarkan(); } }, j[1] + ' (' + d.baris.filter(function (b) { return b.m === j[2]; }).length + ')');
+  });
+  const gambarkan = function () {
+    ruas.forEach(function (r) { r.setAttribute('aria-pressed', String(r.dataset.jenis === dipilih.jenisSurat)); });
+    const kata = (dipilih.cariSurat || '').trim().toLowerCase(), masuk = dipilih.jenisSurat === 'masuk', semua = d.baris.filter(function (b) { return !!b.m === masuk; });
+    const cocok = semua.filter(function (b) { return [b.no, b.nomor, b.perihal, b.pihak, b.ket].join(' ').toLowerCase().indexOf(kata) >= 0; });
+    ganti(isi, [
+      cocok.length ? el('ul', { kelas: 'daftar' }, cocok.map(function (b) { return barisSurat(d, b); }))
+        : el('p', { kelas: 'redup', role: 'status' }, semua.length ? 'Tidak ada surat yang cocok.' : 'Belum ada surat ' + (masuk ? 'masuk' : 'keluar') + ' yang dicatat di tahun ' + d.tahun + '.'),
+      semua.length ? tombolAgenda(d, semua, masuk) : ''
+    ]);
+  };
+  cari.input.addEventListener('input', function () { dipilih.cariSurat = cari.input.value; gambarkan(); });
+  tahun.input.addEventListener('change', function () { muat(tahun.input.value); });
+  gambarkan();
+  return [
+    el('div', {}, el('button', { kelas: 'tombol', type: 'button', klik: function () { dipilih.surat = { d: d, b: null }; bukaTab('isi-surat'); } }, 'Catat surat')),
+    el('div', { kelas: 'ruas', role: 'group', 'aria-label': 'Jenis surat' }, ruas),
+    d.baris.length > 5 || daftar.length > 1 ? el('div', { kelas: 'grid' }, d.baris.length > 5 ? cari : '', daftar.length > 1 ? tahun : '') : '', isi
+  ];
+}
+
+function tombolAgenda(d, baris, masuk) {
+  const galat = el('p', { kelas: 'galat', role: 'alert', hidden: true });
+  return el('div', { kelas: 'tumpuk' }, el('div', {}, el('button', { kelas: 'tombol polos', type: 'button', klik: function () {
+    galat.hidden = true;
+    let kerja;
+    try { kerja = bukaPdf({ nama: 'Buku agenda surat ' + (masuk ? 'masuk ' : 'keluar ') + d.tahun + ' ' + d.unit, isi: pdfAgenda(d, baris, masuk) }); } catch (e) { kerja = Promise.reject(e); }
+    kerja.catch(function (e) { galat.textContent = e.message; galat.hidden = false; });
+  } }, 'Unduh buku agenda')), galat);
+}
+
+function barisSurat(d, b) {
+  const aktif = b.disposisi.filter(function (x) { return !x.tarik; });
+  const li = barisRinci((b.no ? 'No. ' + b.no + '. ' : '') + b.perihal, [
+    [(b.m ? 'Dari ' : 'Kepada ') + b.pihak, tanggalPanjang(dariIso(b.m && b.tt || b.ts), true)].join(', '),
+    aktif.length > 1 ? aktif.length + ' disposisi' : aktif.length ? 'Disposisi: ' + aktif[0].untuk : b.m ? el('span', { kelas: 'tanda' }, 'Belum didisposisikan') : ''
+  ], function () {
+    const ke = function (tab) { return function () { dipilih.bukaSurat = b.id; dipilih.surat = { d: d, b: b }; bukaTab(tab); }; };
+    return el('div', { kelas: 'tumpuk' },
+      el('dl', {}, [['Nomor surat', b.nomor], ['Tanggal surat', b.ts && tanggalIsoTertulis(b.ts)], ['Diterima', b.tt && tanggalIsoTertulis(b.tt)], ['Keterangan', b.ket], ['Dicatat oleh', b.oleh]]
+        .filter(function (f) { return f[1]; }).map(function (f) { return el('div', {}, el('dt', {}, f[0]), el('dd', {}, f[1])); })),
+      el('div', { kelas: 'baris' }, el('button', { kelas: 'tombol', type: 'button', klik: ke('isi-disposisi') }, 'Beri disposisi'), el('button', { kelas: 'tombol polos', type: 'button', klik: ke('isi-surat') }, 'Ubah')),
+      b.f ? lihatSurat({ surat: b.id }, b.f) : '',
+      b.disposisi.length ? el('ul', { kelas: 'disposisi' }, b.disposisi.map(function (x) { return barisDisposisi(d, b, x); })) : '');
+  });
+  if (b.id === dipilih.bukaSurat) li.querySelector('details').open = true;
+  return li;
+}
+
+/** Satu disposisi di bawah suratnya: untuk siapa, instruksinya, dan siapa yang belum membaca. */
+function barisDisposisi(d, b, x) {
+  const kepala = el('strong', {}, x.untuk), rincian = el('p', { kelas: 'pesan' }, (x.segera ? 'Segera. ' : '') + rincianDisposisi(x)), oleh = kotakTeks([waktuTertulis(x.waktu), x.oleh].filter(Boolean).join('. '));
+  if (x.tarik) return el('li', { kelas: 'ditarik' }, kepala, rincian, el('p', {}, 'Sudah ditarik. Penerimanya tidak melihatnya lagi.'));
+  const galat = el('p', { kelas: 'galat', role: 'alert', hidden: true }), tempat = el('div', { kelas: 'baris' });
+  const taut = function (label, klik) { return el('button', { kelas: 'taut', type: 'button', klik: klik }, label); };
+  const awal = function () { ganti(tempat, [taut('Tarik disposisi ini', function () { ganti(tempat, [taut('Ya, tarik', tarik), taut('Batal', awal)]); tempat.querySelector('button').focus(); })]); };
+  const tarik = function () {
+    tempat.querySelectorAll('button').forEach(function (t) { t.disabled = true; });
+    panggil('tarikDisposisi', { token: sesi.kini.token, id: x.id, tahun: String(d.tahun) }).then(function (h) {
+      dipilih.hasilSurat = h;
+      dipilih.bukaSurat = b.id;
+      bukaTab('surat', 'Disposisi sudah ditarik. Penerimanya tidak melihatnya lagi.');
+    }).catch(function (e) {
+      if (e.sebab === 'sesi') return sesiBerakhir(e.message);
+      galat.textContent = e.message;
+      galat.hidden = false;
+      awal();
+    });
+  };
+  awal();
+  return el('li', {}, kepala, rincian,
+    el('p', {}, 'Dibaca ' + x.dibaca + ' dari ' + x.penerima + ' penerima.' + (x.tanpaAkun ? ' ' + x.tanpaAkun + ' belum punya akun.' : '') + (x.dibaca && x.belum.length ? ' Belum: ' + x.belum.join(', ') + '.' : '')), oleh, tempat, galat);
+}
+
+/** Beberapa foto lembar surat digabung menjadi satu PDF di HP ini, satu foto satu halaman. */
+function gabungFoto(foto) {
+  return Promise.all(foto.map(function (f) {
+    return new Promise(function (berhasil, gagal) {
+      const g = new Image();
+      g.onload = function () { berhasil({ isi: [], kertas: g.naturalWidth > g.naturalHeight ? KERTAS_REBAH : KERTAS, foto: { isi: atob(f.split(',')[1]), l: g.naturalWidth, t: g.naturalHeight } }); };
+      g.onerror = function () { gagal(new Error('Foto ini tidak bisa dibaca. Pilih foto JPG atau PNG.')); };
+      g.src = f;
+    });
+  })).then(function (halaman) { return 'data:application/pdf;base64,' + btoa(susunPdf(halaman, 'Surat')); });
+}
+
+function bacaPdf(berkas) {
+  return new Promise(function (berhasil, gagal) {
+    const r = new FileReader();
+    r.onload = function () { berhasil('data:application/pdf;base64,' + r.result.split(',')[1]); };
+    r.onerror = function () { gagal(new Error('PDF ini tidak bisa dibaca. Pilih berkas lain.')); };
+    r.readAsDataURL(berkas);
+  });
+}
+
+/** Satu PDF, satu foto, atau beberapa foto lembarnya. .siap() menunggu berkasnya selesai disiapkan; hasilnya data URL atau kosong. */
+function isianBerkasSurat(ada) {
+  const kotak = isian('Foto atau PDF suratnya', { type: 'file', accept: 'image/*,application/pdf', multiple: true },
+    (ada ? 'Sudah ada berkasnya. Yang baru akan menggantikannya. ' : 'Boleh kosong. ') + 'Kalau suratnya beberapa lembar, pilih semua fotonya sekaligus.');
+  const kabar = el('p', { kelas: 'redup', role: 'status', hidden: true });
+  let kerja = Promise.resolve('');
+  kotak.input.addEventListener('change', function () {
+    const pilih = Array.from(kotak.input.files), pdf = pilih.filter(function (f) { return f.type === 'application/pdf' || /\.pdf$/i.test(f.name); });
+    kotak.input.setCustomValidity('');
+    kabar.hidden = true;
+    kerja = Promise.resolve().then(function () {
+      if (!pilih.length) return '';
+      if (pdf.length && pilih.length > 1) throw new Error('Pilih satu PDF saja, atau beberapa foto.');
+      if (pilih.length > MAKS_LEMBAR) throw new Error('Paling banyak ' + MAKS_LEMBAR + ' foto untuk satu surat.');
+      if (pdf.length) return pdf[0].size > MAKS_BERKAS_SURAT ? '' : bacaPdf(pdf[0]);
+      kabar.textContent = 'Menyiapkan foto';
+      kabar.hidden = false;
+      return Promise.all(pilih.map(function (f) { return kecilkanFoto(f, pilih.length > 1 ? 1600 : 2000); })).then(function (foto) { return foto.length > 1 ? gabungFoto(foto) : foto[0]; });
+    }).then(function (h) {
+      if (pilih.length && (!h || h.length > MAKS_BERKAS_SURAT * 4 / 3)) throw new Error('Berkasnya terlalu besar. Paling besar 4 MB.');
+      if (Array.from(kotak.input.files).join() === pilih.join() && !pdf.length) {
+        kabar.textContent = pilih.length > 1 ? pilih.length + ' foto digabung menjadi satu PDF.' : '';
+        kabar.hidden = pilih.length < 2;
+      }
+      return h;
+    });
+    kerja.catch(function (e) { kabar.hidden = true; kotak.input.setCustomValidity(e.message); kotak.input.reportValidity(); });
+  });
+  kotak.append(kabar);
+  kotak.siap = function () { return kerja; };
+  return kotak;
+}
+
+/** Mencatat satu surat di buku agenda, atau memperbaiki catatannya. */
+function tabIsiSurat() {
+  const d = dipilih.surat.d, b = dipilih.surat.b, kunci = kunciBaru(), hariIni = iso(new Date());
+  let jenis = b ? (b.m ? 'masuk' : 'keluar') : dipilih.jenisSurat || 'masuk', yakin = false;
+  const perihal = isian('Perihal', { type: 'text', autocomplete: 'off', maxLength: 200, required: true, value: b ? b.perihal : '' });
+  const nomorSurat = isian('Nomor surat', { type: 'text', autocomplete: 'off', maxLength: 80, value: b ? b.nomor : '' }, 'Boleh kosong kalau suratnya tidak bernomor.');
+  const pihak = isian('Pengirim', { type: 'text', autocomplete: 'off', maxLength: 120, required: true, value: b ? b.pihak : '' }, 'x');
+  const ts = isian('Tanggal surat', { type: 'date', required: true, value: b ? b.ts : '' }), tt = isian('Tanggal diterima', { type: 'date', max: hariIni, value: b ? b.tt : hariIni });
+  const agenda = isian('Nomor agenda', { type: 'text', inputMode: 'numeric', autocomplete: 'off', maxLength: 4, value: b && b.no ? String(b.no) : '' }, 'x');
+  const ket = isian('Keterangan', { type: 'text', autocomplete: 'off', maxLength: 300, value: b ? b.ket : '' }, 'Boleh kosong, misalnya tempat menyimpan surat aslinya.');
+  const berkas = isianBerkasSurat(b && b.f);
+  const ruas = [['masuk', 'Surat masuk'], ['keluar', 'Surat keluar']].map(function (j) {
+    return el('button', { type: 'button', 'data-jenis': j[0], klik: function () { jenis = j[0]; gambarkan(); } }, j[1]);
+  });
+  const gambarkan = function () {
+    const masuk = jenis === 'masuk';
+    ruas.forEach(function (r) { r.setAttribute('aria-pressed', String(r.dataset.jenis === jenis)); });
+    pihak.querySelector('label').textContent = masuk ? 'Pengirim' : 'Ditujukan kepada';
+    pihak.querySelector('small').textContent = masuk ? 'Misalnya Pengurus Daerah atau Pengurus Besar AMGPM.' : 'Misalnya Semua ranting atau Majelis Jemaat.';
+    tt.hidden = !masuk;
+    tt.input.required = masuk;
+    ts.input.max = masuk ? hariIni : '';
+    agenda.querySelector('small').textContent = b ? 'Nomor urut di buku agenda.' : 'Kosongkan untuk nomor berikutnya. Di tahun ' + d.tahun + ' itu nomor ' + d.berikut[jenis] + '.';
+  };
+  gambarkan();
+  const f = formulir('Simpan', function () {
+    return berkas.siap().then(function (isi) {
+      return panggil('simpanSurat', {
+        token: sesi.kini.token, id: b ? b.id : '', jenis: jenis, perihal: perihal.input.value, nomor: nomorSurat.input.value, pihak: pihak.input.value, tanggalSurat: ts.input.value,
+        tanggalTerima: jenis === 'masuk' ? tt.input.value : '', agenda: agenda.input.value, ket: ket.input.value, berkas: isi, yakin: yakin, kunci: kunci
+      });
+    }).then(function (h) {
+      const x = h.baris.filter(function (y) { return y.id === h.disimpan; })[0];
+      keBukuAgenda(h, b ? 'Catatan suratnya sudah diperbaiki.' : 'Surat sudah dicatat' + (x ? ' dengan nomor agenda ' + x.no : '') + '. Kalau perlu diteruskan, ketuk Beri disposisi.');
+    }).catch(function (e) { yakin = e.sebab === 'kembar'; throw e; });
+  }, [b ? '' : el('div', { kelas: 'ruas', role: 'group', 'aria-label': 'Jenis surat' }, ruas), perihal, pihak, nomorSurat, el('div', { kelas: 'grid' }, ts, tt, agenda), berkas, ket],
+  el('button', { kelas: 'tombol polos', type: 'button', klik: function () { balik('surat'); } }, 'Batal'));
+  f.addEventListener('input', function () { yakin = false; });
+  return [el('div', { kelas: 'bagian' }, el('h1', {}, b ? 'Ubah catatan surat' : 'Catat surat'), kotakTeks('Buku agenda ' + d.unit + '.')), f];
+}
+
+/** Memberi disposisi satu surat: kepada siapa, di mana, dan apa yang harus dilakukan. Jumlah penerimanya langsung terlihat. */
+function tabIsiDisposisi() {
+  const d = dipilih.surat.d, b = dipilih.surat.b, kunci = kunciBaru(), cabang = d.cabang ? d.unit : '-', hariIni = iso(new Date());
+  const centang = function (judul, pilihan) {
+    const kotak = pilihan.map(function (p) { return el('input', { type: 'checkbox', value: p[0] }); });
+    const wadah = el('fieldset', { kelas: 'centang' }, el('legend', {}, judul), kotak.map(function (k, i) { return el('label', {}, k, el('span', {}, pilihan[i][1])); }));
+    wadah.nilai = function () { return kotak.filter(function (k) { return k.checked; }).map(function (k) { return k.value; }); };
+    return wadah;
+  };
+  const kepada = centang('Kepada (boleh lebih dari satu)', KEPADA.map(function (k) { return [k[0], k[0]]; }));
+  const di = centang('Di', [[d.unit, 'Pengurus cabang']].concat(d.ranting.map(function (r) { return [r, r]; })));
+  const calon = data.anggota.filter(function (o) { return !/^\s*baru\s*$/i.test(o.status) && (d.cabang || !(o.menjabat && o.jenjang.trim().toUpperCase() === 'PENGURUS CABANG')); });
+  const orang = pilihBanyak(calon.map(function (o) { return { nilai: o.id, nama: o.nama, ket: [o.jabatan, d.cabang && o.ranting].filter(Boolean).join(', ') }; }), {
+    label: 'Orang tertentu (boleh kosong)', sebutan: 'Orang tertentu', kosong: 'Pilih nama', semula: [], cari: true, bantuan: 'Bisa digabung dengan kelompok di atas.'
+  });
+  const instruksi = isian('Instruksi', { pilihan: INSTRUKSI, required: true });
+  const catatan = isian('Catatan', { rows: 3, maxLength: 1000 }, 'Dibaca semua penerimanya.');
+  const tanggal = isian('Tanggal acara', { type: 'date', min: hariIni }), jam = isian('Jam mulai', { type: 'time' }), tempat = isian('Tempat', { type: 'text', maxLength: 150, autocomplete: 'off' });
+  const acara = el('div', { kelas: 'grid' }, tanggal, jam, tempat);
+  const sifat = isian('Sifat', { pilihan: ['Biasa', 'Segera'], value: 'Biasa', required: true }, 'Segera membunyikan HP penerimanya dalam 5 menit.');
+  sifat.input.querySelector('option').remove();
+  const sertakan = el('input', { type: 'checkbox', checked: true });
+  const jumlah = el('p', { kelas: 'kabar', role: 'status' });
+  const pilihan = function () { return { kepada: kepada.nilai(), di: d.cabang ? di.nilai() : [d.unit], orang: orang.nilai() }; };
+  const hitung = function () {
+    const p = pilihan(), n = penerimaDisposisi(p.kepada, p.di, p.orang, cabang);
+    di.hidden = !p.kepada.length;
+    jumlah.textContent = !p.kepada.length && !p.orang.length ? 'Belum ada penerima yang dipilih.' : !p.orang.length && !p.di.length ? 'Pilih juga cabang atau rantingnya.'
+      : !n.length ? 'Belum ada yang tercatat dengan jabatan itu di Data Base. Pilih penerima lain.' : 'Diterima ' + n.length + ' orang' + (n.length < 6 ? ': ' + sebutNama(n) : '') + '. Mereka melihatnya di spanduk dan lonceng.';
+    return n.length;
+  };
+  const sesuaikan = function () {
+    const v = instruksi.input.value, dihadiri = v === DIHADIRI;
+    acara.hidden = !dihadiri && v !== DITINDAKLANJUTI;
+    jam.hidden = tempat.hidden = !dihadiri;
+    tanggal.input.required = dihadiri;
+    tanggal.querySelector('label').textContent = dihadiri ? 'Tanggal acara' : 'Batas waktu (boleh kosong)';
+    catatan.input.required = v === INSTRUKSI_LAIN;
+    catatan.querySelector('label').textContent = v === INSTRUKSI_LAIN ? 'Catatan' : 'Catatan (boleh kosong)';
+  };
+  const f = formulir('Kirim disposisi', function () {
+    const p = pilihan();
+    if (!hitung()) throw new Error(jumlah.textContent);
+    return panggil('disposisi', {
+      token: sesi.kini.token, surat: b.id, kepada: p.kepada, di: p.di, orang: p.orang, instruksi: instruksi.input.value, catatan: catatan.input.value, tanggal: acara.hidden ? '' : tanggal.input.value,
+      jam: jam.input.value, tempat: tempat.input.value, sifat: sifat.input.value, sertakan: sertakan.checked, kunci: kunci
+    }).then(function (h) {
+      const t = h.terkirim;
+      dipilih.bukaSurat = b.id;
+      keBukuAgenda(h, 'Disposisi sudah dikirim ke ' + t.jumlah + ' orang.' + (t.tanpaAkun ? ' ' + (t.tanpaAkun === t.jumlah ? 'Semuanya' : t.tanpaAkun + ' di antaranya') + ' belum punya akun, jadi beri tahu juga dengan cara lain.' : ''));
+      // Pengirimnya bisa ikut menerima, jadi spanduk dan loncengnya disegarkan.
+      if (APLIKASI) selaraskanDiam(); else segarkanPortal();
+    });
+  }, [kepada, d.cabang ? di : '', orang, jumlah, instruksi, acara, catatan, sifat, b.f ? el('div', { kelas: 'centang' }, el('label', { style: 'grid-column:1/-1' }, sertakan, el('span', {}, 'Penerima boleh membuka berkas suratnya'))) : ''],
+  el('button', { kelas: 'tombol polos', type: 'button', klik: function () { balik('surat'); } }, 'Batal'));
+  [kepada, di, orang].forEach(function (x) { x.addEventListener('change', hitung); });
+  instruksi.input.addEventListener('change', sesuaikan);
+  hitung();
+  sesuaikan();
+  return [el('div', { kelas: 'bagian' }, el('h1', {}, 'Beri disposisi'), el('p', {}, el('strong', {}, b.perihal)),
+    kotakTeks([(b.m ? 'Dari ' : 'Kepada ') + b.pihak, b.nomor && 'nomor ' + b.nomor].filter(Boolean).join(', ') + '.' + (d.cabang ? '' : ' Disposisi pengurus ranting berlaku di ' + d.unit + '.'))), f];
+}
+
+/** Buku agenda setahun, kertas rebah. Disposisinya diringkas di kolom keterangan. */
+function pdfAgenda(d, baris, masuk) {
+  const kolom = masuk ? [36, 66, 186, 250, 356, 546, 610, 806] : [36, 66, 206, 270, 386, 596, 806], hal = [], bawah = KERTAS_REBAH.t - 40;
+  const judul = masuk ? ['No.', 'Pengirim', 'Tgl. surat', 'Nomor surat', 'Perihal', 'Tgl. terima', 'Keterangan'] : ['No.', 'Ditujukan kepada', 'Tgl. surat', 'Nomor surat', 'Perihal', 'Keterangan'];
+  const pendek = function (t) { return t ? t.split('-').reverse().join('/') : ''; };
+  let h, y, mulai;
+  const tegak = function () { kolom.forEach(function (x) { h.garis(x, mulai, x, y); }); };
+  const kepala = function () {
+    hal.push(h = halamanPdf(KERTAS_REBAH));
+    y = 42;
+    if (hal.length === 1) {
+      ['BUKU AGENDA SURAT ' + (masuk ? 'MASUK' : 'KELUAR'), kepalaPengurus(d) + ' AMGPM', 'Tahun ' + d.tahun].forEach(function (t, i) { h.tulis(t, KERTAS_REBAH.l / 2, y, { u: i ? 11 : 13, tebal: i < 2, rata: 'tengah' }); y += 16; });
+      y += 4;
+    }
+    mulai = y;
+    h.garis(kolom[0], y, kolom[kolom.length - 1], y);
+    judul.forEach(function (t, i) { h.tulis(t, (kolom[i] + kolom[i + 1]) / 2, y + 13, { u: 8.5, tebal: true, rata: 'tengah' }); });
+    y += 20;
+    h.garis(kolom[0], y, kolom[kolom.length - 1], y);
+  };
+  kepala();
+  baris.slice().sort(function (a, b) { return a.no - b.no; }).forEach(function (b) {
+    const ket = [b.ket].concat(b.disposisi.filter(function (x) { return !x.tarik; }).map(function (x) { return 'Disposisi ' + pendek(x.waktu.slice(0, 10)) + ' kepada ' + x.untuk + (x.instruksi ? ', ' + x.instruksi.toLowerCase() : ''); })).filter(Boolean).join('. ');
+    const isi = [String(b.no || ''), b.pihak, pendek(b.ts), b.nomor, b.perihal].concat(masuk ? pendek(b.tt) : [], ket).map(function (t, i) { return barisTeks(t, kolom[i + 1] - kolom[i] - 8, 8.5).slice(0, 30); });
+    const tinggi = Math.max.apply(null, isi.map(function (x) { return x.length; })) * 10.5 + 6;
+    if (y + tinggi > bawah) { tegak(); kepala(); }
+    isi.forEach(function (x, i) { x.forEach(function (t, j) { h.tulis(t, kolom[i] + 4, y + 11 + j * 10.5, { u: 8.5 }); }); });
+    y += tinggi;
+    h.garis(kolom[0], y, kolom[kolom.length - 1], y, 0.4);
+  });
+  tegak();
+  if (y > KERTAS_REBAH.t - 140) { hal.push(h = halamanPdf(KERTAS_REBAH)); y = 40; }
+  y += 26;
+  [['Ketua', d.pejabat.ketua, 200], ['Sekretaris', d.pejabat.sekretaris, 642]].forEach(function (x) {
+    h.tulis(x[0], x[2], y, { rata: 'tengah' });
+    const n = '(' + (x[1] || TITIK) + ')';
+    h.tulis(n, x[2], y + 62, { u: Math.min(10, 2400 / lebarTeks(n, 10)), rata: 'tengah' });
+  });
+  if (hal.length > 1) hal.forEach(function (x, i) { x.tulis('Halaman ' + (i + 1) + ' dari ' + hal.length, kolom[kolom.length - 1], KERTAS_REBAH.t - 20, { u: 8, rata: 'kanan' }); });
+  return susunPdf(hal, 'Buku agenda surat ' + (masuk ? 'masuk ' : 'keluar ') + d.tahun + ' ' + d.unit);
 }
 
 /* ---------- Halaman pengurus ---------- */
