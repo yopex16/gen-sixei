@@ -3,7 +3,7 @@
  * Data anggota tidak lewat sini: data disimpan oleh halamannya sendiri dan hanya setelah pemiliknya masuk.
  * VERSI diisi bangun.js dan berganti setiap kali isi aplikasi berubah.
  */
-const VERSI = 'gen-sixei-56b0cede481f';
+const VERSI = 'gen-sixei-3db59be8ce9c';
 const BERKAS = ['./', 'manifest.webmanifest', 'ikon-192.png', 'ikon-512.png', 'ikon-apel.png'];
 
 self.addEventListener('install', function (ev) {
