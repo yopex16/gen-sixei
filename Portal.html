@@ -326,8 +326,47 @@
   .anggaran tfoot > tr > * { border-top: 2px solid var(--utama); }
   .anggaran .ket > td { border-top: 0; padding: 0 0 .6rem; color: var(--redup); white-space: pre-line; }
   .anggaran .ket .lebih { color: var(--bahaya); font-weight: 600; }
+  .buka-kode { background: none; border: 0; padding: .15rem 0; font: inherit; text-align: left; color: var(--utama); cursor: pointer; text-decoration: underline; text-decoration-color: #a9b3d2; text-underline-offset: 3px; overflow-wrap: anywhere; }
+  .buka-kode::after { content: ""; display: inline-block; width: .4rem; height: .4rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); margin: 0 0 .2rem .5rem; }
+  .buka-kode[aria-expanded=true]::after { transform: rotate(225deg); margin-bottom: 0; }
+  .rinci-kode, ul.polos { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+  ul.polos { gap: .7rem; }
+  .rinci-kode { padding: .1rem 0 .3rem .75rem; border-left: 3px solid var(--garis); }
+  .rinci-kode li { display: flex; justify-content: space-between; gap: 1rem; color: var(--tinta); }
+  .rinci-kode span:first-child { overflow-wrap: anywhere; min-width: 0; }
+  .hariini .polos .redup { color: var(--tinta); }
   @media (min-width: 48rem) { .anggaran thead th + th { width: 9rem; } }
   .per-bagian.lepas { border: 0; padding: 0; }
+  /* Belajar aturan: kotak cari yang besar, lalu daftar yang seluruh barisnya bisa diketuk. */
+  .pintu-aturan { display: flex; align-items: center; gap: .85rem; width: 100%; text-align: left; background: var(--kertas); border: 1px solid #a9b3d2; border-left: 5px solid var(--jingga); border-radius: 12px; padding: .8rem 1rem; color: var(--utama-gelap); cursor: pointer; line-height: 1.3; }
+  .pintu-aturan:hover { border-color: var(--utama); border-left-color: var(--jingga); }
+  .pintu-aturan strong { display: block; font: 650 1.0625rem/1.3 var(--judul); }
+  .pintu-aturan small { font-size: .9375rem; color: var(--redup); }
+  .cari-aturan { position: relative; display: block; }
+  .cari-aturan input { padding: .8rem 1rem .8rem 3rem; font-size: 1.125rem; border-color: var(--utama); border-width: 2px; border-radius: 12px; }
+  .cari-aturan .ikon { position: absolute; left: .9rem; top: 50%; transform: translateY(-50%); color: var(--utama); pointer-events: none; }
+  .baris-aturan { list-style: none; margin: 0; padding: 0; background: var(--kertas); border: 1px solid var(--garis); border-radius: 12px; overflow: hidden; }
+  .baris-aturan li + li { border-top: 1px solid var(--garis); }
+  .baris-aturan button { display: block; width: 100%; background: none; border: 0; padding: .75rem 1rem; min-height: 2.9rem; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+  @media (hover: hover) { .baris-aturan button:hover { background: var(--utama-muda); } }
+  .baris-aturan button:focus-visible { outline-offset: -3px; }
+  .baris-aturan strong { display: block; color: var(--utama); font-weight: 650; }
+  .baris-aturan span { display: block; }
+  .baris-aturan small { display: block; color: var(--redup); font-size: .875rem; margin-top: .15rem; }
+  .baris-aturan mark, .istilah mark { background: #ffe2b3; color: inherit; border-radius: 3px; padding: 0 .1em; margin: 0 -.1em; }
+  .baris-aturan .pasal button { display: grid; grid-template-columns: 5.5rem 1fr; gap: .75rem; }
+  .baris-aturan .pasal strong { color: var(--tinta); }
+  .baris-aturan .pasal span { color: var(--utama); font-weight: 600; }
+  .istilah { background: var(--utama-muda); border-radius: 12px; padding: .85rem 1rem; display: grid; gap: .6rem; margin: 0; }
+  .istilah dt { color: inherit; font-size: 1rem; }
+  .istilah dt button { background: none; border: 0; padding: 0; min-height: 1.75rem; font-weight: 650; color: var(--utama); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
+  .istilah.panjang { grid-template-columns: 1fr; background: var(--kertas); border: 1px solid var(--garis); gap: .75rem; }
+  .abjad { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .abjad button { min-width: 2.6rem; min-height: 2.6rem; background: var(--kertas); border: 1px solid #a9b3d2; border-radius: 8px; color: var(--utama); font: 650 1rem/1 var(--judul); cursor: pointer; }
+  .bacaan { max-width: 42rem; }
+  .bacaan .inti { font-size: 1.1875rem; line-height: 1.5; }
+  .bacaan ul { margin: 0; padding-left: 1.25rem; display: grid; gap: .4rem; }
+  .bacaan .baris-aturan { padding: 0; display: block; }
   .batang .lebih { background: var(--bahaya); }
   .hitung-anggaran { position: sticky; bottom: calc(4.2rem + env(safe-area-inset-bottom)); z-index: 1; background: var(--malam); color: #fff; border-radius: 10px; padding: .55rem .85rem; display: flex; flex-wrap: wrap; gap: .1rem 1.25rem; font-variant-numeric: tabular-nums; font-size: .9375rem; }
   @media (min-width: 48rem) { .hitung-anggaran { bottom: .75rem; } }
@@ -425,7 +464,8 @@ const IKON = {
   rekap: 'M3.5 20h17M6.5 16.5v-5M12 16.5V5M17.5 16.5v-8',
   daftar: 'M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1',
   anggaran: 'M6 4h12a1 1 0 0 1 1 1v15H7a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1zM9 8.5h6M9 12h6M9 15.5h3',
-  cari: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.3 15.3L20 20'
+  cari: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.3 15.3L20 20',
+  buku: 'M12 6.8C10 5.3 7 4.7 3.5 5v13.2c3.5-.3 6.5.3 8.5 1.8 2-1.5 5-2.1 8.5-1.8V5C17 4.7 14 5.3 12 6.8zM12 6.8V20'
 };
 function ikon(nama) {
   return gambar('svg', { 'class': 'ikon', viewBox: '0 0 24 24', 'aria-hidden': 'true' }, gambar('path', { d: IKON[nama] }));
@@ -745,7 +785,7 @@ function adaIsian() { return [].some.call(document.querySelectorAll('main input,
 /** Menggambar ulang halaman dengan data baru, kecuali kalau pemakainya sedang mengisi sesuatu. */
 let hakTampil = '';
 function segarkan() {
-  if (!tabKini) return;
+  if (!tabKini || halamanIni(tabKini).diam) return;
   // Kalau jabatannya berubah, halaman yang bergantung padanya langsung diganti walaupun sedang dibuka.
   const tetap = halamanIni(tabKini).kerja || tabKini === 'rekap';
   const hakBerubah = (tabKini === 'anggota' || tetap) && hakTampil !== JSON.stringify(data.pengurus);
@@ -1133,6 +1173,13 @@ function panelDering(ajakan) {
 
 /** Versi yang sedang berjalan ada di atas. bangun.js menyalinnya ke versi.json, yang dibaca aplikasi versi sebelumnya. */
 const RIWAYAT = [
+  { versi: 18, tanggal: '2026-12-27', ringkas: 'Belajar AD/ART, PO, dan juknis seperti kamus. Realisasi anggaran sinkron dengan uang kegiatan dan iuran.', isi: [
+    'Tombol Belajar aturan di Beranda untuk semua anggota. Ketik yang ingin dipelajari, misalnya iuran, tugas bendahara, atau PO 3 pasal 24. Bisa dibaca tanpa internet.',
+    'Isinya ringkasan dalam bahasa sehari-hari, lengkap dengan pasal sumbernya, ditambah kamus istilah A sampai Z.',
+    'Realisasi anggaran menghitung semua uang dari Transaksi, catatan kegiatan, dan iuran yang lunas, tanpa terhitung dua kali.',
+    'Ketuk satu kode anggaran untuk melihat uangnya berasal dari kegiatan apa. Yang belum tercatat di Transaksi atau jumlahnya berbeda diberi tanda.',
+    'Penerimaan kegiatan masuk ke pos bidangnya sendiri. Kolekta ibadah tetap seperti semula.'
+  ] },
   { versi: 17, tanggal: '2026-12-27', ringkas: 'Pengurus melihat realisasi batang tubuh anggaran cabang dan rantingnya.', isi: [
     'Halaman Realisasi anggaran di Beranda pengurus menunjukkan yang dianggarkan, realisasinya, dan persentasenya untuk setiap kode mata anggaran.',
     'Ketua, sekretaris, dan bendahara mengisi jumlah yang dianggarkan di jenjangnya sendiri. Pengurus lain melihat.',
@@ -1411,7 +1458,7 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 /** Keadaan yang membuat sebuah halaman masih boleh ditampilkan apa adanya. Formulir pengurus tetap utuh walaupun datanya terbarui. */
 function tandaHalaman(tab) {
-  return new Date().toDateString() + JSON.stringify(data.pengurus) + (halamanIni(tab).kerja ? '' : isiTampil());
+  return new Date().toDateString() + JSON.stringify(data.pengurus) + (halamanIni(tab).kerja || halamanIni(tab).diam ? '' : isiTampil());
 }
 
 function keJejak(i) {
@@ -1866,7 +1913,8 @@ function tombolKeluar() { return el('button', { type: 'button', klik: function (
 const TAB = [['beranda', 'Beranda', tabBeranda], ['kegiatan', 'Kegiatan', tabKegiatan], ['iuran', 'Iuran', tabIuran],
   ['anggota', 'Anggota', tabAnggota], ['saya', 'Data saya', tabSaya]];
 
-/** Halaman yang tidak ada di menu. induk: menu yang tetap menyala. kerja: hanya untuk pengurus, dan tidak digambar ulang selama dibuka. */
+/** Halaman yang tidak ada di menu. induk: menu yang tetap menyala. kerja: hanya untuk pengurus, dan tidak digambar ulang selama dibuka.
+ * diam: isinya tidak bergantung pada data, jadi tidak pernah perlu digambar ulang. */
 const HALAMAN_LAIN = {
   notifikasi: { isi: tabNotifikasi },
   rekap: { isi: tabRekap, induk: 'beranda' },
@@ -1879,7 +1927,9 @@ const HALAMAN_LAIN = {
   'daftar-hadir': { isi: tabDaftarHadir, induk: 'kegiatan', kerja: true },
   'catat-iuran': { isi: tabCatatIuran, induk: 'iuran', kerja: true },
   anggaran: { isi: tabAnggaran, induk: 'beranda', kerja: true },
-  'isi-anggaran': { isi: tabIsiAnggaran, induk: 'beranda', kerja: true }
+  'isi-anggaran': { isi: tabIsiAnggaran, induk: 'beranda', kerja: true },
+  aturan: { isi: tabAturan, induk: 'beranda', diam: true },
+  'baca-aturan': { isi: tabBacaAturan, induk: 'beranda', diam: true }
 };
 
 function halamanIni(nama) {
@@ -1893,8 +1943,9 @@ function bukaTab(nama, pesan, tetapDiTempat) {
   }
   const halaman = halamanIni(nama), dari = jejak[posisi] || {};
   const jejakIni = {
-    nama: nama + ((nama === 'pelaksanaan' || nama === 'kehadiran') && dipilih.kegiatan ? ' ' + (dipilih.kegiatan.kode || dipilih.kegiatan.nama) : ''), tab: nama, sekali: !!halaman.kerja,
-    pilih: { kegiatan: dipilih.kegiatan, pelaksanaan: dipilih.pelaksanaan, tanggal: dipilih.tanggal },
+    nama: nama + ((nama === 'pelaksanaan' || nama === 'kehadiran') && dipilih.kegiatan ? ' ' + (dipilih.kegiatan.kode || dipilih.kegiatan.nama) : nama === 'aturan' ? ' ' + dipilih.rak : nama === 'baca-aturan' ? ' ' + dipilih.aturan : ''),
+    tab: nama, sekali: !!halaman.kerja,
+    pilih: { kegiatan: dipilih.kegiatan, pelaksanaan: dipilih.pelaksanaan, tanggal: dipilih.tanggal, aturan: dipilih.aturan, rak: dipilih.rak, cariAturan: dipilih.cariAturan },
     akar: !dari.tab && !dari.sekali,   // baru masuk: tombol kembali tidak membuka halaman masuk lagi
     selesai: !!pesan && dari.sekali
   };
@@ -1990,7 +2041,7 @@ function tabBeranda() {
   const semua = function (label, tab) { return el('button', { kelas: 'taut', type: 'button', klik: function () { bukaTab(tab); } }, label); };
   return [
     data.baru ? el('p', { kelas: 'kabar' }, 'Pendaftaranmu menunggu diterima pengurus rantingmu. Setelah itu profil pengurus dan pengumuman rantingmu terbuka.') : '',
-    panelDering(true), panelKerja(), panelRekap(),
+    panelDering(true), panelKerja(), pintuAturan(), panelRekap(),
     el('div', { kelas: 'belah' },
       el('section', { kelas: 'bagian' }, el('h2', {}, 'Pengumuman'),
         data.pengumuman.length ? el('ul', { kelas: 'daftar' }, data.pengumuman.slice(0, 3).map(function (p) {
@@ -3515,7 +3566,7 @@ function kirimHadir(j) {
 
 /* ---------- Pekerjaan pengurus ---------- */
 
-const dipilih = { kegiatan: null, pelaksanaan: null, tanggal: '', masa: '', susun: '', kelompok: '', ranting: '', tahun: '', cari: '', unit: '', tahunAnggaran: '', anggaran: null, hasilAnggaran: null };   // kegiatan dan tanggal yang tombolnya ditekan, dan pilihan terakhir di halaman Rekap
+const dipilih = { kegiatan: null, pelaksanaan: null, tanggal: '', masa: '', susun: '', kelompok: '', ranting: '', tahun: '', cari: '', unit: '', tahunAnggaran: '', anggaran: null, hasilAnggaran: null, rak: '', aturan: '', cariAturan: '' };   // kegiatan dan tanggal yang tombolnya ditekan, dan pilihan terakhir di halaman Rekap
 
 function ganti(wadah, isi) { wadah.replaceChildren.apply(wadah, isi.reduce(function (h, x) { return h.concat(x); }, []).filter(Boolean)); }
 
@@ -4342,13 +4393,14 @@ function angkaRibuan(n) { return new Intl.NumberFormat('id-ID').format(n); }
 /** Batang tubuh anggaran cabang atau ranting: yang dianggarkan dan realisasinya per kode. Hanya untuk pengurus. */
 function tabAnggaran() {
   const wadah = el('div', {});
-  const muat = function (tahun) { ganti(wadah, [muatKe('anggaran', { tahun: tahun }, function (d) { return isiAnggaran(d, muat); })]); };
-  const h = dipilih.hasilAnggaran;     // baru saja disimpan, jadi tidak perlu diambil lagi
+  // hasil: baru saja disimpan, jadi tidak perlu diambil lagi.
+  const muat = function (tahun, hasil) {
+    ganti(wadah, [hasil ? el('div', { kelas: 'tumpuk muatan' }, isiAnggaran(hasil, muat)) : muatKe('anggaran', { tahun: tahun }, function (d) { return isiAnggaran(d, muat); })]);
+  };
+  muat(dipilih.tahunAnggaran, dipilih.hasilAnggaran);
   dipilih.hasilAnggaran = null;
-  if (h) wadah.append(el('div', { kelas: 'tumpuk muatan' }, isiAnggaran(h, muat)));
-  else muat(dipilih.tahunAnggaran);
   return [
-    el('div', { kelas: 'bagian' }, el('h1', {}, 'Realisasi anggaran'), el('p', { kelas: 'redup' }, 'Batang tubuh anggaran menurut PO III AMGPM. Realisasi dihitung dari catatan Transaksi, pada tahun uangnya masuk atau keluar.')),
+    el('div', { kelas: 'bagian' }, el('h1', {}, 'Realisasi anggaran'), el('p', { kelas: 'redup' }, 'Batang tubuh anggaran menurut PO III AMGPM. Realisasi dihitung dari semua uang di Transaksi, catatan kegiatan, dan kartu iuran, pada tahun uangnya masuk atau keluar.')),
     wadah
   ];
 }
@@ -4363,7 +4415,7 @@ function isiAnggaran(d, muat) {
   tahun.input.querySelector('option').remove();
   tahun.input.addEventListener('change', function () { muat(tahun.input.value); });
   const isi = el('div', { kelas: 'tumpuk' });
-  const gambarkan = function () { ganti(isi, batangTubuh(d, d.unit.filter(function (u) { return u.nama === dipilih.unit; })[0])); };
+  const gambarkan = function () { ganti(isi, batangTubuh(d, d.unit.filter(function (u) { return u.nama === dipilih.unit; })[0], muat)); };
   const unit = isian('Anggaran milik', { pilihan: nama, value: dipilih.unit, required: true });
   unit.input.querySelector('option').remove();
   unit.input.addEventListener('change', function () { dipilih.unit = unit.input.value; gambarkan(); });
@@ -4371,7 +4423,7 @@ function isiAnggaran(d, muat) {
   return [el('div', { kelas: 'grid' }, unit, tahun), isi];
 }
 
-function batangTubuh(d, u) {
+function batangTubuh(d, u, muat) {
   const masuk = jumlahKode(u.realisasi, 'I'), keluar = jumlahKode(u.realisasi, 'II');
   const ada = Object.keys(u.anggaran).length, milik = d.unit[0].nama === u.nama;
   const isikan = u.boleh ? el('div', {}, el('button', { kelas: 'tombol', type: 'button', klik: function () { dipilih.anggaran = { d: d, u: u }; bukaTab('isi-anggaran'); } }, (ada ? 'Ubah' : 'Isi') + ' anggaran ' + d.tahun))
@@ -4386,21 +4438,63 @@ function batangTubuh(d, u) {
   return [
     el('section', { kelas: 'panel tumpuk' }, el('ul', { kelas: 'per-bagian lepas' }, baris('Pendapatan', masuk, 'I'), baris('Belanja', keluar, 'II')),
       el('p', {}, 'Selisih pendapatan dan belanja yang tercatat: ', el('strong', {}, (masuk < keluar ? 'kurang ' : '') + rupiah(Math.abs(masuk - keluar))))),
-    isikan, tabelAnggaran(d, u, 'I', 'Pendapatan'), tabelAnggaran(d, u, 'II', 'Belanja'),
+    isikan, perluDirapikan(d, u, muat), tabelAnggaran(d, u, 'I', 'Pendapatan'), tabelAnggaran(d, u, 'II', 'Belanja'),
     u.lewat ? el('p', { kelas: 'redup' }, u.lewat + ' catatan Transaksi sebesar ' + rupiah(u.lewatJumlah) + ' belum dihitung karena tanggal atau jenisnya kosong.') : ''
   ];
 }
 
-/** Satu tabel untuk pendapatan atau belanja. Kode yang masih kosong disembunyikan sampai diminta. */
+/** Uang yang sudah dihitung tetapi belum ada di Transaksi, dan jumlah yang tidak sama di dua tempat. */
+function perluDirapikan(d, u, muat) {
+  const belum = u.belum || [], beda = u.beda || [], kunci = kunciBaru();
+  if (!belum.length && !beda.length) return '';
+  const jumlah = belum.reduce(function (n, b) { return n + b.n; }, 0), dariKegiatan = belum.filter(function (b) { return b.dari === 'kegiatan'; }).length;
+  const pada = function (b) { return b.tanggal ? tanggalPanjang(dariIso(b.tanggal)) + ', ' : ''; };
+  const butir = belum.map(function (b) {
+    const belanja = b.kode.split('.')[0] === 'II';
+    return el('li', {}, el('strong', {}, b.nama + ' ' + rupiah(b.n)), el('div', { kelas: 'redup' }, b.dari === 'iuran' ? b.bulan + ' bulan sudah lunas di kartu iuran'
+      : b.dari === 'realisasi' ? pada(b) + 'tertulis di kolom Realisasi Anggaran kegiatannya' : pada(b) + (belanja ? 'pengeluaran' : 'kolekta') + ' di catatan kegiatannya'));
+  });
+  const galat = el('p', { kelas: 'galat', role: 'alert', hidden: true });
+  const tombol = u.milik && dariKegiatan ? el('button', { kelas: 'tombol', type: 'button', klik: function () {
+    tombol.disabled = true;
+    galat.hidden = true;
+    panggil('lengkapiTransaksi', { token: sesi.kini.token, tahun: d.tahun, kunci: kunci }).then(function (h) { muat(d.tahun, h); }).catch(function (e) {
+      if (e.sebab === 'sesi') return sesiBerakhir(e.message);
+      galat.textContent = e.message;
+      galat.hidden = false;
+      tombol.disabled = false;
+    });
+  } }, 'Tambahkan ' + (dariKegiatan === belum.length ? '' : 'uang kegiatan ') + 'ke Transaksi') : '';
+  return el('section', { kelas: 'panel hariini' },
+    belum.length ? el('div', { kelas: 'tumpuk' }, el('div', {}, el('h2', {}, 'Belum ada di Transaksi'), el('p', {}, rupiah(jumlah) + ' ini sudah ikut dihitung, tetapi barisnya belum ada di Transaksi ' + u.nama + '.')),
+      daftarPendek(butir), tombol ? el('div', {}, tombol) : '', galat) : '',
+    beda.length ? el('div', { kelas: 'tumpuk' }, el('div', {}, el('h2', {}, 'Jumlahnya tidak sama'), el('p', {}, 'Yang dihitung adalah angka di Transaksi. Samakan kalau yang benar angka di catatan kegiatannya.')),
+      daftarPendek(beda.map(function (b) {
+        return el('li', {}, el('strong', {}, b.nama), el('div', { kelas: 'redup' }, pada(b) + (b.jenis === 'Belanja' ? 'pengeluaran' : 'kolekta') + ' di Transaksi ' + rupiah(b.kas) + ', di catatan kegiatan ' + rupiah(b.kegiatan)));
+      }))) : '');
+}
+
+/** Empat butir pertama, sisanya bisa dibuka. */
+function daftarPendek(butir) {
+  const daftar = function (isi) { return el('ul', { kelas: 'polos' }, isi); };
+  return el('div', {}, daftar(butir.slice(0, 4)), butir.length > 4 ? el('details', {}, el('summary', {}, (butir.length - 4) + ' lagi'), daftar(butir.slice(4))) : '');
+}
+
+/** Satu tabel untuk pendapatan atau belanja. Kode yang masih kosong disembunyikan sampai diminta. Nama kode membuka rinciannya. */
 function tabelAnggaran(d, u, awalan, judul) {
   const uraian = {}, dalam = d.mata.filter(function (m) { return m[0].split('.')[0] === awalan; });
   d.mata.forEach(function (m) { uraian[m[0]] = m[1]; });
   const sel = function (n) { return el('td', {}, n === undefined ? '-' : angkaRibuan(n)); };
   const persen = function (r, a) { return r && a ? el('small', {}, persenDari(r, a)) : ''; };
-  const baris = function (kode, nama, a, r, kelas) {
+  const baris = function (kode, nama, a, r, kelas, dari) {
+    const rincian = kelas ? [] : (u.rincian || {})[dari || kode] || [];
     const lebih = awalan === 'II' && a !== undefined && r > a, tanpa = !!kode && !!r && a === undefined, ket = u.penjelasan[kode];
     const kosong = !a && !r && !ket && !kelas;
-    const tr = [el('tr', { kelas: kelas || '' }, el('th', { scope: 'row' }, kode ? el('small', {}, kode) : '', nama), sel(a), el('td', {}, angkaRibuan(r || 0), persen(r, a)))];
+    const isi = rincian.length ? el('tr', { kelas: 'ket', hidden: true }, el('td', { colSpan: 3 }, el('ul', { kelas: 'rinci-kode' }, rincian.map(function (x) {
+      return el('li', {}, el('span', {}, x.nama + (x.kali > 1 ? ' (' + x.kali + ' catatan)' : '')), el('span', {}, angkaRibuan(x.n)));
+    })))) : '';
+    const buka = isi ? el('button', { type: 'button', kelas: 'buka-kode', 'aria-expanded': 'false', klik: function () { isi.hidden = !isi.hidden; buka.setAttribute('aria-expanded', String(!isi.hidden)); } }, nama) : nama;
+    const tr = [el('tr', { kelas: kelas || '' }, el('th', { scope: 'row' }, kode ? el('small', {}, kode) : '', buka), sel(a), el('td', {}, angkaRibuan(r || 0), persen(r, a)))].concat(isi || []);
     if (kelas !== 'kelompok' && (lebih || tanpa || ket)) {
       tr.push(el('tr', { kelas: 'ket' }, el('td', { colSpan: 3 }, lebih ? el('div', { kelas: 'lebih' }, 'Melebihi anggaran ' + rupiah(r - a) + '.') : tanpa ? el('div', { kelas: 'tanda' }, 'Belum dianggarkan.') : '', ket || '')));
     }
@@ -4411,11 +4505,11 @@ function tabelAnggaran(d, u, awalan, judul) {
     const pos = dalam.filter(function (m) { return m[0].indexOf(g[0] + '.') === 0; }), punya = function (isi, k) { return Object.prototype.hasOwnProperty.call(isi, k) ? isi[k] : undefined; };
     const satuan = (pos.length ? pos : [g]).map(function (m) { return baris(m[0], m[1], punya(u.anggaran, m[0]), u.realisasi[m[0]]); });
     // Belanja bidang yang kegiatannya tidak dikenali tetap terhitung di bagiannya.
-    if (pos.length && u.realisasi[g[0]]) satuan.push(baris('', awalan === 'II' ? 'Belum dirinci per pos' : 'Belum dirinci', undefined, u.realisasi[g[0]]));
+    if (pos.length && u.realisasi[g[0]]) satuan.push(baris('', awalan === 'II' ? 'Belum dirinci per pos' : 'Belum dirinci', undefined, u.realisasi[g[0]], '', g[0]));
     const kepala = pos.length > 1 ? baris(g[0], g[1], jumlahKode(u.anggaran, g[0]) || undefined, jumlahKode(u.realisasi, g[0]), 'kelompok') : [];
     return { el: el('tbody', {}, kepala, [].concat.apply([], satuan)), satuan: satuan };
   });
-  if (u.realisasi[awalan]) badan.push({ el: el('tbody', {}, baris('', 'Belum berkode', undefined, u.realisasi[awalan])), satuan: [[]] });
+  if (u.realisasi[awalan]) badan.push({ el: el('tbody', {}, baris('', 'Belum berkode', undefined, u.realisasi[awalan], '', awalan)), satuan: [[]] });
   const kosong = badan.reduce(function (n, b) { return n + b.satuan.filter(function (x) { return x.kosong; }).length; }, 0);
   const saring = function (semua) {
     badan.forEach(function (b) {
@@ -4672,6 +4766,524 @@ function barisPendaftar(o) {
     }
   }, 'Terima');
   return el('li', {}, el('div', { kelas: 'isi' }, el('div', {}, o.nama), el('div', {}, o.ranting)), tombol, hasil);
+}
+
+/* ---------- Belajar aturan ---------- */
+
+/*
+ * Kamus AD/ART, PO, dan juknis AMGPM untuk semua anggota, juga tanpa internet. Isinya ringkasan dengan bahasa sehari-hari,
+ * bukan teks bukunya, karena buku PO melarang isinya diperbanyak tanpa izin tertulis Pengurus Besar AMGPM.
+ */
+
+/* Disusun aplikasi/susun-aturan.js dari folder aplikasi/aturan. Ubah di sana, bukan di sini.
+   entri: [id, judul, topik, sumber, inti, isi, lihat, kata pencarian, sumber yang menggantikan]. istilah: [kata, arti, id entri]. */
+const ATURAN = {
+entri: [
+["tingkat-aturan","AD, ART, PO, dan juknis: mana yang dipakai",["dasar"],["AD 21","ART 34","PO I 1","PO I 32","PO II 11","PO III 27","PO IV 3","PO V 14"],"Anggaran Dasar yang tertinggi, lalu Anggaran Rumah Tangga, Peraturan Organisasi, dan petunjuk teknis (juknis).",["- Anggaran Dasar (AD): dasar organisasi. Berlaku sejak 14 Oktober 2024.","- Anggaran Rumah Tangga (ART): penjabaran AD. Berlaku sejak 14 Oktober 2024.","- Peraturan Organisasi (PO) I sampai VI: aturan pelaksanaan, yaitu organisasi, administrasi, keuangan, uraian tugas, pendidikan kader, dan tata tertib sidang. Berlaku sejak 17 Oktober 2024.","- Juknis: petunjuk teknis dari Pengurus Besar, tahun 2017.","Aturan yang lebih rendah tidak boleh bertentangan dengan yang lebih tinggi. Juknis lebih tua dari PO, jadi kalau isinya berbeda, ikuti PO tahun 2024."],["perubahan-aturan","jenjang","kongres","mpp"],"apa itu ad, apa itu art, apa itu po, konstitusi, peraturan organisasi, petunjuk teknis, aturan terbaru, urutan aturan, berlaku sejak, 2024, hukum tertinggi"],
+["nama-amgpm","Nama, kelahiran, dan wilayah AMGPM",["dasar"],["AD 1","AD 2","AD 3","AD 4"],"AMGPM adalah Angkatan Muda Gereja Protestan Maluku, berdiri 27 Maret 1933.",["- Didirikan oleh Gereja Protestan Maluku (GPM) untuk waktu yang tidak dibatasi, dan selalu berkoordinasi dengan GPM.","- Wilayah pelayanannya mengikuti GPM: Provinsi Maluku dan Maluku Utara.","- Pimpinan pusatnya berkedudukan di tempat pimpinan GPM berkedudukan.","- Tanggal 27 Maret 1933 diambil dari saat perkumpulan pemuda Masehi Maluku pertama kali dibicarakan."],["status-bentuk","jenjang"],"kepanjangan amgpm, sejarah, kapan berdiri, hari ulang tahun, hut, 27 maret 1933, ppmm, kedudukan, wilayah pelayanan"],
+["tujuan","Tujuan AMGPM",["dasar"],["AD 5"],"Membina pemuda gereja menjadi pewaris nilai Injil yang kuat iman dan ilmunya, dan bertanggung jawab di gereja, masyarakat, dan negara.",["Pembinaannya menyentuh lima ketahanan:","- iman","- ilmu pengetahuan, teknologi, dan seni","- sosial ekonomi","- sosial budaya","- sosial politik, yaitu sadar politik dan peduli pada kehidupan bersama"],["amanat-pelayanan","motto"],"untuk apa amgpm, visi, pembinaan pemuda, ketahanan iman, iptek, sosio politik"],
+["pengakuan-asas","Pengakuan dan asas",["dasar"],["AD 6","AD 7"],"AMGPM mengaku Yesus Kristus sebagai Tuhan dan Juru Selamat, dan berasaskan Pancasila dalam kehidupan berbangsa.",["- Pengakuan ini harus terlihat dalam sikap dan tindakan organisasi maupun anggotanya.","- Hal yang secara mendasar bertentangan dengan pengakuan itu ditolak."],["tujuan","motto"],"yesus kristus, pancasila, dasar iman, asas organisasi"],
+["motto","Motto: garam dan terang dunia",["dasar"],["AD 8"],"Motto AMGPM diambil dari Matius 5 ayat 13a dan 14a: kamu adalah garam dan terang dunia.",["- Garam: karakter iman dan moral yang kuat dari dalam, yang ikut mengubah dan menjaga kehidupan bersama.","- Terang: hadir dan berguna bagi jemaat, masyarakat, dan dunia.","- Lagu wajib AMGPM memakai judul yang sama."],["atribut","tujuan"],"semboyan, matius 5, garam, terang, arti motto"],
+["amanat-pelayanan","Amanat pelayanan",["dasar"],["AD 9","ART 1"],"Semua kegiatan AMGPM adalah pelaksanaan amanat pelayanan: memberitakan keadilan, kebenaran, kesejahteraan, dan pertobatan.",["Isinya, dengan kata-kata sederhana:","- ikut dalam misi Allah di dunia","- membangun ketahanan iman, ilmu, ekonomi, budaya, dan politik","- membina kerohanian, persekutuan, dan aksi nyata","- menyiapkan pemimpin yang berwawasan gereja dan bangsa","Amanat ini dijalankan lewat pendidikan kader dan Garis-garis Besar Program Pelayanan di setiap jenjang."],["tujuan","gbpp","pendidikan-kader"],"misi, tugas organisasi, gbpp, garis besar program, sistem pendidikan kader"],
+["status-bentuk","Status dan bentuk organisasi",["dasar"],["AD 10","AD 11"],"AMGPM adalah bagian dari GPM, organisasi kader, dan satu-satunya wadah pembinaan pemuda GPM.",["- AMGPM adalah organisasi pemuda gereja sekaligus organisasi kemasyarakatan pemuda (OKP).","- Bentuknya kesatuan, sama seperti GPM. Jadi ranting dan cabang bukan organisasi yang berdiri sendiri."],["jenjang","hubungan-kerja-sama"],"okp, organisasi kader, wadah tunggal, kesatuan, hubungan dengan gereja"],
+["jenjang","Jenjang organisasi: PB, PD, PC, PR",["dasar","pengurus"],["AD 12","AD 14"],"Ada empat jenjang: Pengurus Besar di sinode, Pengurus Daerah di klasis, Pengurus Cabang di jemaat, dan Pengurus Ranting di sektor.",["Setiap jenjang punya dua alat kelengkapan:","- Lembaga legislatif, tempat mengambil keputusan: Kongres, Konferensi Daerah, Konferensi Cabang, Rapat Ranting, dan musyawarah tahunannya.","- Lembaga eksekutif, yaitu pengurus yang menjalankan keputusan itu.","Keadaan setempat boleh berbeda. Satu cabang bisa meliputi beberapa jemaat, satu jemaat bisa punya beberapa cabang, dan satu ranting bisa meliputi beberapa sektor."],["susunan-pengurus","lembaga-legislatif","status-bentuk"],"tingkatan, struktur, sinode, klasis, jemaat, sektor, pengurus besar, daerah, cabang, ranting, legislatif, eksekutif"],
+["hubungan-kerja-sama","Hubungan dan kerja sama",["dasar"],["AD 17"],"AMGPM terbuka bekerja sama dengan pemuda gereja lain, lembaga keagamaan lain, organisasi pemuda, dan pemerintah.",["Kerja sama itu tetap berpegang pada tujuan, pengakuan, asas, amanat pelayanan, dan motto AMGPM."],["status-bentuk","mewakili-organisasi"],"oikumene, pgi, organisasi lain, okp lain, pemerintah"],
+["siapa-anggota","Siapa anggota AMGPM",["anggota"],["AD 13","ART 2","PO I 2"],"Anggota biasa adalah warga GPM berusia 17 sampai 45 tahun.",["Ada empat jenis anggota:","- Anggota biasa: warga GPM usia 17 sampai 45 tahun, dan pimpinan gereja karena jabatannya.","- Anggota luar biasa: warga GPM usia 16 tahun atau yang sedang alih status, dan yang berusia di atas 45 tahun (senior).","- Anggota kehormatan: tokoh yang berjasa kepada AMGPM.","- Anggota penyantun: siapa saja yang dengan sukarela memberi perhatian dan bantuan."],["hak-anggota","kewajiban-anggota","menerima-anggota","anggota-kehormatan"],"syarat anggota, umur anggota, usia, 17 tahun, 45 tahun, senior, jenis anggota, anggota biasa, anggota luar biasa, kehormatan, penyantun, macam anggota"],
+["hak-anggota","Hak anggota",["anggota"],["ART 3"],"Anggota biasa berhak bicara, memberi suara, memilih, dan dipilih.",["Hak anggota biasa:","- bicara dan memberi suara","- memilih dan dipilih","- menyampaikan usul, langsung atau tidak langsung","- menghadiri setiap kegiatan","- memiliki kartu tanda anggota","- membela diri kalau terkena tindakan disiplin, bertahap sampai ke Kongres","Anggota luar biasa, kehormatan, dan penyantun boleh bicara, mengusulkan, dan ikut kegiatan, tetapi tidak punya hak suara."],["siapa-anggota","kewajiban-anggota","disiplin","kta"],"hak suara, hak bicara, hak memilih, hak dipilih, membela diri, boleh ikut memilih"],
+["kewajiban-anggota","Kewajiban anggota",["anggota"],["ART 4"],"Anggota wajib menaati aturan organisasi, menjaga nama baiknya, menjalankan tugas, dan membayar iuran.",["- menerima tujuan, pengakuan, asas, dan motto AMGPM","- melaksanakan AD/ART, peraturan, dan kebijakan organisasi","- menerima disiplin organisasi","- menjaga nama baik AMGPM dan GPM","- ikut mengembangkan AMGPM dan GPM","- menjalankan tugas yang diberikan dengan penuh tanggung jawab","- membayar iuran atau donasi dan membantu usaha organisasi"],["hak-anggota","iuran","disiplin"],"tugas anggota, wajib iuran, taat, nama baik"],
+["menerima-anggota","Menjadi anggota dan masa alih status",["anggota"],["ART 5","PO I 2","Juknis 1"],"Anggota biasa diterima Pengurus Ranting tempat tinggalnya lewat masa alih status, lalu dicatat di buku induk.",["- Pengurus Ranting memberi tahu Majelis Jemaat tentang masa alih status bagi tamatan katekisasi.","- Calon yang bukan siswa katekisasi bisa ikut lewat koordinasi dengan Badan Koordinasi Pelayanan Sektor.","- Kalau satu jemaat punya beberapa ranting, masa alih status bisa dibuat bersama.","- Kalau ranting tidak sanggup, cabang atau daerah bersama Majelis Jemaat mengambil peran.","Anggota wajib terdaftar di ranting tempat ia tinggal."],["pindah-ranting","buku-induk","juknis-alih-status","siapa-anggota"],"syarat jadi anggota, menjadi anggota, daftar anggota, masa alih status, mas, anggota baru, tamatan katekisasi, sidi, mendaftar, penerimaan"],
+["pindah-ranting","Pindah ranting",["anggota"],["PO I 2"],"Anggota hanya bisa pindah ranting kalau tempat tinggalnya pindah, dan membawa surat keterangan dari ranting lama.",["Ranting baru menerima setelah ada surat itu. Data di buku induk kedua ranting perlu disesuaikan."],["menerima-anggota","buku-induk"],"pindah domisili, mutasi anggota, surat keterangan pindah, pindah cabang"],
+["berakhir-anggota","Berakhirnya keanggotaan",["anggota"],["ART 7"],"Keanggotaan berakhir karena bukan lagi warga GPM, meninggal, diberhentikan, atau mengundurkan diri secara tertulis.",["Pemberhentian mencabut semua hak anggota. Aturan ini tidak berlaku untuk anggota kehormatan."],["disiplin","anggota-kehormatan"],"keluar, berhenti, mengundurkan diri, dipecat, meninggal, pindah gereja"],
+["anggota-kehormatan","Anggota kehormatan dan penyantun",["anggota"],["ART 2","ART 5","PO I 2","Juknis 4"],"Anggota kehormatan diusulkan lewat Pengurus Daerah ke Pengurus Besar, lalu ditetapkan lembaga legislatif.",["- Yang bisa diusulkan: tokoh nasional, daerah, atau gereja, dan orang yang besar andilnya dalam perjuangan organisasi.","- Pengurus Besar membahas usul itu di rapat pleno, lalu membawanya ke lembaga legislatif.","- Status anggota kehormatan tidak bisa gugur.","- Anggota penyantun ditetapkan pengurus jenjang masing-masing. Bantuannya tidak mengikat."],["siapa-anggota","juknis-anggota-kehormatan"],"tokoh, berjasa, senior, penghargaan, donatur, cara mengusulkan"],
+["buku-induk","Buku induk keanggotaan",["anggota","administrasi"],["PO I 3","ART 5"],"Setiap jenjang wajib punya buku induk anggota. Pengurus Ranting yang mengisinya, lalu memasukkannya ke aplikasi Sinfo AMGPM.",["Isinya paling sedikit:","- nomor dan nama anggota","- tempat dan tanggal lahir, jenis kelamin, golongan darah","- status dan jabatan","- pendidikan terakhir dan pekerjaan","- pendidikan kader yang sudah ditamatkan","- tahun diterima sebagai anggota"],["kta","menerima-anggota"],"data anggota, pendataan, sinfo, database, isi buku induk, golongan darah"],
+["kta","Kartu tanda anggota (KTA)",["anggota","administrasi"],["ART 6","PO I 3"],"Setiap anggota biasa berhak atas KTA, yang diterbitkan dan ditandatangani Pengurus Besar.",["Kartunya berukuran 86 x 54 mm, berisi nama, nomor, tempat dan tanggal lahir, foto, alamat, kode QR, dan masa berlaku.","Nomor KTA terdiri dari 22 huruf termasuk titik, dengan urutan:","- tanggal lahir: tahun, bulan, hari, masing-masing 2 angka","- kode daerah, 2 angka","- kode cabang di daerah itu, 2 angka","- kode ranting di cabang itu, 2 angka","- jenis kelamin: 1 laki-laki, 2 perempuan","- nomor urut anggota di ranting, 4 angka"],["buku-induk","hak-anggota"],"kartu anggota, nomor anggota, nomor kta, 22 digit, arti nomor kta, cetak kartu"],
+["lembaga-legislatif","Lembaga legislatif di setiap jenjang",["sidang"],["AD 14","ART 9","ART 12","ART 15","ART 18"],"Lembaga legislatif adalah tempat mengambil keputusan tertinggi di setiap jenjang.",["Pemilihan pengurus dan penilaian satu masa tugas:","- Kongres (PB): 5 tahun sekali","- Konferensi Daerah: 5 tahun sekali","- Konferensi Cabang: 3 tahun sekali","- Rapat Ranting: 2 tahun sekali","Musyawarah tahunan di antaranya:","- MPP (PB) dan MPP Daerah: setahun sekali, 4 kali dalam satu masa","- MPP Cabang: setahun sekali, 2 kali dalam satu masa","- Rapat Kerja Ranting: sekali dalam satu masa","Keputusan jenjang bawah tidak boleh bertentangan dengan keputusan jenjang di atasnya."],["rapat-ranting","konferensi-cabang","mppc","rapat-kerja-ranting","kuorum"],"jadwal sidang, berapa tahun sekali, persidangan, tabel, perbedaan konferensi dan mpp, urutan"],
+["kuorum","Kuorum dan cara mengambil keputusan",["sidang"],["AD 15","ART 8"],"Sidang atau rapat sah kalau dihadiri lebih dari setengah peserta, dan keputusannya sah kalau disetujui lebih dari setengah yang hadir.",["- Keputusan diusahakan lewat musyawarah untuk mufakat.","- Kalau tidak tercapai, diputuskan dengan suara terbanyak.","- Keputusan tentang orang diambil secara tertutup. Keputusan tentang kebijakan boleh terbuka."],["lembaga-legislatif","rapat-pengurus"],"sah, jumlah hadir, setengah tambah satu, voting, pemungutan suara, musyawarah mufakat, tertutup, terbuka"],
+["kongres","Kongres dan Kongres Istimewa",["sidang"],["ART 9","ART 10","PO I 4","PO I 5","PO I 7"],"Kongres adalah pemegang kekuasaan tertinggi AMGPM, diadakan 5 tahun sekali.",["Tugas Kongres:","- mengubah atau menetapkan AD/ART","- menilai laporan pertanggungjawaban Pengurus Besar","- menetapkan garis besar program lima tahun serta program dan anggaran tahun pertama","- memilih Pengurus Besar","Setiap daerah mengirim 7 utusan: ketua, sekretaris, bendahara, 2 pengurus daerah lain, dan 2 anggota biasa.","Kongres Istimewa diadakan sebelum 5 tahun, misalnya kalau Pengurus Besar menyimpang dari AD/ART atau keputusan Kongres. Tugasnya mengubah AD/ART atau garis besar program, dan memilih Ketua Umum atau Sekretaris Umum antar waktu."],["pengurus-besar","mpp","perubahan-aturan"],"pemilihan ketua umum, kekuasaan tertinggi, utusan daerah, perubahan ad art, lima tahun"],
+["mpp","Musyawarah Pimpinan Paripurna (MPP)",["sidang"],["ART 11","PO I 6","PO VI 1"],"MPP adalah musyawarah tahunan tingkat Pengurus Besar, di bawah Kongres. MPP yang menetapkan dan mengubah Peraturan Organisasi.",["- Diadakan setahun sekali, 4 kali dalam satu masa Kongres.","- Setiap daerah mengirim 3 utusan: ketua, sekretaris, dan 1 anggota.","- Tugasnya menilai program dan realisasi anggaran tahun berjalan, dan menetapkan program dan anggaran tahun berikutnya."],["kongres","perubahan-aturan"],"mpp, menetapkan peraturan organisasi, musyawarah tahunan pengurus besar"],
+["konferensi-daerah","Konferensi Daerah dan MPP Daerah",["sidang"],["ART 12","ART 13","ART 14","PO I 9","PO I 10","PO I 11","PO VI 2","PO VI 3","PO VI 4"],"Konferensi Daerah diadakan 5 tahun sekali untuk memilih Pengurus Daerah. MPP Daerah diadakan setiap tahun di antaranya.",["Utusan dari setiap cabang:","- Konferensi Daerah: 5 orang, yaitu ketua, sekretaris, bendahara, dan 2 anggota biasa","- MPP Daerah: 3 orang, yaitu ketua, sekretaris, dan 1 anggota biasa","Ketua, sekretaris, dan bendahara cabang tidak bisa diwakilkan.","Konferensi Daerah Istimewa perlu persetujuan Pengurus Besar. Pengurus Besar yang membuka dan menutup Konferensi Daerah."],["lembaga-legislatif","pengurus-daerah","konferensi-cabang"],"konferda, mppd, utusan cabang, pemilihan ketua daerah, tanggungan"],
+["konferensi-cabang","Konferensi Cabang",["sidang","cabang"],["ART 15","PO I 13","PO I 16","PO VI 5"],"Konferensi Cabang adalah pemegang keputusan tertinggi di cabang, diadakan 3 tahun sekali untuk memilih Pengurus Cabang.",["Peserta biasa (punya hak suara):","- Pengurus Cabang","- 5 utusan setiap ranting: ketua, sekretaris, bendahara, dan 2 anggota biasa","- Ketua Majelis Jemaat atau satu unsur majelis","- dari setiap ranting, satu Ketua Majelis Jemaat atau Ketua Badan Koordinasi Pelayanan","Ketua, sekretaris, dan bendahara ranting tidak bisa diwakilkan. Peninjau dan undangan boleh bicara, tetapi tidak memberi suara.","Tugasnya:","- menilai laporan pertanggungjawaban Pengurus Cabang","- mendengar laporan perkembangan ranting","- menetapkan garis besar program tiga tahun, serta program dan anggaran tahun pertama","- memilih Pengurus Cabang","Pengurus Daerah yang membuka dan menutup."],["persiapan-konfercab","majelis-ketua","mppc","konferensi-cabang-istimewa","pemilihan-pengurus"],"konfercab, konperensi, pemilihan ketua cabang, utusan ranting, peserta biasa, peserta luar biasa, tiga tahun, persiapan"],
+["persiapan-konfercab","Menyiapkan Konferensi Cabang",["sidang","cabang"],["PO I 16"],"Rencana waktu disampaikan paling lambat 3 bulan sebelumnya, dan daftar peserta ranting masuk paling lambat 1 bulan sebelumnya.",["Urutannya:","- bentuk dan lantik panitia pelaksana","- sampaikan rencana waktu, paling lambat 3 bulan sebelumnya","- undang ranting dan terima daftar pesertanya, paling lambat 1 bulan sebelumnya","- siapkan rancangan keputusan","- buka sidang, sahkan peserta, tata tertib, dan jadwal, lalu pilih Majelis Ketua","- setelah pengurus baru dilantik, Ketua dan Sekretaris terpilih menutup sidang"],["konferensi-cabang","serah-terima","majelis-ketua"],"persiapan konfercab, menyiapkan konfercab, panitia, jadwal, batas waktu, tiga bulan, undangan, langkah"],
+["konferensi-cabang-istimewa","Konferensi Cabang Istimewa",["sidang","cabang"],["ART 16","PO I 14","PO VI 6"],"Diadakan sebelum 3 tahun dengan persetujuan Pengurus Daerah, untuk memilih Ketua atau Sekretaris Cabang antar waktu, atau mengubah garis besar program.",["Bisa diminta kalau Pengurus Cabang menyimpang dari AD/ART atau dari keputusan yang berlaku. Pesertanya sama seperti Konferensi Cabang biasa, dan Pengurus Daerah yang membuka dan menutup."],["konferensi-cabang","antar-waktu"],"kci, antar waktu, ketua cabang berhenti, menyimpang"],
+["mppc","MPP Cabang (MPPC)",["sidang","cabang"],["ART 17","PO I 15","PO VI 7"],"MPPC adalah musyawarah tahunan cabang untuk menilai program dan anggaran tahun berjalan, dan menetapkan yang berikutnya.",["- Diadakan setahun sekali, 2 kali dalam satu masa Pengurus Cabang.","- Setiap ranting mengirim 3 utusan: ketua, sekretaris, dan 1 anggota biasa. Ketua dan sekretaris tidak bisa diwakilkan.","- Sidangnya dipimpin Pengurus Cabang. Sidang komisi dipimpin pimpinan komisi yang ditunjuk.","- MPPC tidak memilih pengurus."],["konferensi-cabang","tahun-anggaran","susun-anggaran"],"mppc, musyawarah pimpinan paripurna cabang, evaluasi program, rapb cabang, menetapkan anggaran"],
+["rapat-ranting","Rapat Ranting",["sidang","ranting"],["ART 18","PO I 17","PO I 20","PO VI 8"],"Rapat Ranting adalah pemegang keputusan tertinggi di ranting, diadakan 2 tahun sekali untuk memilih Pengurus Ranting.",["Peserta biasa (punya hak suara):","- Pengurus Ranting","- semua anggota biasa yang terdaftar di ranting","- unsur Majelis Jemaat atau Ketua Badan Koordinasi Pelayanan","Unsur Pengurus Cabang dan undangan boleh bicara, tetapi tidak memberi suara.","Tugasnya:","- menilai laporan pertanggungjawaban Pengurus Ranting","- menetapkan garis besar program dua tahun, serta program dan anggaran tahun pertama","- memilih Pengurus Ranting","Pengurus Cabang yang membuka dan menutup."],["persiapan-rapat-ranting","rapat-kerja-ranting","majelis-ketua","pemilihan-pengurus","kuorum"],"pemilihan ketua ranting, pemilihan pengurus ranting, dua tahun, peserta, sah"],
+["persiapan-rapat-ranting","Menyiapkan Rapat Ranting",["sidang","ranting"],["PO I 20"],"Rencana waktu disampaikan ke anggota paling lambat 2 bulan sebelumnya, daftar peserta diumumkan 1 bulan sebelumnya, dan undangan 2 minggu sebelumnya.",["Urutannya:","- bentuk dan lantik panitia pelaksana","- sampaikan rencana waktu ke anggota, paling lambat 2 bulan sebelumnya","- umumkan daftar peserta, paling lambat 1 bulan sebelumnya","- undang anggota, paling lambat 2 minggu sebelumnya","- siapkan rancangan keputusan","- buka sidang, sahkan peserta, tata tertib, dan jadwal, lalu pilih Majelis Ketua","Anggota yang hadir tetapi belum tercatat di daftar anggota bisa ditetapkan sebagai peninjau."],["rapat-ranting","buku-induk","serah-terima"],"panitia, jadwal, batas waktu, dua bulan, undangan, langkah"],
+["rapat-ranting-istimewa","Rapat Ranting Istimewa",["sidang","ranting"],["ART 19","PO I 18","PO VI 9"],"Diadakan sebelum 2 tahun dengan persetujuan Pengurus Cabang, untuk memilih Ketua atau Sekretaris Ranting antar waktu, atau mengubah garis besar program.",["Anggota bisa memintanya kalau Pengurus Ranting menyimpang dari AD/ART atau dari keputusan yang berlaku."],["rapat-ranting","antar-waktu"],"rri, antar waktu, ketua ranting berhenti, menyimpang, permintaan anggota"],
+["rapat-kerja-ranting","Rapat Kerja Ranting",["sidang","ranting"],["ART 20","PO I 19","PO VI 10"],"Rapat Kerja Ranting diadakan sekali dalam satu masa pengurus, setahun setelah Rapat Ranting.",["Tugasnya:","- menilai program dan realisasi anggaran ranting tahun berjalan","- menetapkan program dan anggaran tahun berikutnya","Pesertanya Pengurus Ranting, semua anggota biasa yang terdaftar, dan unsur Majelis Jemaat atau Badan Koordinasi Pelayanan. Rapat ini tidak memilih pengurus."],["rapat-ranting","susun-anggaran"],"rkr, raker, evaluasi program ranting, anggaran ranting, tahunan"],
+["majelis-ketua","Majelis Ketua",["sidang"],["ART 9","ART 12","ART 15","ART 18"],"Majelis Ketua adalah 5 orang yang memimpin sidang pemilihan: 2 dari pengurus dan 3 dari peserta biasa.",["- Sebelum Majelis Ketua terpilih, sidang dipimpin pengurus sebagai pimpinan sementara.","- Calonnya diajukan pengurus dengan memperhatikan keterwakilan laki-laki dan perempuan, lalu ditetapkan sidang.","- Sebelum sidang ditutup, tugas memimpin dikembalikan kepada Ketua dan Sekretaris yang baru."],["konferensi-cabang","rapat-ranting","kongres"],"pimpinan sidang, lima orang, pimpinan sementara"],
+["lpj","Laporan pertanggungjawaban",["sidang","administrasi"],["ART 9","ART 15","ART 18"],"Laporan pertanggungjawaban dinilai mutunya sebagai bahan evaluasi, bukan untuk diterima atau ditolak.",["Isinya paling sedikit:","- keadaan umum, tantangan, dan masalah pokok organisasi","- pelaksanaan program yang ditetapkan musyawarah tahun terakhir","Laporan keuangannya harus sudah diperiksa Tim Verifikasi. Ranting dan cabang yang baru pertama kali bersidang tidak wajib menyampaikan pertanggungjawaban."],["tim-verifikasi","konferensi-cabang","rapat-ranting"],"lpj, laporan pengurus, penilaian, isi laporan"],
+["gbpp","Garis-garis Besar Program Pelayanan (GBPP)",["sidang","dasar"],["ART 1","ART 9","ART 15","ART 18"],"GBPP adalah arah program satu masa pengurus: 5 tahun di PB dan daerah, 3 tahun di cabang, 2 tahun di ranting.",["GBPP ditetapkan di sidang pemilihan pengurus. GBPP cabang dan ranting boleh diubah lewat sidang istimewa, supaya sejalan dengan GBPP hasil Kongres."],["konferensi-cabang","rapat-ranting","amanat-pelayanan"],"gbpp, rencana program, program kerja, arah program"],
+["susunan-pengurus","Susunan pengurus: 15 orang",["pengurus"],["ART 21"],"Setiap jenjang punya 15 pengurus: 1 ketua, 5 ketua bidang, 1 sekretaris, 5 sekretaris bidang, dan 3 bendahara.",["Lima bidangnya, masing-masing dengan satu ketua dan satu sekretaris:","- Bidang I: Organisasi","- Bidang II: Pelayanan, Pendidikan, dan Pembangunan Masyarakat","- Bidang III: Keesaan dan Hubungan Agama-agama","- Bidang IV: Pekabaran Injil dan Komunikasi","- Bidang V: Finansial dan Ekonomi","Bendahara dibantu Bendahara I dan Bendahara II. Susunan ini berlaku sama dari Pengurus Besar sampai Pengurus Ranting."],["tugas-ketua","tugas-sekretaris","tugas-bendahara","masa-tugas"],"struktur pengurus, jabatan, jumlah pengurus, ketua bidang, sekretaris bidang, bendahara, lima bidang, komposisi"],
+["masa-tugas","Masa tugas pengurus",["pengurus"],["ART 22","ART 24","ART 25","ART 26"],"Pengurus Besar dan Daerah bertugas 5 tahun, Pengurus Cabang 3 tahun, dan Pengurus Ranting 2 tahun.",["- Masa tugas dihitung sejak tanggal pelantikan.","- Pengurus lama (demisioner) tetap bertugas sampai pengurus baru dilantik."],["serah-terima","penjabat-sementara","pemilihan-pengurus"],"periode, berapa tahun, demisioner, masa jabatan, habis masa"],
+["pengurus-ranting","Pengurus Ranting",["pengurus","ranting"],["ART 26","PO I 20"],"Pengurus Ranting menjalankan organisasi di tingkat ranting selama 2 tahun, dipilih Rapat Ranting dan dilantik Pengurus Cabang.",["Tugasnya:","- menyiapkan Rapat Ranting dan Rapat Kerja Ranting","- melaksanakan peraturan, keputusan, dan program","- memberi informasi perkembangan organisasi ke Sidang Jemaat","- menerima anggota dan mengisi buku induk","Pengurus Ranting boleh membentuk panitia atau komisi untuk membantu pekerjaannya."],["rapat-ranting","susunan-pengurus","buku-induk","rapat-pengurus"],"pr, tugas ranting, fungsi ranting, kewajiban pengurus ranting"],
+["pengurus-cabang","Pengurus Cabang",["pengurus","cabang"],["ART 25","PO I 16"],"Pengurus Cabang menjalankan organisasi di tingkat cabang selama 3 tahun, dipilih Konferensi Cabang dan dilantik Pengurus Daerah.",["Tugasnya:","- menyiapkan Konferensi Cabang dan MPP Cabang","- melaksanakan peraturan, keputusan, dan program","- mengesahkan dan melantik Pengurus Ranting","- menghadiri Rapat Ranting, Rapat Kerja Ranting, dan kegiatan ranting sebagai pengarah","- memberi informasi perkembangan organisasi ke Sidang Jemaat","Kalau di suatu ranting belum ada pengurus, Pengurus Cabang boleh menetapkan pengurus sementara. Keputusan yang mengatasnamakan organisasi harus dibicarakan di rapat pengurus dulu."],["konferensi-cabang","mppc","susunan-pengurus","penjabat-sementara"],"pc, tugas cabang, fungsi cabang, kewajiban pengurus cabang, melantik ranting"],
+["pengurus-daerah","Pengurus Daerah",["pengurus"],["ART 24","PO I 12"],"Pengurus Daerah menjalankan organisasi di tingkat klasis selama 5 tahun, dan mengesahkan serta melantik Pengurus Cabang.",["Pengurus Daerah juga hadir sebagai pengarah di Konferensi Cabang, MPP Cabang, dan kegiatan cabang lainnya."],["konferensi-daerah","pengurus-cabang","pengurus-besar"],"pd, tugas daerah, klasis"],
+["pengurus-besar","Pengurus Besar dan Koordinator Wilayah",["pengurus"],["ART 22","ART 23","PO I 7","PO I 8"],"Pengurus Besar adalah pelaksana tertinggi organisasi selama 5 tahun, dibantu 8 Koordinator Wilayah (Korwil).",["- Pengurus Besar lebih banyak merencanakan, mengarahkan, dan mengoordinasikan.","- Ketua Umum dan Sekretaris Umum dipilih langsung di Kongres. Pengurus lainnya disusun formatur.","- Korwil adalah bagian dari Pengurus Besar yang bertugas di wilayah, misalnya Korwil 3 untuk Maluku Tengah dan Seram Bagian Timur."],["kongres","jenjang"],"pb, korwil, ketua umum, sekretaris umum, wilayah, delapan wilayah"],
+["serah-terima","Pelantikan dan serah terima jabatan",["pengurus","administrasi"],["ART 25","ART 26","PO I 16","PO I 20","PO I 28"],"Pengurus baru dilantik pengurus jenjang di atasnya sebelum sidang ditutup, sekaligus serah terima semua aset organisasi.",["- Naskah serah terima dibuat di atas kertas bermeterai.","- Ditandatangani pengurus lama, pengurus baru, dan pengurus jenjang di atasnya sebagai saksi.","- Serah terima ditandai dengan penyerahan bendera organisasi dari ketua lama ke ketua baru.","- Inventaris ikut diserahkan selengkapnya.","- Pengurus lama tetap bertanggung jawab sampai serah terima selesai."],["masa-tugas","inventaris","protokol-upacara"],"pelantikan, naskah serah terima, meterai, inventaris diserahkan, demisioner, sertijab"],
+["pengurus-pindah-jenjang","Pengurus yang naik ke jenjang lebih tinggi",["pengurus"],["PO I 16","PO I 20","PO I 23"],"Pengurus bisa direkrut atau mencalonkan diri ke jenjang di atasnya kalau sisa masa tugasnya kurang dari 12 bulan.",["Kalau terpilih menjadi ketua atau sekretaris di jenjang atas, ia harus mundur dari jabatan lamanya, secara tertulis atau di hadapan peserta sidang."],["rangkap-jabatan","antar-waktu"],"direkrut, dua belas bulan, pindah pengurus, mencalonkan diri, mengundurkan diri"],
+["rangkap-jabatan","Rangkap jabatan",["pengurus","disiplin"],["PO I 23"],"Pengurus AMGPM tidak boleh merangkap jabatan di dalam AMGPM.",["- Pengurus hanya boleh pindah ke jenjang di atasnya, dan harus mundur dari jenjang bawahnya.","- Ketua dan sekretaris tingkat Pengurus Besar dan Daerah tidak boleh menjadi ketua atau sekretaris di OKP lain atau partai politik yang setingkat."],["pengurus-pindah-jenjang","disiplin"],"dua jabatan, okp lain, partai politik, larangan"],
+["antar-waktu","Pergantian antar waktu (PAW)",["pengurus"],["PO I 22"],"Pengurus bisa diganti sebelum masanya habis kalau pindah, mundur, meninggal, atau dibebaskan dari jabatan.",["Pengurus bisa dibebaskan dari jabatan kalau:","- menyimpang dari AD/ART atau keputusan organisasi","- melanggar disiplin organisasi atau gereja","- tidak menjalankan tugas 3 bulan berturut-turut tanpa pemberitahuan atau alasan jelas","Cara menggantinya:","- pengganti dipilih di rapat pleno yang dibuat khusus untuk itu","- khusus ketua atau sekretaris, dipilih di sidang istimewa jenjangnya","- harus disetujui pengurus jenjang di atasnya, lalu dilantik"],["rapat-ranting-istimewa","konferensi-cabang-istimewa","disiplin","rapat-pengurus"],"paw, mengganti pengurus, pengurus tidak aktif, tiga bulan, berhenti, mundur, tidak pernah hadir"],
+["penjabat-sementara","Penjabat ketua dan sekretaris sementara",["pengurus"],["PO I 24"],"Kalau masa tugas sudah habis tetapi sidang pemilihan belum diadakan, pengurus jenjang di atasnya bisa menunjuk penjabat sementara.",["- Penjabat juga bisa ditunjuk kalau pengurus menyimpang dari aturan, atau untuk ranting dan cabang yang baru dibentuk.","- Tugas utamanya menyiapkan dan melaksanakan sidang pemilihan.","- Lamanya 3 bulan, dan bisa diperpanjang paling lama 1 bulan."],["masa-tugas","pemekaran"],"pjs, penanggungjawab sementara, masa habis, belum rapat, karateker"],
+["rapat-pengurus","Rapat pengurus: pleno, ketua, sekretaris, bendahara",["pengurus","administrasi"],["PO I 21"],"Rapat pleno dihadiri semua pengurus dan diadakan paling sedikit sebulan sekali.",["- Rapat pleno menilai program bulan lalu dan menyiapkan program bulan berikutnya.","- Rapat para ketua menyatukan pandangan atas usul setiap ketua bidang.","- Rapat para sekretaris membahas langkah pelaksanaan program.","- Rapat para bendahara membahas pencarian, pengelolaan, dan pemakaian uang.","Tiga rapat terakhir diadakan kalau perlu dan bersifat koordinasi, jadi tidak mengambil keputusan di luar tugasnya. Ketua dan sekretaris ikut hadir di ketiganya."],["kuorum","laporan-keuangan","notulen"],"rapat pleno, rapat bulanan, rapat para ketua, rapat sekretaris, rapat bendahara, koordinasi, sebulan sekali"],
+["badan-pembina","Badan Pembina",["pembina"],["ART 27"],"Badan Pembina mendampingi pengurus dengan nasihat, arahan, dan bimbingan, baik diminta maupun tidak.",["- Jumlahnya 3 sampai 7 orang, semuanya warga GPM.","- Dibentuk pengurus jenjangnya, lalu ditetapkan dan dikukuhkan pengurus jenjang di atasnya.","- Pimpinan gereja di jenjang itu menjadi pembina karena jabatannya.","- Bekerja bersama-sama, bukan perorangan.","- Masa tugasnya sama dengan masa tugas pengurus."],["pengurus-ranting","pengurus-cabang"],"pembina, penasihat, tugas pembina, jumlah pembina, pendampingan, mpab"],
+["mewakili-organisasi","Mewakili organisasi dan membuka kegiatan",["pengurus","administrasi"],["PO I 25"],"Ranting mewakili AMGPM di tingkat desa atau kelurahan, cabang di tingkat kecamatan, dan daerah di tingkat kabupaten atau kota.",["- Kalau ada beberapa ranting di satu kelurahan, semuanya setara dan berkoordinasi lewat Pengurus Cabang.","- Setiap kegiatan AMGPM wajib dibuka dan ditutup pengurus jenjang di atasnya."],["pernyataan-sikap","protokol-upacara"],"undangan dari luar, utusan, kegiatan dibuka siapa, mewakili, desa, kecamatan"],
+["pernyataan-sikap","Menyatakan sikap atas nama organisasi",["pengurus","disiplin"],["PO I 26"],"Daerah, cabang, dan ranting hanya boleh menyatakan sikap untuk wilayahnya, setelah berkonsultasi berjenjang sampai Pengurus Besar.",["Isinya tidak boleh bertentangan dengan AD/ART, Peraturan Organisasi, atau keputusan organisasi."],["mewakili-organisasi"],"pernyataan, demo, sikap organisasi, media, konsultasi"],
+["disiplin","Disiplin organisasi",["disiplin"],["PO I 27","ART 3"],"Disiplin bertujuan menggembalakan, bukan menghukum. Orangnya harus didengar dulu sebelum tindakan diambil.",["Tahapnya:","- pengurus mengumpulkan data dan mendengar yang bersangkutan","- kalau belum berhasil, pengurus mengambil tindakan sementara","- tindakan itu dan berkasnya diteruskan ke pengurus jenjang di atasnya untuk dipertimbangkan","- hasilnya dikembalikan untuk dilaksanakan","Bentuk tindakannya:","- teguran lisan atau tertulis","- skorsing untuk waktu tertentu","- dibebaskan dari tugas sebagai pengurus","- dicabut haknya sebagai anggota, hanya oleh Pengurus Besar","Batas waktunya 3 bulan sampai 1 tahun dan bisa diperpanjang. Yang dicabut haknya boleh membela diri di lembaga legislatif."],["hak-anggota","antar-waktu","berakhir-anggota"],"sanksi, hukuman, teguran, skorsing, dipecat, penggembalaan, pelanggaran, membela diri"],
+["protokol-upacara","Susunan upacara dan tata ruang",["atribut"],["PO I 28"],"Upacara resmi berurutan: ibadah, acara nasional, acara organisasi, laporan panitia, pidato ketua, sambutan, lagu Bagimu Negeri, penutup.",["- Acara nasional: lagu Indonesia Raya dan mengheningkan cipta.","- Acara organisasi: lagu wajib AMGPM dan pembacaan Mukadimah AD. Semua peserta berdiri.","- Upacara resmi diawali prosesi, dan pengurus memakai jas dan emblem.","Tata ruangnya:","- bendera Merah Putih di kanan, bendera AMGPM di kiri","- pejabat pemerintah duduk di depan kanan, pejabat gereja di depan kiri","Acara penutupan: lagu wajib, pidato ketua, arahan jenjang di atasnya, sambutan, lalu ibadah.","Pemakaman anggota: lagu wajib, riwayat hidup, pidato ketua, lalu penyerahan ke keluarga."],["atribut","serah-terima","mewakili-organisasi"],"protokoler, susunan acara, resepsi, urutan acara, pembukaan, penutupan, bendera sebelah mana, pelantikan, pemakaman, indonesia raya"],
+["atribut","Logo, bendera, jas, dan busana harian",["atribut"],["ART 28","PO I 30"],"Atribut AMGPM adalah lagu wajib, logo, bendera, jas organisasi, emblem, busana harian, dan fandel.",["- Bendera: putih, 150 x 100 cm, tepi kuning emas, logo di tengah bergaris tengah 40 cm. Dipakai di setiap acara resmi.","- Jas: ungu, lengan panjang, dengan kemeja putih dan celana panjang atau rok hitam. Laki-laki memakai dasi di acara resmi.","- Emblem: bulat, 3 cm, di dada kiri.","- Busana harian: kemeja ungu lengan pendek, logo di dada kiri, nama jenjang di dada kanan, tulisan Garam dan Terang Dunia di punggung.","- Fandel: segi lima putih 25 x 16 cm, untuk ruang sekretariat atau cendera mata.","Pengurus yang belum punya jas boleh memakai kemeja putih."],["makna-logo","protokol-upacara","motto"],"lambang, emblem, fandel, kemeja ungu, gardatedu, seragam, ukuran bendera, lagu wajib, pakaian"],
+["makna-logo","Makna warna logo",["atribut"],["PO I 30"],"Setiap warna di logo punya arti, misalnya ungu untuk rela berkorban tanpa pamrih sebagai organisasi gereja.",["- Merah: keberanian dan gerak Roh Kudus","- Biru muda: kesetiaan, dan laut sebagai sumber garam dunia","- Putih: kesucian dan terang","- Kuning: terang yang menembus kegelapan","- Ungu: hidup yang rela berkorban","- Hijau: pertumbuhan, harapan, dan kelestarian lingkungan","- Biru tua: kedalaman kasih setia","Logonya bola bumi yang berputar dengan lima garis lintang dan pita bertuliskan Matius 5:13a dan 14a."],["atribut","motto"],"arti logo, arti warna, ungu, biru, kuning, hijau, merah, putih, lambang bumi, obor"],
+["pemekaran","Pemekaran dan pembubaran ranting atau cabang",["pengurus"],["PO I 29","ART 32","AD 18","AD 19"],"Ranting atau cabang yang wilayahnya luas dan anggotanya banyak bisa dimekarkan, setelah dikaji dan disetujui sidang jenjangnya.",["Ukuran paling kecil: ranting 25 anggota, cabang 3 ranting, daerah 3 cabang.","Langkahnya:","- buat kajian kelayakan dan proposal: peta wilayah, jumlah calon anggota, pembagian harta","- ajukan ke Rapat Kerja Ranting atau MPP Cabang untuk dijadikan program","- laporkan ke pengurus jenjang di atasnya, lalu bina calon ranting atau cabang paling sedikit 3 bulan","- pengurus jenjang di atasnya meresmikan dengan surat keputusan","- ranting atau cabang baru mengadakan sidang pertamanya untuk memilih pengurus","Yang berdekatan juga bisa disatukan. Pembubaran perlu pertimbangan pimpinan gereja dan pengurus jenjang di atasnya."],["penjabat-sementara","jenjang"],"membentuk ranting baru, membentuk cabang baru, ranting baru, cabang baru, memekarkan, menggabungkan, bubar, proposal, syarat ranting, jumlah minimal anggota, 25 anggota"],
+["perubahan-aturan","Mengusulkan perubahan AD/ART dan PO",["dasar","sidang"],["AD 20","ART 33","PO I 31","PO I 32"],"Ranting boleh mengusulkan perubahan. Usulnya berjalan dari cabang ke daerah, lalu ke Pengurus Besar paling lambat 3 bulan sebelum sidang.",["- AD/ART hanya bisa diubah Kongres atau Kongres Istimewa.","- Peraturan Organisasi diubah di MPP."],["kongres","mpp"],"mengubah aturan, usul perubahan, amandemen, tiga bulan"],
+["tugas-ketua","Tugas ketua",["jabatan","pengurus"],["PO IV 1","PO IV 2"],"Ketua memimpin organisasi bersama sekretaris sebagai satu kesatuan, dan memimpin setiap rapat pengurus.",["- Mengarahkan dan mengawasi keserasian kerja pengurus.","- Memastikan garis besar program dijalankan sesuai keputusan sidang.","- Menyiapkan konsep untuk menentukan program yang didahulukan.","- Mencari, mengolah, dan memakai keuangan bersama sekretaris dan bendahara.","- Mewakili organisasi ke dalam dan ke luar, bersama sekretaris."],["tugas-sekretaris","tugas-ketua-bidang","rapat-pengurus","mewakili-organisasi"],"job description, uraian tugas, ketua ranting, ketua cabang, pimpinan"],
+["tugas-ketua-bidang","Tugas ketua bidang (Ketua I sampai V)",["jabatan","pengurus"],["PO IV 2"],"Ketua bidang menyusun arah program bidangnya bersama sekretaris bidang, dan bisa menggantikan ketua yang berhalangan.",["Tugas yang sama untuk semua ketua bidang:","- mengawasi pelaksanaan tugas sekretaris bidangnya","- menggantikan ketua atau ketua bidang lain yang berhalangan, atau sesuai mandat","- ikut memimpin rapat pengurus bersama ketua","Yang diurus masing-masing bidang:","- Ketua I, Organisasi: keanggotaan, sidang-sidang organisasi, humas, hubungan antar lembaga","- Ketua II, Pelayanan, Pendidikan, dan Pembangunan Masyarakat: pendidikan, diakonia, pastoral, lingkungan hidup, olahraga, kesehatan","- Ketua III, Keesaan dan Hubungan Agama-agama: ibadah dan persekutuan","- Ketua IV, Pekabaran Injil dan Komunikasi: kesenian, humas, media informasi, komunikasi","- Ketua V, Finansial dan Ekonomi: kegiatan usaha dan pencarian dana"],["tugas-sekretaris-bidang","susunan-pengurus","tugas-ketua"],"job description, uraian tugas, ketua i, ketua ii, ketua iii, ketua iv, ketua v, wakil ketua, menggantikan ketua"],
+["tugas-sekretaris","Tugas sekretaris",["jabatan","pengurus","administrasi"],["PO IV 1","PO IV 2"],"Sekretaris memimpin organisasi bersama ketua, mengoordinasikan program, dan mengurus sekretariat.",["- Mengoordinasikan program, lalu menilai pelaksanaannya secara menyeluruh.","- Mengarahkan kegiatan para sekretaris bidang.","- Menyiapkan agenda dan notulen rapat, lalu membagikannya ke semua pengurus.","- Mengurus sekretariat dan rumah tangganya.","- Menyampaikan informasi kebijakan organisasi secara berkala.","- Mencari, mengolah, dan memakai keuangan bersama ketua dan bendahara.","- Memimpin rapat kalau para ketua berhalangan."],["notulen","surat-masuk","nomor-surat","tugas-ketua","tugas-sekretaris-bidang"],"job description, uraian tugas, sekretaris ranting, sekretaris cabang, notulen, sekretariat, agenda rapat"],
+["tugas-sekretaris-bidang","Tugas sekretaris bidang (Sekretaris I sampai V)",["jabatan","pengurus"],["PO IV 2"],"Sekretaris bidang menyiapkan teknis program bidangnya dan melaporkannya di setiap rapat pengurus.",["- Menyusun arah program bidang bersama ketua bidangnya.","- Menyiapkan hal teknis dan kebutuhan program.","- Membuat laporan dan evaluasi program bidang untuk setiap rapat pengurus.","- Menandatangani surat keluar bidangnya, atau atas nama sekretaris kalau sekretaris berhalangan.","- Menggantikan sekretaris atau sekretaris bidang lain yang berhalangan, atau sesuai mandat.","Sekretaris I juga membantu sekretaris mengawasi penataan struktur dan kepengurusan."],["tugas-ketua-bidang","tugas-sekretaris","nomor-surat"],"job description, uraian tugas, sekretaris i, sekretaris ii, sekretaris iii, sekretaris iv, sekretaris v, wakil sekretaris, laporan bidang"],
+["tugas-bendahara","Tugas bendahara, Bendahara I, dan Bendahara II",["jabatan","pengurus","uang"],["PO IV 2","PO III 6"],"Bendahara memeriksa dan menandatangani setiap bukti kas, lalu melaporkan keuangan di rapat pengurus setiap 4 bulan.",["Bendahara:","- mencocokkan dokumen pengeluaran dengan anggaran","- menandatangani setiap bukti penerimaan dan pengeluaran kas","- mengatur penyimpanan dan pengelolaan harta organisasi","Bendahara I:","- mengatur penyimpanan dan pengeluaran uang atas perintah ketua atau ketua bidang","- menggantikan bendahara atau Bendahara II yang berhalangan","Bendahara II:","- mencatat setiap penerimaan dan pengeluaran ke Buku Kas Umum menurut buktinya","- mengurus arsip dan dokumen keuangan","- menggantikan bendahara atau Bendahara I yang berhalangan","Ketiganya menyusun RAPB dan pertanggungjawabannya bersama-sama."],["laporan-keuangan","buku-kas","bukti-kas","susun-anggaran"],"job description, uraian tugas, kas, buku kas, bendahara 1, bendahara 2, rapb, empat bulan"],
+["tugas-korwil","Tugas Koordinator Wilayah (Korwil)",["jabatan","pengurus"],["PO IV 2","ART 23"],"Koordinator Wilayah menyelaraskan program Pengurus Besar dengan daerah-daerah di wilayahnya, dan melaporkan perkembangannya.",["Korwil juga hadir di sidang tingkat daerah dan berkoordinasi dengan pemerintah di wilayahnya."],["pengurus-besar","pengurus-daerah"],"korwil, wilayah, pengurus besar"],
+["pendidikan-kader","Pendidikan kader: tiga jenjang",["kader"],["PO V 1","PO V 2","PO V 3","PO V 5","PO V 6","PO V 7","PO V 8"],"Setiap anggota wajib mengikuti pendidikan kader, mulai Jenjang Dasar di cabang, Menengah di daerah, lalu Lanjutan di Pengurus Besar.",["- Jenjang Dasar (PKJD): diadakan Pengurus Cabang. Pesertanya diutus Pengurus Ranting.","- Jenjang Menengah (PKJM): diadakan Pengurus Daerah. Pesertanya tamatan Jenjang Dasar yang diutus Pengurus Cabang.","- Jenjang Lanjutan (PKJL): diadakan Pengurus Besar. Pesertanya tamatan Jenjang Menengah yang diutus Pengurus Daerah.","Tamat berarti lulus dengan nilai paling rendah B (Baik). Penyelenggara menentukan jumlah peserta dan fasilitator, lalu melaporkan hasilnya ke jenjang di atasnya."],["materi-kader","fasilitator-kader","lulus-kader","juknis-kader"],"pkjd, pkjm, pkjl, kaderisasi, jenjang dasar, jenjang menengah, jenjang lanjutan, wajib ikut, siapa penyelenggara"],
+["materi-kader","Materi pendidikan kader",["kader"],["PO V 4","PO V 9","PO V 10","PO V 11"],"Jenjang Dasar punya 6 materi, Menengah 15 materi, dan Lanjutan 10 materi.",["Jenjang Dasar:","- etika dasar","- sejarah GPM","- pengembangan organisasi","- kepemimpinan dalam AMGPM","- pengelolaan media sosial","- iman Kristen dan budaya","Jenjang Menengah, antara lain:","- etika Kristen, ajaran GPM, pekabaran Injil, dokumen keesaan gereja","- pemecahan masalah, manajemen organisasi, etika kepemimpinan","- pendidikan karakter, kewarganegaraan, dan demokrasi","- digitalisasi, analisis sosial, kewirausahaan, budaya, lingkungan","Jenjang Lanjutan, antara lain:","- etika terapan, eklesiologi GPM, dialog antar umat beragama","- hukum, advokasi, HAM, politik lokal","- teknologi tepat guna, perencanaan sosial, pasar, advokasi lingkungan","Semua materi bersandar pada tiga pilar: keorganisasian, kegerejaan, dan sosial."],["pendidikan-kader","juknis-kader"],"kurikulum, mata pelajaran, silabus, bahan ajar, pilar, kapasitas kader"],
+["fasilitator-kader","Fasilitator pendidikan kader",["kader"],["PO V 12"],"Fasilitator adalah pelatih bersertifikat dari Pengurus Besar, atau orang luar AMGPM yang ahli di bidangnya.",["- Pelatihan fasilitator diadakan Pengurus Besar.","- Yang boleh ikut adalah tamatan Jenjang Menengah dengan nilai A (Amat Baik), diutus Pengurus Daerah.","- Sertifikat pelatih ditinjau lagi paling lama setiap 5 tahun."],["pendidikan-kader","lulus-kader"],"pelatih, master trainer, tot, narasumber, pemateri"],
+["lulus-kader","Penilaian, kelulusan, dan sertifikat kader",["kader"],["PO V 6","PO V 13"],"Peserta pendidikan kader dinyatakan lulus dengan predikat Amat Baik (A) atau Baik (B), lalu menerima sertifikat.",["- Blanko sertifikat dikeluarkan Pengurus Besar supaya seragam.","- Sertifikat Jenjang Dasar ditandatangani Pengurus Cabang setelah laporan evaluasinya disampaikan ke daerah dan Pengurus Besar.","- Evaluasi pembelajaran dilakukan penyelenggara setiap kali pendidikan kader selesai."],["pendidikan-kader","fasilitator-kader"],"nilai, predikat, sertifikat pkjd, evaluasi, amat baik, baik, blanko"],
+["pemilihan-pengurus","Cara memilih ketua dan sekretaris",["sidang","pengurus"],["PO VI 5","PO VI 8"],"Ketua dan sekretaris dipilih terpisah dan rahasia. Yang mendapat suara terbanyak terpilih.",["Urutannya di Rapat Ranting maupun Konferensi Cabang:","- dua saksi ditunjuk dari peserta luar biasa","- setiap peserta biasa menulis satu nama di kertas suara","- bakal calon perlu dukungan 15% sampai 30% suara peserta biasa. Batas pastinya ditetapkan komisi pemilihan","- bakal calon ditanya kesediaannya, lalu diperiksa menurut kriteria","- peserta memilih dari calon yang sah","Kalau calonnya hanya satu, sidang boleh langsung menetapkannya. Kalau suara terbanyak sama, pemilihan diulang hanya untuk calon yang sama suaranya."],["formatur","hak-bicara-suara","kuorum","rapat-ranting","konferensi-cabang"],"pemilihan pengurus, memilih pengurus, pemilihan ketua, pemilihan, calon, bakal calon, suara terbanyak, 15 persen, 30 persen, saksi, voting, rahasia, pencalonan, pilih ketua ranting"],
+["formatur","Tim Formatur",["sidang","pengurus"],["PO VI 5","PO VI 8"],"Tim Formatur terdiri dari 7 orang dan menyusun pengurus selain ketua dan sekretaris.",["- Ketua dan sekretaris terpilih memimpin tim.","- Anggotanya 4 wakil peserta dan 1 pengurus lama.","- Setiap nama diperiksa menurut kriteria pemilihan, lalu disahkan sidang.","- Setelah hasilnya disahkan, tim bubar."],["pemilihan-pengurus","susunan-pengurus"],"menyusun pengurus, tujuh orang, demisioner, melengkapi pengurus"],
+["hak-bicara-suara","Hak bicara dan hak suara di sidang",["sidang","anggota"],["PO VI 5","PO VI 7","PO VI 8"],"Peserta biasa punya hak bicara dan hak suara. Peserta luar biasa hanya punya hak bicara.",["- Peserta biasa di Rapat Ranting: pengurus ranting, semua anggota biasa ranting, dan wakil majelis jemaat atau ketua sektor.","- Peserta luar biasa: pengurus jenjang di atasnya dan undangan.","- Peserta biasa yang berumur di atas 45 tahun boleh bicara dan memilih, tetapi tidak bisa dipilih."],["pemilihan-pengurus","tata-cara-bicara","rapat-ranting"],"peserta biasa, peserta luar biasa, memilih, dipilih, 45 tahun, undangan, peninjau, siapa boleh memilih"],
+["tata-cara-bicara","Cara bicara dan interupsi di sidang",["sidang"],["PO VI 5","PO VI 7","PO VI 8"],"Peserta mendaftar dulu, lalu bicara sambil berdiri paling lama 3 menit. Setiap sidang pleno dibuka dua babak.",["- Yang boleh bicara di babak kedua hanya yang sudah bicara di babak pertama, dengan pokok yang sama.","- Interupsi harus diizinkan pimpinan sidang, dan bisa dihentikan kalau sudah jelas atau menyinggung pribadi.","- Di MPP Cabang, wakil setiap ranting mendapat 7 menit untuk menanggapi laporan evaluasi Pengurus Cabang."],["hak-bicara-suara","majelis-ketua","kuorum"],"tiga menit, dua babak, interupsi, mendaftar bicara, point of order, klarifikasi"],
+["komisi-sidang","Komisi di Rapat Ranting dan Konferensi Cabang",["sidang"],["PO VI 5","PO VI 8"],"Sidang dibagi ke enam komisi: GBPP, Program, Anggaran, Umum, Kriteria dan Tata Cara Pemilihan, serta Khusus.",["- Majelis Ketua menunjuk ketua, wakil ketua, dan sekretaris komisi dari peserta biasa.","- Pengurus lama mendampingi komisi sesuai tugasnya."],["majelis-ketua","gbpp","susun-anggaran"],"komisi gbpp, komisi program, komisi anggaran, komisi umum, komisi khusus, komisi kriteria"],
+["sumber-uang","Dari mana uang organisasi",["uang"],["AD 16","ART 29","PO III 1","PO III 5","PO III 6","PO III 7"],"Uang organisasi berasal dari persembahan syukur, iuran dan tanggungan, hibah, sumbangan yang tidak mengikat, dan usaha yang sah.",["Di anggaran, pendapatan dikelompokkan menjadi:","- pendapatan tetap: di ranting berupa kolekta, iuran anggota, dan subsidi. Di cabang berupa iuran ranting, tanggungan sidang, dan subsidi","- pendapatan bidang: hasil program tiap bidang","- persepuluhan dan syukur lainnya","- pendapatan lain-lain: sumbangan, hibah, atau warisan","Semua harta di setiap jenjang adalah milik organisasi sebagai satu kesatuan. Pengurus jenjangnya yang bertanggung jawab mengelola."],["iuran","kode-anggaran","belanja","tahun-anggaran"],"pendapatan, perbendaharaan, kolekta, persepuluhan, hibah, sumbangan, subsidi, dana, usaha dana, harta milik"],
+["iuran","Iuran dan tanggungan",["uang","anggota"],["ART 4","ART 29","PO III 7","PO III 10"],"Anggota membayar iuran ke ranting, ranting membayar iuran ke cabang, cabang ke daerah, dan daerah ke Pengurus Besar.",["Selain iuran, ada tanggungan, yaitu biaya ikut sidang jenjang di atasnya:","- ranting menanggung Konferensi Cabang atau MPP Cabang","- cabang menanggung Konferensi Daerah atau MPP Daerah","- daerah menanggung Kongres atau MPP","Iuran tahun lalu yang baru dibayar sekarang dicatat sebagai tunggakan, dengan kode sendiri. Di aplikasi ini, tagihan dan tunggakanmu ada di halaman Iuran."],["kewajiban-anggota","sumber-uang","kode-anggaran","belanja"],"bayar iuran, iuran anggota, iuran ranting ke cabang, tunggakan, kewajiban bayar, tanggungan konfercab, tanggungan mppc"],
+["tahun-anggaran","Tahun anggaran dan tahun buku",["uang"],["ART 29","ART 30","PO III 3"],"Tahun anggaran mengikuti tahun kalender, dari Januari sampai Desember.",["Uang dicatat pada tahun uang itu diterima atau dikeluarkan. Jadi kegiatan tahun lalu yang baru dibayar tahun ini menjadi belanja tahun ini."],["susun-anggaran","prinsip-anggaran","laporan-keuangan"],"januari, desember, tahun takwim, cash stelsel, lewat tahun, tahun kalender, realisasi"],
+["prinsip-anggaran","Prinsip menyusun anggaran",["uang"],["ART 30","PO III 2","PO III 3","PO III 4"],"Anggaran harus berimbang antara pendapatan dan belanja, mendahulukan program penting, dan menghindari pemborosan.",["- Dinamis: keseimbangannya boleh berubah dari tahun ke tahun sesuai kebutuhan.","- Bruto: semua penerimaan dicatat utuh, belum dipotong biaya.","- Tertib, terbuka, dan bisa dipertanggungjawabkan dengan bukti yang sah.","- Anggaran menjadi dasar menjalankan, mengawasi, dan membagi uang selama satu tahun."],["susun-anggaran","tahun-anggaran","laksanakan-anggaran"],"berimbang, dinamis, bruto, asas, transparan, hemat, prioritas, fungsi anggaran"],
+["susun-anggaran","Menyusun RAPB sampai menjadi APB",["uang","sidang"],["ART 30","PO III 12"],"Bendahara menyusun rancangan (RAPB), rapat pleno membahasnya, lalu sidang jenjang itu mengesahkannya menjadi APB.",["Urutannya:","- Bendahara, Bendahara I, dan Bendahara II mengubah rencana program menjadi angka","- rapat pleno pengurus membahas rancangan itu","- Bendahara mengajukannya ke sidang: Rapat Ranting atau Rapat Kerja Ranting di ranting, Konferensi Cabang atau MPP Cabang di cabang","- komisi anggaran membahas, lalu sidang menetapkannya dengan surat keputusan","- APB dibagikan ke setiap bidang, bendahara, dan Tim Verifikasi"],["prinsip-anggaran","kode-anggaran","laksanakan-anggaran","tugas-bendahara"],"rapb, apb, rancangan anggaran, pengesahan anggaran, tahapan, komisi anggaran, siapa menyusun"],
+["belanja","Jenis belanja",["uang"],["PO III 8","PO III 9","PO III 10"],"Belanja dibagi menjadi belanja tetap, barang, pemeliharaan, perjalanan dinas, rapat, bidang, dan lain-lain.",["- Belanja tetap: honor, iuran ke jenjang di atas, tanggungan sidang, dan belanja rutin lain","- Belanja barang: alat tulis kantor dan inventaris","- Belanja pemeliharaan: merawat inventaris","- Belanja perjalanan dinas: perjalanan di dalam atau ke luar daerah","- Belanja rapat: rapat koordinasi pengurus","- Belanja bidang: program lima bidang pelayanan","- Belanja lain-lain: sumbangan dan belanja yang tidak masuk kelompok di atas"],["kode-anggaran","laksanakan-anggaran","sumber-uang"],"belanja kegiatan, pengeluaran, atk, alat tulis, inventaris, perjalanan dinas, transpor, honor, konsumsi rapat, belanja bidang"],
+["kode-anggaran","Kode mata anggaran",["uang"],["PO III 11"],"Setiap pendapatan memakai kode yang diawali I, dan setiap belanja memakai kode yang diawali II.",["Pendapatan:","- I.1: sisa lebih tahun lalu","- I.2: pendapatan tetap, misalnya kolekta ranting I.2.01 dan iuran I.2.02","- I.3: pendapatan bidang, dari I.3.01 sampai I.3.05 menurut bidangnya","- I.4: persepuluhan dan syukur lainnya","- I.5: sumbangan dan lain-lain","Belanja:","- II.1: sisa kurang tahun lalu","- II.2: belanja tetap, misalnya honor II.2.01 dan iuran ke jenjang di atas II.2.02","- II.3: belanja barang, misalnya alat tulis II.3.01","- II.4: pemeliharaan inventaris","- II.5: perjalanan dinas","- II.6: rapat dan musyawarah","- II.7: belanja bidang, dari II.7.01 sampai II.7.05 menurut bidangnya","- II.8: sumbangan dan lain-lain","Kolekta di cabang masuk pendapatan Bidang III, yaitu I.3.03. Pengurus bisa melihat semua kode ini beserta angkanya di halaman Realisasi anggaran."],["sumber-uang","belanja","susun-anggaran"],"kode ma, i.2.01, i.2.02, i.3, ii.7, ii.3.01, batang tubuh, pos anggaran, nomor kode, lampiran 1"],
+["laksanakan-anggaran","Memakai anggaran: batas belanja",["uang"],["PO III 13","PO III 17"],"Jumlah di APB adalah batas tertinggi. Pengeluaran tidak boleh dibebankan ke pos yang tidak ada atau tidak cukup uangnya.",["Belanja harus hemat, tidak mewah, dan bisa dipertanggungjawabkan. Bidang yang butuh uang mengajukan Daftar Permintaan Pembayaran sesuai programnya."],["uang-keluar","belanja","prinsip-anggaran"],"pagu, plafon, melebihi anggaran, tidak cukup, permintaan pembayaran, dpp"],
+["uang-masuk","Langkah mencatat uang masuk",["uang","administrasi"],["PO III 14","PO III 17","PO III 18"],"Uang masuk diserahkan ke Bendahara I, dibuatkan bukti dua lembar, ditandatangani bendahara dan ketua, lalu dicatat Bendahara II.",["Urutannya:","- bidang menyerahkan uang ke Bendahara I","- Bendahara I menghitung dan membuat bukti penerimaan dua lembar","- bendahara memeriksa dan menandatangani, lalu ketua menandatangani","- lembar pertama untuk yang menyerahkan, lembar kedua untuk Bendahara II","- Bendahara II mencatatnya di Buku Kas Umum dan menyimpan buktinya"],["uang-keluar","buku-kas","bukti-kas","tugas-bendahara"],"penerimaan kas, prosedur, kwitansi, setor, kolekta, bukti penerimaan, dua lembar"],
+["uang-keluar","Langkah mencatat uang keluar",["uang","administrasi"],["PO III 15","PO III 17","PO III 18"],"Bidang mengajukan permintaan pembayaran, ketua menyetujui, Bendahara I membayar, lalu Bendahara II mencatat.",["Urutannya:","- ketua atau sekretaris bidang mengajukan Daftar Permintaan Pembayaran sesuai anggaran","- ketua memeriksa dan menandatangani tanda setuju","- Bendahara I membuat bukti pengeluaran dua lembar, sambil memeriksa sisa anggaran bidang itu","- bendahara lalu ketua menandatangani bukti","- Bendahara I membayar, dan penerima menandatangani","- Bendahara II mencatatnya di Buku Kas Umum dan menyimpan buktinya"],["laksanakan-anggaran","uang-masuk","buku-kas","bukti-kas"],"belanja kegiatan, pengeluaran kas, prosedur, permintaan pembayaran, dpp, pembayaran, kwitansi, minta uang, pencairan"],
+["bukti-kas","Bukti atau kwitansi kas",["uang","administrasi"],["PO III 14","PO III 15"],"Setiap uang masuk dan keluar harus punya bukti yang lengkap dan sah, dan disahkan bendahara.",["Isi buktinya:","- nomor bukti, tahun anggaran, dan kode mata anggaran","- dari siapa atau untuk siapa, dan untuk keperluan apa","- jumlah dalam angka dan huruf","- tempat dan tanggal","- tanda tangan yang menyerahkan, yang menerima, dan ketua"],["uang-masuk","uang-keluar","buku-kas"],"kwitansi, nota, tanda tangan, bukti sah, isi kwitansi, nomor bukti"],
+["buku-kas","Buku Kas Umum dan cara memperbaiki salah catat",["uang","administrasi"],["PO III 14","PO III 15"],"Buku Kas Umum diisi Bendahara II menurut bukti, dan salah tulis dicoret lalu diparaf, tidak boleh dihapus.",["Kolomnya: tanggal, uraian, kode mata anggaran, penerimaan, dan pengeluaran. Tanggal yang dipakai adalah tanggal uangnya bergerak, bukan tanggal mencatat. Baris pertama berisi saldo bulan atau tahun lalu.","Kalau salah catat:","- masih bulan yang sama: coret angkanya sampai tetap terbaca, paraf, lalu tulis angka yang benar","- sudah bulan berikutnya: catat jumlah yang sama di sisi sebaliknya lalu tulis ulang yang benar, atau catat selisihnya saja"],["bukti-kas","tutup-kas","tugas-bendahara"],"bku, buku kas, salah tulis, tipe ex, coret, paraf, kontra pos, kolom buku kas, bendahara ii, lampiran 4"],
+["tutup-kas","Penutupan kas dan selisih",["uang"],["PO III 21","Juknis 6"],"Uang tunai dan saldo bank dihitung lalu dicocokkan dengan saldo buku. Selisihnya harus dicatat dan dijelaskan.",["- Uang lebih sedikit dari buku: selisihnya dicatat sebagai pengeluaran.","- Uang lebih banyak dari buku: selisihnya dicatat sebagai penerimaan.","Hasil hitungannya ditulis di Register Penutupan Kas: jumlah penerimaan, jumlah pengeluaran, saldo buku, rincian uang tunai, dan saldo bank."],["buku-kas","juknis-verifikasi","laporan-keuangan"],"register penutupan kas, saldo, selisih, tekor, kurang, lebih, hitung uang, cocokkan kas, lampiran 5"],
+["laporan-keuangan","Laporan keuangan dan pertanggungjawaban",["uang"],["PO III 24","PO III 25","PO III 26","PO IV 2"],"Bendahara melaporkan keuangan di rapat pleno setiap 4 bulan, dan pertanggungjawaban setahun disahkan di sidang.",["Urutan pertanggungjawabannya:","- kumpulkan catatan dan bukti penerimaan dan pengeluaran","- susun realisasi per kegiatan dan per kode anggaran","- bahas di rapat pleno","- diperiksa Tim Verifikasi","- dibahas dan disahkan di sidang","Pelanggaran bisa terkena tindakan disiplin. Kalau merugikan uang organisasi, yang bersangkutan harus menggantinya."],["tim-verifikasi","lpj","tahun-anggaran","disiplin"],"empat bulan, laporan berkala, realisasi, pertanggungjawaban, ganti rugi, perhitungan anggaran"],
+["tim-verifikasi","Tim Verifikasi",["uang"],["ART 31","PO III 22","PO III 23"],"Setiap jenjang wajib punya Tim Verifikasi: 3 orang yang memeriksa laporan keuangan setiap tahun.",["- Dibentuk di rapat pleno pengurus, dan dilantik pengurus jenjang di atasnya.","- Susunannya satu ketua dan dua anggota. Masa tugasnya sama dengan pengurus.","- Hasil pemeriksaannya diserahkan ke pengurus untuk dilampirkan di laporan ke sidang.","- Laporan keuangan harus diperiksa dulu sebelum dibawa ke sidang. Kalau tidak bisa, Tim Verifikasi jenjang di atasnya boleh memeriksa."],["juknis-verifikasi","laporan-keuangan","lpj"],"pemeriksa keuangan, audit, pengawasan, verifikator, tiga orang, siapa membentuk"],
+["pengawasan-uang","Pembinaan dan pengawasan keuangan",["uang"],["PO III 19","PO III 20","PO III 21","PO III 27"],"Setiap jenjang mengawasi pemakaian anggarannya sendiri, dan Pengurus Besar membina pengelolaan keuangan di semua jenjang.",["Pembinaan itu berupa pedoman, bimbingan, konsultasi, dan pelatihan. Pengawasan dari luar kepengurusan dilakukan Tim Verifikasi."],["tim-verifikasi","laporan-keuangan"],"pengawasan intern, pengendalian, pembinaan, pengurus besar, supervisi"],
+["uang-titipan","Uang titipan pihak lain (UKP)",["uang"],["PO III 1","PO III 16"],"Uang yang hanya lewat, misalnya titipan untuk pihak lain, dicatat terpisah dan tidak dihitung sebagai pendapatan atau belanja.",["Namanya Urusan Kas dan Perhitungan (UKP), dengan laporan arus kasnya sendiri."],["sumber-uang","kode-anggaran"],"urusan kas dan perhitungan, ukp, titipan, pihak ketiga, bukan pendapatan"],
+["jenis-surat","Jenis surat organisasi",["surat","administrasi"],["PO II 6","Juknis 2"],"Ada lima jenis surat: surat dinas umum, surat keputusan, surat keterangan, rekomendasi, dan mandat.",["- Surat dinas umum: surat sehari-hari, misalnya undangan dan pemberitahuan.","- Surat keputusan (KPTS): keputusan sidang atau pengurus, dan mengikat ke dalam organisasi.","- Surat keterangan (K): menjelaskan status seseorang sebagai anggota atau pengurus.","- Rekomendasi (R): pesan sidang kepada pengurus, atau dukungan pengurus terhadap suatu kegiatan.","- Mandat (M): pelimpahan tugas atau wewenang kepada seseorang."],["nomor-surat","menulis-surat","isi-surat-keputusan"],"surat dinas, surat keputusan, sk, surat keterangan, rekomendasi, mandat, kpts, surat tugas, macam surat"],
+["nomor-surat","Cara membuat nomor surat",["surat","administrasi"],["PO II 5","PO II 6"],"Nomor surat terdiri dari nomor urut, kode bidang, kode jenjang, dan tahun. Contoh untuk ranting: 05/IV/PD.13-PC.10-PR.02/2026.",["Arti contoh itu: surat ke-5, Bidang IV, Daerah 13, Cabang 10, Ranting 02, tahun 2026. Surat cabang berhenti di PC.10.","Kode bidang:","- I sampai V: lima bidang","- VI: keuangan, dari bendahara","- VII: umum dan pihak luar","Kode jenis surat menggantikan kode bidang:","- KPTS: surat keputusan, misalnya 04/KPTS/PD.13-PC.10-PR.02/ORG/2026. ORG untuk pengangkatan pengurus, dan P untuk panitia","- R: rekomendasi","- M: mandat","- K: surat keterangan","Nomor urut tidak dibagi per bidang, dan mulai dari awal lagi setiap tahun. Surat keputusan, rekomendasi, dan mandat punya urutan nomornya sendiri. Nomor daerah ditetapkan Pengurus Besar, nomor cabang oleh Pengurus Daerah, dan nomor ranting oleh Pengurus Cabang."],["jenis-surat","tanda-tangan-surat","nomor-keputusan-sidang","surat-keluar"],"kode surat, penomoran, format nomor, kpts, pd pc pr, nomor surat keluar, contoh nomor, kode daerah"],
+["nomor-keputusan-sidang","Nomor keputusan sidang",["surat","sidang"],["PO II 6"],"Keputusan sidang memakai kode sidangnya dan urutan sidang dalam angka Romawi. Contoh Rapat Ranting: 05/KPTS/D.14-C.10-RR-V.2/2026.",["Arti contoh itu: keputusan ke-5, Daerah 14, Cabang 10, Rapat Ranting ke-5, Ranting 2.","Kode sidangnya:","- KC: Konferensi Cabang","- KCI: Konferensi Cabang Istimewa","- MPPC: MPP Cabang","- RR: Rapat Ranting","- RRI: Rapat Ranting Istimewa","- RKR: Rapat Kerja Ranting"],["nomor-surat","isi-surat-keputusan","rapat-ranting","konferensi-cabang"],"nomor keputusan rapat ranting, konfercab, mppc, rkr, kode sidang, angka romawi"],
+["tanda-tangan-surat","Siapa menandatangani surat",["surat","administrasi"],["PO II 6","PO IV 2","Juknis 2"],"Surat bidang ditandatangani ketua dan sekretaris bidangnya. Surat umum ditandatangani ketua dan sekretaris.",["- Kode I sampai V: ketua dan sekretaris bidang itu.","- Kode VI: bendahara. Menurut juknis, bendahara bersama ketua.","- Kode VII: ketua dan sekretaris.","- Surat keputusan selalu ditandatangani dua orang, yaitu ketua dan sekretaris atau yang mewakili.","Pengurus lain boleh menandatangani sesuai kewenangan yang diberikan."],["nomor-surat","cap","tugas-sekretaris-bidang"],"tanda tangan, ttd, kewenangan, atas nama, berhalangan, cap di mana"],
+["surat-masuk","Menangani surat masuk dan disposisi",["surat","administrasi"],["PO II 6","Juknis 2"],"Surat masuk dicatat di buku agenda, diberi disposisi, lalu dikerjakan sampai tuntas.",["Disposisi adalah petunjuk untuk siapa surat itu dan apa yang harus dilakukan, misalnya dirapatkan, dipelajari, atau diperbanyak dan dikirim.","Kolom buku agenda surat masuk:","- nomor urut","- pengirim","- tanggal surat dan nomor surat","- perihal","- tanggal diterima","- keterangan","Nomor agenda berlanjut terus sampai akhir tahun, lalu mulai lagi dari satu."],["surat-keluar","arsip","tugas-sekretaris"],"disposisi, buku agenda, agenda surat, lembar disposisi, terima surat, teruskan surat, buku administrasi"],
+["surat-keluar","Menyiapkan surat keluar",["surat","administrasi"],["PO II 6","PO II 8"],"Surat keluar dikonsep, dicatat di agenda, diketik, ditandatangani, diarsipkan, lalu dikirim lewat buku ekspedisi.",["Buku ekspedisi wajib ada di setiap jenjang, supaya ada bukti surat sampai ke alamatnya. Kolom agendanya sama seperti surat masuk, tetapi berisi penerima dan tanpa tanggal terima."],["surat-masuk","nomor-surat","arsip","menulis-surat"],"konsep surat, ekspedisi, buku ekspedisi, kirim surat, tanda terima surat"],
+["menulis-surat","Menulis surat dinas yang benar",["surat"],["Juknis 2"],"Surat dinas berurutan: kop, tanggal dan nomor, lampiran, hal, alamat, salam, isi, penutup, lalu tanda tangan.",["- Kop memuat nama organisasi dan alamat lengkap, tanpa singkatan. Tulis Jalan, bukan Jln.","- Tanggal ditulis di kanan, tanpa nama kota, dan nama bulan ditulis lengkap.","- Hal ditulis singkat dan padat.","- Di alamat cukup tulis Kepada atau Yth., jangan keduanya.","- Pakai kami kalau atas nama organisasi, dan saya kalau pribadi.","- Setelah salam penutup, tulis motto AMGPM dengan huruf besar.","- Nama jelas ditulis tanpa kurung, dan jabatan di bawahnya.","- Tembusan hanya untuk pihak yang perlu tahu. Arsip tidak perlu ditulis di tembusan."],["nomor-surat","jenis-surat","cap"],"format surat, kop surat, tanggal surat, lampiran, hal, salam pembuka, penutup, tembusan, contoh surat, yth"],
+["isi-surat-keputusan","Isi surat keputusan",["surat","sidang"],["Juknis 2"],"Surat keputusan memuat menimbang, mengingat, memperhatikan, lalu memutuskan.",["- Menimbang: alasan keputusan dibuat.","- Mengingat: dasar aturannya, misalnya pasal AD/ART.","- Memperhatikan: surat permohonan, saran, atau pendapat peserta.","- Memutuskan: isi keputusan dalam butir pertama, kedua, dan seterusnya, termasuk masa berlakunya.","Di akhir ditulis tempat dan tanggal penetapan, lalu tanda tangan ketua dan sekretaris."],["jenis-surat","nomor-surat","nomor-keputusan-sidang"],"sk, menimbang, mengingat, memperhatikan, memutuskan, menetapkan, bagian surat keputusan"],
+["cap","Cap organisasi",["surat","atribut"],["PO II 7","Juknis 2"],"Cap organisasi bulat dengan garis tengah 4 cm, berisi logo, nama AMGPM, dan nama jenjang.",["- Tulisan di bagian atas nama organisasi, dan di bagian bawah nama jenjang, misalnya Pengurus Ranting diikuti nama rantingnya.","- Cabang dan ranting tidak perlu menulis nama jenjang di atasnya.","- Setiap surat dinas ditandatangani dan diberi cap. Cap diletakkan di sebelah kanan tanda tangan ketua."],["tanda-tangan-surat","papan-nama"],"stempel, ukuran cap, tulisan cap, letak cap"],
+["arsip","Arsip, dokumen penting, dan rahasia",["administrasi"],["PO II 8","PO II 9"],"Surat masuk dan keluar disimpan rapi dalam map di tempat yang aman, dan diserahkan lengkap saat ganti pengurus.",["- Surat berharga seperti surat tanah, buku tabungan, dan daftar inventaris disimpan khusus.","- Penyimpanannya dilaporkan saat serah terima atau kepada tim pemeriksa.","- Surat disimpan paling lama 25 tahun, menurut penting tidaknya surat itu."],["surat-masuk","serah-terima","inventaris"],"menyimpan surat, map, bundel, lemari, surat tanah, dokumen, musnah, berapa lama disimpan"],
+["notulen","Notulen dan daftar hadir rapat",["administrasi","sidang"],["PO IV 2","Juknis 8"],"Sekretaris menyiapkan agenda rapat, mencatat notulen, lalu membagikannya ke semua pengurus.",["Di sidang, sekretaris mengedarkan daftar hadir sebelum sidang dibuka, dan membacakan semua keputusan sebelum sidang ditutup."],["rapat-pengurus","tugas-sekretaris","surat-masuk"],"catatan rapat, daftar hadir, absen, agenda rapat, sekretaris"],
+["sekretariat","Sekretariat dan tenaga administrasi",["administrasi"],["PO II 1","PO II 2","PO II 3","PO II 10"],"Setiap jenjang perlu sekretariat yang jelas alamatnya, biasanya menyatu dengan kantor gereja di jenjang itu.",["- Ranting dan cabang memakai kantor jemaat atau konsistori.","- Kalau satu jemaat punya beberapa ranting, sekretariat boleh di rumah salah satu pengurus atau gedung sendiri.","- Pengurus boleh mengangkat tenaga administrasi dengan surat keputusan dan uraian tugas, sesuai kemampuan dana."],["papan-nama","arsip"],"kantor, ruangan, alamat, pegawai, rumah pengurus, personalia"],
+["papan-nama","Papan nama sekretariat",["administrasi","atribut"],["PO II 4"],"Papan nama cabang dan ranting berukuran 120 x 90 cm, dasar putih, logo di kiri atas.",["- Isinya logo, nama organisasi menurut jenjangnya, dan alamat, dengan huruf besar tegak.","- Garis tengah logo 20 cm.","- Nama ranting atau cabang ditulis lebih besar.","- Dipasang di tanah atau digantung di dinding, asal mudah dibaca dan aman.","Untuk daerah ukurannya 140 x 105 cm, dan untuk Pengurus Besar 180 x 130 cm."],["sekretariat","cap","atribut"],"ukuran papan nama, warna papan, plang, tulisan papan"],
+["juknis-alih-status","Penerimaan anggota baru menurut juknis",["anggota"],["Juknis 1"],"Calon anggota berusia 17 tahun, mengisi formulir dan surat pernyataan, mengikuti kegiatan penerimaan, lalu dikukuhkan.",["Berkas yang disiapkan:","- fotokopi akta kelahiran","- fotokopi sertifikat tamat sekolah minggu dan tunas pekabaran Injil, atau surat keterangan Majelis Jemaat","- pas foto","- surat pernyataan menerima asas, tujuan, motto, dan AD/ART","Urutan kegiatannya:","- Pengurus Ranting menyurati Majelis Jemaat dan membagikan formulir","- alih status dilakukan dalam ibadah jemaat. Ketua Majelis Jemaat menyerahkan remaja kepada ketua ranting atau cabang","- Pengurus Cabang mengadakan kegiatan penerimaan, dengan materi sejarah AMGPM, AD/ART, motto, dan etika pergaulan","- inisiasi dan pengukuhan oleh pelayan firman","Remaja yang masih 16 tahun saat alih status diterima di tahun berikutnya."],["menerima-anggota","siapa-anggota","buku-induk"],"syarat anggota baru, formulir pendaftaran, surat pernyataan, inisiasi, smtpi, katekisasi, akta kelahiran, pas foto, pengukuhan"],
+["juknis-kader","Pelaksanaan pendidikan kader menurut juknis",["kader"],["Juknis 3"],"Juknis 2017 memberi contoh lama kegiatan: Jenjang Dasar 35 jam dalam 2 hari, Menengah 35 jam dalam 3 hari, Lanjutan 89 jam dalam 5 hari.",["- Satu jam pelajaran 45 menit.","- Caranya ceramah, tanya jawab, simulasi, kerja kelompok, dan studi lapangan.","- Penyelenggara mengisi formulir data peserta, data pelatih, dan lembar evaluasi.","Daftar materi di juknis ini sudah diganti oleh PO V tahun 2024. Pakai daftar materi yang baru."],["materi-kader","pendidikan-kader","lulus-kader"],"jam pelajaran, lama kegiatan, metode, formulir kader, data peserta, evaluasi narasumber",["PO V 9","PO V 10","PO V 11"]],
+["juknis-anggota-kehormatan","Mengusulkan anggota kehormatan menurut juknis",["anggota"],["Juknis 4"],"Calonnya warga GPM di atas 45 tahun atau tokoh yang berjasa besar bagi AMGPM, dan bukan pengurus atau pembina yang sedang bertugas.",["- Jasanya bukan sekadar menyumbang uang untuk satu program.","- Usulnya dilengkapi biodata, riwayat jasa, dan pas foto.","- Yang ditetapkan menerima surat keputusan, kartu anggota kehormatan, dan Bintang Pelayanan AMGPM.","- Kalau sudah meninggal, tanda kehormatan diberikan kepada keluarganya."],["anggota-kehormatan","siapa-anggota"],"syarat anggota kehormatan, bintang pelayanan, biodata, tanda kehormatan, berjasa, senior"],
+["advokasi","Advokasi masyarakat",["pengurus"],["Juknis 5"],"Advokasi adalah mendampingi orang atau kelompok supaya haknya terpenuhi, misalnya soal lingkungan, hak ulayat, atau kekerasan.",["Yang dikerjakan cabang dan ranting:","- membangun kesadaran warga lewat diskusi dan aksi nyata, misalnya tanam pohon","- bekerja sama dengan pemerintah desa dan semua unsur masyarakat, lintas agama dan suku","- mengumpulkan data dan urutan kejadian","Langkahnya: bentuk tim, kumpulkan data, pelajari masalahnya, siapkan jalan keluar, dampingi, lalu nilai hasilnya."],["pernyataan-sikap","mewakili-organisasi"],"pendampingan, hak ulayat, lingkungan, kekerasan, masyarakat adat, tim advokasi, hukum, ham, membela"],
+["juknis-verifikasi","Cara memeriksa keuangan menurut juknis",["uang"],["Juknis 6"],"Tim Verifikasi mencocokkan bukti, buku kas, uang yang ada, dan anggaran, lalu membuat laporan dengan kesimpulannya.",["Dokumen yang disiapkan bendahara:","- APB dan Buku Kas Umum","- Daftar Permintaan Pembayaran dan kwitansi","- laporan bank","- daftar inventaris","Yang diperiksa:","- setiap catatan cocok dengan buktinya dan kodenya benar","- uang tunai dihitung dan dicocokkan dengan saldo buku","- rekening bank atas nama organisasi, bukan perorangan","- barang inventaris benar-benar ada, dan bagaimana kondisinya","Anggota tim tidak boleh berasal dari pengurus jenjang yang diperiksa atau jenjang di atasnya. Aturan pembentukan tim di juknis ini sudah diganti oleh PO III tahun 2024: tim dibentuk di rapat pleno pengurus."],["tim-verifikasi","tutup-kas","inventaris"],"audit, pemeriksaan kas, dokumen verifikasi, laporan verifikasi, rekonsiliasi bank, rekening organisasi",["PO III 23"]],
+["inventaris","Inventaris: mencatat dan memberi kode barang",["administrasi","uang"],["Juknis 7","PO III 1"],"Semua barang organisasi dicatat Bendahara II di Daftar Inventaris Barang, diberi label, dan dilaporkan bersama laporan keuangan.",["Yang dicatat: kode, nama, merek, bahan, asal-usul, tahun, ukuran, jumlah menurut kondisi (baik, rusak ringan, rusak berat), dan harga.","Delapan kelompok kode barang:","- 1: tanah","- 2: bangunan","- 3: kendaraan","- 4: peralatan dan mesin","- 5: instalasi dan jaringan","- 6: perlengkapan ibadah","- 7: perlengkapan organisasi","- 8: aset lain, misalnya buku","Label memuat kode pemilik, kode barang, tahun, dan nomor urut barang. Menjual, menukar, atau menghibahkan barang harus diputuskan sidang jenjangnya."],["serah-terima","juknis-verifikasi","arsip"],"daftar barang, harta milik, kode barang, label barang, aset, rusak, hibah, jual barang, kursi, sound system"],
+["jalannya-sidang","Jalannya sidang dari buka sampai tutup",["sidang"],["Juknis 8","PO VI 5","PO VI 8"],"Sidang pemilihan berjalan dari pengesahan peserta, laporan pengurus, kerja komisi, pemilihan, formatur, sampai penutupan.",["Urutannya di Rapat Ranting dan Konferensi Cabang:","- isi daftar hadir, periksa kuorum, buka sidang","- sahkan peserta, bacakan tata tertib, sahkan jadwal","- pilih Majelis Ketua","- laporan pertanggungjawaban, tanya jawab dua babak, lalu pengurus didemisioner","- sidang komisi, lalu pleno mengesahkan hasil tiap komisi","- pilih ketua, lalu sekretaris, dengan keputusan terpisah","- tim formatur bekerja tertutup, dan hasilnya disahkan","- keputusan dibacakan, lalu sidang ditutup","Sidang paripurna dan pleno diikuti semua peserta. Sidang komisi hanya diikuti anggota komisinya."],["ketukan-palu","majelis-ketua","komisi-sidang","pemilihan-pengurus","tata-cara-bicara"],"urutan sidang, memimpin sidang, susunan sidang, sidang paripurna, sidang pleno, sidang komisi, pengesahan"],
+["ketukan-palu","Arti ketukan palu sidang",["sidang"],["Juknis 8"],"Satu ketukan untuk kesepakatan per butir, dua untuk istirahat, dan tiga untuk membuka, menutup, atau mengesahkan keputusan akhir.",["- 1 kali: menyerahkan pimpinan sidang, mengesahkan satu butir, skors sebentar, atau membatalkan ketukan yang keliru.","- 2 kali: skors yang agak lama, misalnya istirahat atau makan, dan mencabutnya.","- 3 kali: membuka atau menutup sidang, dan mengesahkan keputusan akhir.","- Lebih dari 3 kali: menenangkan peserta."],["jalannya-sidang","interupsi"],"palu, ketok palu, satu kali, dua kali, tiga kali, skors"],
+["interupsi","Jenis interupsi",["sidang"],["Juknis 8","PO VI 7"],"Interupsi dilakukan dengan mengangkat tangan dan baru bicara setelah diizinkan pimpinan sidang.",["Jenisnya:","- Point of clarification: menjernihkan masalah","- Point of order: usul, atau meminta sidang diluruskan","- Point of information: memberi informasi","- Point of privilege: membela nama baik yang tersinggung","- Point of view: menyampaikan pendapat. Jenis ini hanya ada di juknis, tidak di tata tertib MPP Cabang"],["tata-cara-bicara","jalannya-sidang"],"point of order, point of information, point of clarification, point of privilege, point of view, memotong pembicaraan"]
+],
+istilah: [
+["AD","Anggaran Dasar, aturan tertinggi organisasi.","tingkat-aturan"],
+["Agenda surat","Buku untuk mencatat setiap surat masuk dan keluar.","surat-masuk"],
+["Alih status","Peralihan remaja gereja menjadi anggota AMGPM.","menerima-anggota"],
+["Anggota biasa","Warga GPM usia 17 sampai 45 tahun, punya hak suara.","siapa-anggota"],
+["Anggota kehormatan","Tokoh yang berjasa kepada AMGPM dan ditetapkan sidang.","anggota-kehormatan"],
+["Anggota luar biasa","Warga GPM usia 16 tahun atau di atas 45 tahun. Boleh bicara, tanpa hak suara.","siapa-anggota"],
+["Anggota penyantun","Orang yang dengan sukarela membantu AMGPM.","anggota-kehormatan"],
+["APB","Anggaran Pendapatan dan Belanja yang sudah disahkan sidang untuk satu tahun.","susun-anggaran"],
+["ART","Anggaran Rumah Tangga, penjabaran dari Anggaran Dasar.","tingkat-aturan"],
+["Badan Koordinasi Pelayanan","Pengurus pelayanan gereja di sektor. Ketuanya ikut menjadi peserta Rapat Ranting.","rapat-ranting"],
+["Badan Pembina","3 sampai 7 warga GPM yang mendampingi dan menasihati pengurus.","badan-pembina"],
+["Bidang","Lima bagian kerja pengurus, masing-masing dengan satu ketua dan satu sekretaris.","susunan-pengurus"],
+["Bruto","Penerimaan dicatat utuh, belum dipotong biaya.","prinsip-anggaran"],
+["Buku Induk","Buku data semua anggota, diisi Pengurus Ranting.","buku-induk"],
+["Buku Kas Umum","Buku catatan semua uang masuk dan keluar, diisi Bendahara II.","buku-kas"],
+["Busana harian","Kemeja ungu lengan pendek berlogo AMGPM.","atribut"],
+["Demisioner","Pengurus yang masanya sudah selesai, tetapi masih bertugas sampai penggantinya dilantik.","masa-tugas"],
+["Disposisi","Petunjuk pada surat masuk: untuk siapa dan apa yang harus dilakukan.","surat-masuk"],
+["DPP","Daftar Permintaan Pembayaran, yang diajukan bidang untuk meminta uang program.","uang-keluar"],
+["Eksekutif","Pengurus, yang menjalankan keputusan sidang.","jenjang"],
+["Ekspedisi","Buku bukti pengiriman surat keluar.","surat-keluar"],
+["Emblem","Lencana bulat 3 cm yang dipakai di dada kiri jas.","atribut"],
+["Ex officio","Karena jabatannya. Contohnya pimpinan gereja yang otomatis menjadi pembina.","badan-pembina"],
+["Fandel","Bendera kecil segi lima untuk ruang sekretariat atau cendera mata.","atribut"],
+["Fasilitator","Pelatih pendidikan kader.","fasilitator-kader"],
+["Formatur","Tim 7 orang yang menyusun pengurus selain ketua dan sekretaris.","formatur"],
+["GARDATEDU","Singkatan Garam dan Terang Dunia.","motto"],
+["GBPP","Garis-garis Besar Program Pelayanan, arah program selama satu masa pengurus.","gbpp"],
+["Hak suara","Hak ikut memutuskan dan memilih di sidang.","hak-bicara-suara"],
+["Interupsi","Menyela pembicaraan di sidang dengan izin pimpinan.","interupsi"],
+["Inventaris","Daftar barang milik organisasi.","inventaris"],
+["Iuran","Uang wajib dari anggota ke ranting, dan dari setiap jenjang ke jenjang di atasnya.","iuran"],
+["Juknis","Petunjuk teknis dari Pengurus Besar, tahun 2017.","tingkat-aturan"],
+["Kolekta","Persembahan yang dikumpulkan dalam ibadah.","sumber-uang"],
+["Kolektif","Bekerja dan memutuskan bersama-sama, bukan perorangan.","badan-pembina"],
+["Komisi","Kelompok peserta sidang yang membahas satu pokok, misalnya anggaran.","komisi-sidang"],
+["Konfercab","Konferensi Cabang, sidang tertinggi di cabang, 3 tahun sekali.","konferensi-cabang"],
+["Konferda","Konferensi Daerah, sidang tertinggi di daerah, 5 tahun sekali.","konferensi-daerah"],
+["Kongres","Sidang tertinggi AMGPM, 5 tahun sekali.","kongres"],
+["Kontra pos","Cara memperbaiki salah catat dengan mencatat jumlah yang sama di sisi sebaliknya.","buku-kas"],
+["Korwil","Koordinator Wilayah, bagian Pengurus Besar yang bertugas di wilayah.","pengurus-besar"],
+["KPTS","Kode untuk surat keputusan.","nomor-surat"],
+["KTA","Kartu Tanda Anggota.","kta"],
+["Kuorum","Jumlah peserta paling sedikit supaya sidang sah, yaitu lebih dari setengah.","kuorum"],
+["Legislatif","Sidang tempat mengambil keputusan, misalnya Rapat Ranting.","lembaga-legislatif"],
+["LPJ","Laporan pertanggungjawaban pengurus kepada sidang.","lpj"],
+["Majelis Ketua","5 orang yang memimpin sidang pemilihan.","majelis-ketua"],
+["Mandat","Surat pelimpahan tugas atau wewenang kepada seseorang.","jenis-surat"],
+["Master trainer","Pelatih kader dengan nilai Amat Baik yang juga melatih fasilitator.","fasilitator-kader"],
+["Mata anggaran","Pos pendapatan atau belanja yang punya kode sendiri.","kode-anggaran"],
+["MPP","Musyawarah Pimpinan Paripurna, musyawarah tahunan tingkat Pengurus Besar.","mpp"],
+["MPPC","Musyawarah Pimpinan Paripurna Cabang, musyawarah tahunan cabang.","mppc"],
+["MPPD","Musyawarah Pimpinan Paripurna Daerah, musyawarah tahunan daerah.","konferensi-daerah"],
+["Mukadimah","Pembukaan Anggaran Dasar, dibacakan dalam upacara resmi.","protokol-upacara"],
+["Notulen","Catatan jalannya dan hasil rapat.","notulen"],
+["OKP","Organisasi Kemasyarakatan Pemuda.","status-bentuk"],
+["Pagu","Batas tertinggi belanja di anggaran.","laksanakan-anggaran"],
+["PAW","Pergantian antar waktu, yaitu mengganti pengurus sebelum masanya habis.","antar-waktu"],
+["PB","Pengurus Besar, di tingkat sinode.","pengurus-besar"],
+["PC","Pengurus Cabang, di tingkat jemaat.","pengurus-cabang"],
+["PD","Pengurus Daerah, di tingkat klasis.","pengurus-daerah"],
+["Pemekaran","Membagi satu ranting atau cabang menjadi dua atau lebih.","pemekaran"],
+["Peninjau","Orang yang hadir di sidang dan boleh bicara, tanpa hak suara.","hak-bicara-suara"],
+["Penjabat sementara","Ketua dan sekretaris yang ditunjuk sampai sidang pemilihan diadakan.","penjabat-sementara"],
+["Perbendaharaan","Semua uang dan barang milik organisasi.","sumber-uang"],
+["Periode","Lamanya satu masa pengurus.","masa-tugas"],
+["Peserta biasa","Peserta sidang yang punya hak suara.","hak-bicara-suara"],
+["Peserta luar biasa","Peserta sidang yang boleh bicara, tanpa hak suara.","hak-bicara-suara"],
+["PKJD","Pendidikan Kader Jenjang Dasar, diadakan cabang.","pendidikan-kader"],
+["PKJL","Pendidikan Kader Jenjang Lanjutan, diadakan Pengurus Besar.","pendidikan-kader"],
+["PKJM","Pendidikan Kader Jenjang Menengah, diadakan daerah.","pendidikan-kader"],
+["Pleno","Rapat atau sidang yang dihadiri semua pengurus atau semua peserta.","rapat-pengurus"],
+["PO","Peraturan Organisasi, ada enam nomor, I sampai VI.","tingkat-aturan"],
+["PR","Pengurus Ranting, di tingkat sektor.","pengurus-ranting"],
+["Prosesi","Arak-arakan masuk di awal upacara resmi.","protokol-upacara"],
+["Rapat Kerja Ranting","Musyawarah ranting untuk menilai dan menetapkan program tahunan.","rapat-kerja-ranting"],
+["Rapat Ranting","Sidang tertinggi di ranting, 2 tahun sekali.","rapat-ranting"],
+["RAPB","Rancangan anggaran yang belum disahkan sidang.","susun-anggaran"],
+["Register penutupan kas","Lembar hitungan uang yang dicocokkan dengan buku kas.","tutup-kas"],
+["Rekomendasi","Surat pesan atau dukungan untuk suatu kegiatan.","jenis-surat"],
+["RKR","Rapat Kerja Ranting.","rapat-kerja-ranting"],
+["Sekretariat","Kantor atau tempat kerja pengurus.","sekretariat"],
+["Sidang istimewa","Sidang yang diadakan sebelum waktunya karena keadaan khusus.","rapat-ranting-istimewa"],
+["Sinfo","Aplikasi data anggota milik Pengurus Besar.","buku-induk"],
+["Sisa lebih","Uang yang tersisa di akhir tahun anggaran.","kode-anggaran"],
+["Skors","Menghentikan sidang sementara.","ketukan-palu"],
+["Skorsing","Pembebasan sementara dari kegiatan atau tugas karena disiplin.","disiplin"],
+["Tahun takwim","Tahun kalender, dari Januari sampai Desember.","tahun-anggaran"],
+["Tanggungan","Biaya yang ditanggung ranting atau cabang untuk ikut sidang jenjang di atasnya.","iuran"],
+["Tata tertib","Aturan jalannya sidang, ada di PO VI.","tata-cara-bicara"],
+["Tim Verifikasi","3 orang yang memeriksa keuangan setiap tahun.","tim-verifikasi"],
+["Tunggakan","Iuran tahun atau bulan lalu yang belum dibayar.","iuran"],
+["UKP","Urusan Kas dan Perhitungan, uang titipan yang tidak dihitung sebagai pendapatan.","uang-titipan"]
+]
+};
+
+/** [kode, nama, ditetapkan]. */
+const BUKU_ATURAN = [
+  ['AD', 'Anggaran Dasar', 'Kongres Istimewa IV, 14 Oktober 2024'], ['ART', 'Anggaran Rumah Tangga', 'Kongres Istimewa IV, 14 Oktober 2024'],
+  ['PO I', 'Keanggotaan dan kelembagaan', 'MPP XXXVI, 17 Oktober 2024'], ['PO II', 'Administrasi', 'MPP XXXVI, 17 Oktober 2024'],
+  ['PO III', 'Pengelolaan keuangan', 'MPP XXXVI, 17 Oktober 2024'], ['PO IV', 'Uraian tugas pengurus', 'MPP XXXVI, 17 Oktober 2024'],
+  ['PO V', 'Pendidikan kader', 'MPP XXXVI, 17 Oktober 2024'], ['PO VI', 'Tata tertib sidang', 'MPP XXXVI, 17 Oktober 2024'],
+  ['Juknis', 'Petunjuk teknis', 'Pengurus Besar, 2017']
+];
+const TATA_TERTIB = ['MPP', 'Konferensi Daerah', 'Konferensi Daerah Istimewa', 'MPP Daerah', 'Konferensi Cabang', 'Konferensi Cabang Istimewa', 'MPP Cabang', 'Rapat Ranting', 'Rapat Ranting Istimewa', 'Rapat Kerja Ranting'];
+const NAMA_JUKNIS = ['alih status', 'surat-menyurat', 'pendidikan kader', 'anggota kehormatan', 'advokasi', 'verifikasi', 'inventaris', 'persidangan'];
+
+/** [kunci, nama, topik di entri]. */
+const TOPIK_ATURAN = [
+  ['anggota', 'Keanggotaan', ['anggota']], ['sidang', 'Sidang dan rapat', ['sidang']], ['pengurus', 'Pengurus', ['pengurus', 'pembina']], ['jabatan', 'Tugas setiap jabatan', ['jabatan', 'pembina']],
+  ['uang', 'Keuangan', ['uang']], ['surat', 'Surat dan administrasi', ['surat', 'administrasi']], ['kader', 'Pendidikan kader', ['kader']],
+  ['atribut', 'Atribut dan upacara', ['atribut']], ['disiplin', 'Disiplin', ['disiplin']], ['dasar', 'Dasar organisasi', ['dasar']]
+];
+
+function entriAturan(id) { return ATURAN.entri.filter(function (e) { return e[0] === id; })[0]; }
+
+/** [3, 4, 5, 9] menjadi "3 sampai 5 dan 9". */
+function rangkaiAngka(angka) {
+  const urut = angka.slice().sort(function (a, b) { return a - b; }), bagian = [];
+  for (let i = 0; i < urut.length;) {
+    let j = i;
+    while (urut[j + 1] === urut[j] + 1) j++;
+    bagian.push(j - i > 1 ? urut[i] + ' sampai ' + urut[j] : urut.slice(i, j + 1).join(', '));
+    i = j + 1;
+  }
+  const rata = bagian.join(', ').split(', ');
+  return rata.length < 2 ? rata[0] : rata.slice(0, -1).join(', ') + ' dan ' + rata[rata.length - 1];
+}
+
+/** ['ART 6', 'PO I 3', 'PO I 4'] menjadi "ART Pasal 6; PO I Pasal 3, 4". */
+function sumberTertulis(sumber) {
+  return BUKU_ATURAN.map(function (b) {
+    const nomor = sumber.filter(function (s) { return s.replace(/ \d+$/, '') === b[0]; }).map(function (s) { return +/\d+$/.exec(s)[0]; });
+    if (!nomor.length) return '';
+    if (b[0] === 'PO VI') return 'PO VI, tata tertib ' + nomor.map(function (n) { return TATA_TERTIB[n - 1]; }).join(', ');
+    if (b[0] === 'Juknis') return 'Juknis 2017 tentang ' + nomor.map(function (n) { return NAMA_JUKNIS[n - 1]; }).join(' dan ');
+    return b[0] + ' Pasal ' + rangkaiAngka(nomor);
+  }).filter(Boolean).join('; ');
+}
+
+/* Pencarian: semua kata yang diketik dicari di judul, kata lain untuk hal yang sama, dan isinya. */
+
+const KATA_LEWAT = ' apa apakah itu yang dan atau di ke dari untuk dengan pada bagaimana cara siapa berapa adalah kapan dimana mana boleh bisa saya kalau jika tentang harus ada dalam oleh para ini kami kita aku jadi menjadi arti maksud ';
+
+function kataAturan(teks) {
+  return String(teks).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
+}
+
+/** Bentuk dasar yang mungkin dari sebuah kata berimbuhan: "pemilihan" menjadi "pilih", "menerima" menjadi "terima". */
+const akarTersimpan = {};
+function akarKata(kata) {
+  if (akarTersimpan[kata]) return akarTersimpan[kata];
+  const hasil = [kata];
+  const tambah = function (k) { if (k.length > 3 && hasil.indexOf(k) < 0) hasil.push(k); };
+  if (!/\d/.test(kata)) for (let i = 0; i < hasil.length && i < 24; i++) {
+    const k = hasil[i], akhir = /^(.{4,})(?:nya|kan|an|i)$/.exec(k), awal = /^(?:di|ter|ber|per|ke|se)(.{4,})$/.exec(k), sengau = /^(?:me|pe)(ny|ng|m|n|)(.{3,})$/.exec(k);
+    if (akhir) tambah(akhir[1]);
+    if (awal) tambah(awal[1]);
+    if (sengau) {
+      tambah(sengau[2]);
+      const luluh = { ny: 's', ng: 'k', m: 'p', n: 't' }[sengau[1]];
+      if (luluh && (luluh === 's' || /^[aiueo]/.test(sengau[2]))) tambah(luluh + sengau[2]);
+    }
+  }
+  return akarTersimpan[kata] = hasil;
+}
+
+/** Seberapa cocok sebuah kata di teks dengan kata yang dicari: 1 sama, 0 tidak. */
+function cocokKataAturan(kata, dicari) {
+  if (kata === dicari) return 1;
+  if (/^\d+$/.test(dicari)) return 0;
+  if (dicari.length > 1 && kata.indexOf(dicari) === 0) return dicari.length > 2 ? 0.9 : 0.5;
+  if (dicari.length < 4 || kata.length < 4) return 0;
+  const a = akarKata(kata), b = akarKata(dicari);
+  return a.some(function (x) { return b.indexOf(x) >= 0; }) ? 0.75 : 0;
+}
+
+/** Bobot setiap kata di setiap entri. Disusun sekali, waktu pertama kali mencari. */
+let indeksAturan = null;
+function siapkanIndeks() {
+  if (indeksAturan) return indeksAturan;
+  const kosakata = {};
+  indeksAturan = { kosakata: kosakata, entri: ATURAN.entri.map(function (e) {
+    const bobot = {};
+    const masuk = function (teks, n) { kataAturan(teks).forEach(function (k) { kosakata[k] = true; if (!(bobot[k] >= n)) bobot[k] = n; }); };
+    masuk(e[5].join(' '), 2);
+    masuk(e[4], 4);
+    masuk(ATURAN.istilah.filter(function (i) { return i[2] === e[0]; }).map(function (i) { return i[0]; }).join(' '), 6);
+    masuk(e[7], 7);
+    masuk(e[1], 10);
+    return { e: e, bobot: bobot, judul: ' ' + kataAturan(e[1]).join(' ') + ' ', cari: ',' + e[7].toLowerCase().split(',').map(function (x) { return x.trim(); }).join(',') + ',' };
+  }) };
+  return indeksAturan;
+}
+
+/** Berapa huruf bedanya, berhenti menghitung di atas batas. Untuk salah ketik seperti "bendahra". */
+function bedaHuruf(a, b, batas) {
+  if (Math.abs(a.length - b.length) > batas) return batas + 1;
+  let lama = [];
+  for (let j = 0; j <= b.length; j++) lama.push(j);
+  for (let i = 1; i <= a.length; i++) {
+    const baru = [i];
+    for (let j = 1; j <= b.length; j++) baru.push(Math.min(lama[j] + 1, baru[j - 1] + 1, lama[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)));
+    if (Math.min.apply(null, baru) > batas) return batas + 1;
+    lama = baru;
+  }
+  return lama[b.length];
+}
+
+/** "art pasal 18", "PO 3 pasal 24", "po iii 24", "juknis 2", atau "pasal 18" menjadi daftar sumber. Kosong kalau bukan rujukan. */
+function rujukanAturan(teks) {
+  const t = ' ' + kataAturan(teks).join(' ') + ' ', angka = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V', 6: 'VI', i: 'I', ii: 'II', iii: 'III', iv: 'IV', v: 'V', vi: 'VI' };
+  let m = / (?:po|peraturan organisasi) (?:nomor |no )?(vi|iv|v|i{1,3}|[1-6])(?: (?:pasal |ps )?(\d+))? /.exec(t);
+  if (m) return m[2] ? ['PO ' + angka[m[1]] + ' ' + m[2]] : ATURAN.entri.reduce(function (h, e) { return h.concat(e[3]); }, []).filter(function (s) { return s.indexOf('PO ' + angka[m[1]] + ' ') === 0; });
+  m = / (ad|art|juknis|anggaran dasar|anggaran rumah tangga) (?:pasal |ps |nomor |no )?(\d+) /.exec(t);
+  if (m) return [{ ad: 'AD', art: 'ART', juknis: 'Juknis', 'anggaran dasar': 'AD', 'anggaran rumah tangga': 'ART' }[m[1]] + ' ' + m[2]];
+  m = /^ (?:pasal|ps) (\d+) $/.exec(t);
+  return m ? BUKU_ATURAN.filter(function (b) { return b[0] !== 'PO VI' && b[0] !== 'Juknis'; }).map(function (b) { return b[0] + ' ' + m[1]; }) : [];
+}
+
+/** { istilah: [...], entri: [...], kata: yang dicocokkan, ganti: [[salah ketik, yang dicari]], sebagian: tidak ada yang memuat semua katanya }. */
+function cariAturan(teks) {
+  const rujukan = rujukanAturan(teks), indeks = siapkanIndeks();
+  if (rujukan.length) {
+    return { istilah: [], kata: [], ganti: [], entri: ATURAN.entri.filter(function (e) { return e[3].some(function (s) { return rujukan.indexOf(s) >= 0; }); }) };
+  }
+  const semua = kataAturan(teks), penting = semua.filter(function (k) { return KATA_LEWAT.indexOf(' ' + k + ' ') < 0; });
+  let kata = (penting.length ? penting : semua).filter(function (k, i, a) { return a.indexOf(k) === i; });
+  const perbaikan = [], daftarKata = Object.keys(indeks.kosakata);
+  kata = kata.map(function (k) {
+    if (k.length < 4 || /\d/.test(k) || daftarKata.some(function (x) { return cocokKataAturan(x, k); })) return k;
+    const batas = k.length > 7 ? 2 : 1;
+    const dekat = daftarKata.filter(function (x) { return x.length > 3; }).map(function (x) { return [bedaHuruf(k, x, batas), x]; }).filter(function (x) { return x[0] <= batas; }).sort(function (a, b) { return a[0] - b[0]; })[0];
+    if (!dekat) return k;
+    perbaikan.push([k, dekat[1]]);
+    return dekat[1];
+  });
+  const frasa = kata.join(' '), nilai = indeks.entri.map(function (x) {
+    let kena = 0, jumlah = 0;
+    const isi = Object.keys(x.bobot);
+    kata.forEach(function (k) {
+      const n = isi.reduce(function (h, w) { return Math.max(h, x.bobot[w] * cocokKataAturan(w, k)); }, 0);
+      if (n) kena++;
+      jumlah += n;
+    });
+    if (kena === kata.length && kata.length) {
+      if (x.judul.indexOf(' ' + frasa + ' ') >= 0) jumlah += x.judul.trim() === frasa ? 20 : 8;
+      if (x.cari.indexOf(',' + semua.join(' ') + ',') >= 0 || x.cari.indexOf(',' + frasa + ',') >= 0) jumlah += 9;
+    }
+    return { e: x.e, kena: kena, jumlah: jumlah };
+  });
+  const penuh = nilai.filter(function (x) { return kata.length && x.kena === kata.length; });
+  const dipakai = (penuh.length ? penuh : nilai.filter(function (x) { return x.kena && x.kena >= kata.length / 2; })).sort(function (a, b) { return b.kena - a.kena || b.jumlah - a.jumlah; });
+  const istilah = ATURAN.istilah.map(function (i) {
+    const k = kataAturan(i[0]), sama = k.join(' ') === frasa;
+    return { i: i, n: sama ? 3 : kata.length && kata.every(function (x) { return k.some(function (y) { return cocokKataAturan(y, x) >= 0.75; }); }) ? 1 + 1 / k.length : 0 };
+  }).filter(function (x) { return x.n; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 3).map(function (x) { return x.i; });
+  return { istilah: istilah, entri: dipakai.map(function (x) { return x.e; }), kata: kata, ganti: perbaikan, sebagian: !penuh.length && dipakai.length > 0 };
+}
+
+/** Teks dengan kata yang dicari ditandai. */
+function sorotKata(teks, kata) {
+  if (!kata.length) return [teks];
+  return teks.split(/([A-Za-z0-9\u00c0-\u017f]+)/).map(function (b, i) {
+    const k = i % 2 && kataAturan(b)[0];
+    return k && kata.some(function (x) { return cocokKataAturan(k, x) >= 0.75; }) ? el('mark', {}, b) : b;
+  });
+}
+
+function pintuAturan() {
+  return el('button', { kelas: 'pintu-aturan', type: 'button', klik: function () { bukaRak(''); } }, ikon('buku'),
+    el('span', {}, el('strong', {}, 'Belajar aturan'), el('small', {}, 'AD/ART, PO, dan juknis AMGPM')));
+}
+
+function bukaRak(rak) { dipilih.rak = rak; dipilih.cariAturan = ''; bukaTab('aturan'); }
+function bacaAturan(id) { dipilih.aturan = id; bukaTab('baca-aturan'); }
+
+function barisAturan(entri, kata) {
+  return el('ul', { kelas: 'baris-aturan' }, entri.map(function (e) {
+    return el('li', {}, el('button', { type: 'button', klik: function () { bacaAturan(e[0]); } },
+      el('strong', {}, sorotKata(e[1], kata || [])), el('span', {}, sorotKata(e[4], kata || [])), el('small', {}, sumberTertulis(e[3]))));
+  }));
+}
+
+function daftarIstilah(istilah, kata, kelas) {
+  return el('dl', { kelas: 'istilah ' + (kelas || '') }, istilah.map(function (i) {
+    return el('div', {}, el('dt', {}, el('button', { type: 'button', klik: function () { bacaAturan(i[2]); } }, sorotKata(i[0], kata))), el('dd', {}, i[1]));
+  }));
+}
+
+/** Entri yang paling dekat dengan tugas pemilik akun, dari jabatannya. */
+function aturanUntukSaya() {
+  const j = data.saya.jabatan || '', cabang = !!data.pengurus && data.pengurus.semua, bidang = /\bBIDANG\b/i.test(j) || /^(WAKIL )?(KETUA|SEKRETARIS) (I|II|III|IV|V|[1-5])$/i.test(j.trim());
+  if (/PEMBINA/i.test(j)) return ['badan-pembina', 'jenjang', 'susunan-pengurus', 'masa-tugas'];
+  if (!data.pengurus) return ['hak-anggota', 'kewajiban-anggota', 'iuran', 'siapa-anggota', 'rapat-ranting'];
+  const jenjang = cabang ? 'pengurus-cabang' : 'pengurus-ranting', sidang = cabang ? 'konferensi-cabang' : 'rapat-ranting';
+  if (/BENDAHARA/i.test(j)) return ['tugas-bendahara', 'uang-masuk', 'uang-keluar', 'bukti-kas', 'buku-kas', 'laporan-keuangan'];
+  if (/SEKRETARIS/i.test(j)) return bidang ? ['tugas-sekretaris-bidang', 'uang-keluar', 'nomor-surat', 'rapat-pengurus', jenjang] : ['tugas-sekretaris', 'nomor-surat', 'surat-masuk', 'notulen', 'buku-induk', jenjang];
+  if (/KETUA/i.test(j)) return bidang ? ['tugas-ketua-bidang', 'uang-keluar', 'gbpp', 'rapat-pengurus', jenjang] : ['tugas-ketua', 'rapat-pengurus', sidang, 'lpj', 'mewakili-organisasi', jenjang];
+  return [jenjang, 'susunan-pengurus', 'rapat-pengurus', sidang];
+}
+
+function tabAturan(tetap) {
+  const rak = dipilih.rak;
+  if (rak === 'istilah') return rakIstilah();
+  if (rak.indexOf('topik ') === 0) {
+    const t = TOPIK_ATURAN.filter(function (x) { return x[0] === rak.slice(6); })[0];
+    return [el('h1', {}, t[1]), barisAturan(ATURAN.entri.filter(function (e) { return e[2].some(function (x) { return t[2].indexOf(x) >= 0; }); }))];
+  }
+  if (rak.indexOf('buku ') === 0) return rakBuku(BUKU_ATURAN.filter(function (b) { return b[0] === rak.slice(5); })[0]);
+
+  if (!tetap) dipilih.cariAturan = '';
+  const cari = el('input', { type: 'search', autocomplete: 'off', enterKeyHint: 'search', maxLength: 80, value: dipilih.cariAturan, placeholder: 'Misalnya iuran atau tugas ketua', 'aria-label': 'Cari di AD/ART, PO, dan juknis' });
+  const jumlah = el('p', { kelas: 'redup', role: 'status' }), hasil = el('div', { kelas: 'tumpuk' });
+  const awal = el('div', { kelas: 'tumpuk' }, rakAwal());
+  const saring = function () {
+    const teks = dipilih.cariAturan = cari.value.trim();
+    if (jejak[posisi] && jejak[posisi].tab === 'aturan') jejak[posisi].pilih.cariAturan = teks;
+    const h = teks.length > 1 ? cariAturan(teks) : null;
+    awal.hidden = !!h;
+    hasil.hidden = jumlah.hidden = !h;
+    if (!h) return;
+    const ada = h.entri.length + h.istilah.length;
+    jumlah.textContent = !ada ? 'Tidak ada yang cocok dengan "' + teks + '". Coba kata yang lebih umum, misalnya "rapat" atau "surat".'
+      : (h.ganti.length ? 'Hasil untuk "' + h.kata.join(' ') + '". ' : '') + (h.sebagian ? 'Tidak ada yang memuat semua katanya. Ini yang paling mendekati.' : h.entri.length + ' penjelasan ditemukan.');
+    const sisa = h.entri.slice(12);
+    const lagi = sisa.length ? el('button', { kelas: 'tombol polos', type: 'button', klik: function () { lagi.parentNode.replaceWith(barisAturan(sisa, h.kata)); } }, 'Tampilkan ' + sisa.length + ' lagi') : '';
+    ganti(hasil, [h.istilah.length ? daftarIstilah(h.istilah, h.kata) : '', h.entri.length ? barisAturan(h.entri.slice(0, 12), h.kata) : '', lagi ? el('div', {}, lagi) : '']);
+  };
+  cari.addEventListener('input', saring);
+  if (tetap && dipilih.cariAturan) saring(); else { hasil.hidden = true; jumlah.hidden = true; }
+  return [
+    el('div', { kelas: 'bagian' }, el('h1', {}, 'Belajar aturan'), el('p', { kelas: 'redup' }, 'AD/ART, Peraturan Organisasi, dan juknis AMGPM dalam bahasa sehari-hari.')),
+    el('form', { 'data-ringan': '', role: 'search', kirim: function (ev) { ev.preventDefault(); cari.blur(); } }, el('div', { kelas: 'cari-aturan' }, ikon('cari'), cari)),
+    jumlah, hasil, awal
+  ];
+}
+
+function rakAwal() {
+  const tombol = function (rak, label) { return el('button', { type: 'button', klik: function () { bukaRak(rak); } }, label); };
+  const saya = aturanUntukSaya().map(entriAturan).filter(Boolean);
+  return [
+    el('section', { kelas: 'bagian' }, el('h2', {}, data.pengurus || /PEMBINA/i.test(data.saya.jabatan) ? 'Untuk tugasmu' : 'Mulai dari sini'),
+      el('ul', { kelas: 'baris-aturan' }, saya.map(function (e) { return el('li', {}, el('button', { type: 'button', klik: function () { bacaAturan(e[0]); } }, el('strong', {}, e[1]))); }))),
+    el('section', { kelas: 'bagian' }, el('h2', {}, 'Menurut topik'), el('div', { kelas: 'kerja' }, TOPIK_ATURAN.map(function (t) { return tombol('topik ' + t[0], t[1]); }), tombol('istilah', 'Kamus istilah A sampai Z'))),
+    el('section', { kelas: 'bagian' }, el('h2', {}, 'Menurut buku dan pasal'), el('ul', { kelas: 'baris-aturan' }, BUKU_ATURAN.map(function (b) {
+      return el('li', { kelas: 'pasal' }, el('button', { type: 'button', klik: function () { bukaRak('buku ' + b[0]); } }, el('strong', {}, b[0]), el('span', {}, b[1])));
+    })))
+  ];
+}
+
+function rakBuku(b) {
+  const baris = [];
+  ATURAN.entri.forEach(function (e) { e[3].forEach(function (s) { if (s.replace(/ \d+$/, '') === b[0]) baris.push([+/\d+$/.exec(s)[0], e]); }); });
+  baris.sort(function (x, y) { return x[0] - y[0]; });
+  const nama = b[0] === 'Juknis' ? 'Petunjuk teknis (juknis)' : b[0] + ', ' + b[1];
+  const label = function (n) { return b[0] === 'PO VI' ? 'Bagian ' + n : b[0] === 'Juknis' ? 'Juknis ' + n : 'Pasal ' + n; };
+  return [
+    el('div', { kelas: 'bagian' }, el('h1', {}, nama), el('p', { kelas: 'redup' }, 'Ditetapkan ' + b[2] + '.' + (b[0] === 'Juknis' ? ' Lebih lama daripada PO 2024. Kalau berbeda, ikuti PO.' : ''))),
+    el('ul', { kelas: 'baris-aturan' }, baris.map(function (x, i) {
+      return el('li', { kelas: 'pasal' }, el('button', { type: 'button', klik: function () { bacaAturan(x[1][0]); } }, el('strong', {}, i && baris[i - 1][0] === x[0] ? '' : label(x[0])), el('span', {}, x[1][1])));
+    }))
+  ];
+}
+
+function rakIstilah() {
+  const huruf = {};
+  ATURAN.istilah.forEach(function (i) { const h = i[0].charAt(0).toUpperCase(); (huruf[h] = huruf[h] || []).push(i); });
+  const bagian = Object.keys(huruf).sort().map(function (h) { return [h, el('section', { kelas: 'bagian' }, el('h2', { tabIndex: -1 }, h), daftarIstilah(huruf[h], [], 'panjang'))]; });
+  return [el('h1', {}, 'Kamus istilah'),
+    el('div', { kelas: 'abjad', role: 'group', 'aria-label': 'Lompat ke huruf' }, bagian.map(function (b) {
+      return el('button', { type: 'button', klik: function () { b[1].scrollIntoView(); b[1].firstChild.focus({ preventScroll: true }); } }, b[0]);
+    }))].concat(bagian.map(function (b) { return b[1]; }));
+}
+
+function tabBacaAturan() {
+  const e = entriAturan(dipilih.aturan), isi = [];
+  e[5].forEach(function (b) {
+    const butir = /^- (.*)$/.exec(b), akhir = isi[isi.length - 1];
+    if (!butir) return isi.push(el('p', {}, b));
+    if (akhir && akhir.tagName === 'UL') akhir.append(el('li', {}, butir[1])); else isi.push(el('ul', {}, el('li', {}, butir[1])));
+  });
+  const buku = BUKU_ATURAN.filter(function (b) { return e[3].some(function (s) { return s.replace(/ \d+$/, '') === b[0]; }); });
+  const tahun = buku.map(function (b) { return b[2]; }).filter(function (t, i, a) { return a.indexOf(t) === i; }).join('; ');
+  const lihat = e[6].map(entriAturan);
+  return el('article', { kelas: 'tumpuk bacaan' },
+    el('div', { kelas: 'bagian' }, el('h1', {}, e[1]), el('p', { kelas: 'redup' }, sumberTertulis(e[3]))),
+    el('p', { kelas: 'inti' }, e[4]),
+    e[8] ? el('p', { kelas: 'kabar' }, 'Sebagian juknis ini sudah diatur ulang di ' + sumberTertulis(e[8]) + ' tahun 2024. Kalau berbeda, ikuti PO.') : '',
+    isi,
+    lihat.length ? el('section', { kelas: 'bagian' }, el('h2', {}, 'Yang terkait'), el('ul', { kelas: 'baris-aturan' }, lihat.map(function (x) {
+      return el('li', {}, el('button', { type: 'button', klik: function () { bacaAturan(x[0]); } }, el('strong', {}, x[1])));
+    }))) : '',
+    el('p', { kelas: 'redup' }, 'Ringkasan dalam bahasa sehari-hari. Untuk keputusan resmi, baca buku aslinya (' + tahun + ').'));
 }
 
 /* ---------- Mulai ---------- */
