@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jRcCs3D0qavIOkAy2t8BAGdsjg5no3Y33KO61ASD/8Q='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TTSvMSZ+p195f6dqFuItArsrIMsLbgeHzYazoyL2pjQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -287,7 +287,7 @@ function nilaiServer(kolom) {
 }
 
 /**
- * Mengirim yang tertunda, lalu mengambil data terbaru kalau spreadsheet berubah sejak pengambilan terakhir.
+ * Mengirim yang tertunda, lalu mengambil data terbaru kalau isinya berubah sejak pengambilan terakhir.
  * penting: tunggu giliran dan laporkan kegagalannya. terlihat: tampilkan garis pemuatan. penuh: selalu ambil ulang.
  */
 let selarasJalan = null;
@@ -334,25 +334,31 @@ function sesiBerakhir(pesan) {
 }
 
 function kirimFoto(token, foto) {
-  return panggil('gantiFoto', { token: token, foto: foto }, true).catch(function (e) {
+  // Dicoret dari antrean begitu terkirim, supaya tidak terkirim dua kali kalau langkah berikutnya terputus.
+  const coret = function () {
+    if (!simpanan.isi.antre || antre().foto !== foto) return Promise.resolve();
+    antre().foto = '';
+    return simpanAntre().catch(abaikan);
+  };
+  return panggil('gantiFoto', { token: token, foto: foto }, true).then(coret, function (e) {
     if (e.luring || e.sebab === 'sesi') throw e;
     // Ditolak server, jadi mengirim ulang foto yang sama tidak ada gunanya.
-    if (antre().foto === foto) antre().foto = '';
-    delete fotoSiap[data.saya.id];
-    return simpanAntre().then(function () { throw e; });
+    if (data) delete fotoSiap[data.saya.id];
+    return coret().then(function () { throw e; });
   });
 }
 
 function terimaSelaras(h, kirim, foto) {
   const sebelum = JSON.stringify([data && data.kelompok, data && data.anggota, data && data.iuran, data && data.kegiatan, simpanan.isi.antre]);
   const b = h.beranda;
+  if (b.token) sesi.simpan({ jenis: 'anggota', token: b.token });
+  delete b.token;
   if (!b.tetap) {
-    if (b.token) sesi.simpan({ jenis: 'anggota', token: b.token });
-    delete b.token;
     data = b;
     simpanan.tulis('data', b).catch(abaikan);
     if (simpanan.isi.antre && simpanan.isi.antre.id !== b.saya.id) simpanan.hapus('antre');
   }
+  if (foto) catatFoto(data.saya.id, foto);
   const a = simpanan.isi.antre;
   if (a) {
     Object.keys(h.hasil).forEach(function (k) {
@@ -363,16 +369,12 @@ function terimaSelaras(h, kirim, foto) {
       else if (berubahLagi) { u.awal = nilaiServer(k); delete u.keadaan; }
       else delete a.ubah[k];
     });
-    if (foto) {
-      if (a.foto === foto) a.foto = '';
-      catatFoto(data.saya.id, foto);
-    }
     simpanAntre().catch(abaikan);
   }
   simpanan.tulis('pada', Date.now()).catch(abaikan);
   buangFotoLama();
   unduhLatar();
-  if (sebelum !== JSON.stringify([data.kelompok, data.anggota, data.iuran, data.kegiatan, simpanan.isi.antre])) segarkan();
+  if (foto || sebelum !== JSON.stringify([data.kelompok, data.anggota, data.iuran, data.kegiatan, simpanan.isi.antre])) segarkan();
 }
 
 /** Menggambar ulang halaman dengan data baru, kecuali kalau pemakainya sedang mengisi sesuatu. */
