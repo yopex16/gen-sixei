@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j9M2EaYnK0vqMDRncNlW3Y3wHEvr5BMBUMjcB1Zx4tM='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pLciH9bgl/ETLRmRKouQADxIo/mXlijqgTjU6OvGtq8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -2814,7 +2814,7 @@ function rekapAnggota(d, masa, namaMasa) {
   const lunas = orang.filter(function (o) { return o.belum && !o.belum.length; }).length;
   const kurang = orang.reduce(function (n, o) { return n + (o.belum ? o.belum.length * o.tarif : 0); }, 0);
   const wadah = el('div', { kelas: 'tumpuk' });
-  const susun = isian('Tampilkan per', { pilihan: [['anggota', 'Anggota'], ['kegiatan', 'Kegiatan']], value: dipilih.susun || 'anggota', required: true });
+  const susun = isian('Tampilkan per', { pilihan: [['anggota', 'Anggota'], ['kegiatan', 'Kegiatan']], value: dipilih.susun || (data.pengurus.semua ? 'kegiatan' : 'anggota'), required: true });
   susun.input.querySelector('option').remove();
   const gambarkan = function () {
     dipilih.susun = susun.input.value;

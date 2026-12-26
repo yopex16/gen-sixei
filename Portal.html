@@ -2804,7 +2804,7 @@ function rekapAnggota(d, masa, namaMasa) {
   const lunas = orang.filter(function (o) { return o.belum && !o.belum.length; }).length;
   const kurang = orang.reduce(function (n, o) { return n + (o.belum ? o.belum.length * o.tarif : 0); }, 0);
   const wadah = el('div', { kelas: 'tumpuk' });
-  const susun = isian('Tampilkan per', { pilihan: [['anggota', 'Anggota'], ['kegiatan', 'Kegiatan']], value: dipilih.susun || 'anggota', required: true });
+  const susun = isian('Tampilkan per', { pilihan: [['anggota', 'Anggota'], ['kegiatan', 'Kegiatan']], value: dipilih.susun || (data.pengurus.semua ? 'kegiatan' : 'anggota'), required: true });
   susun.input.querySelector('option').remove();
   const gambarkan = function () {
     dipilih.susun = susun.input.value;
