@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j9HIPe4+HgphTl4wrXYxW0s/JTNmcrhWhjwZaAt3WIU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-g5k5f1bVnyKrFz65S4rQq+symiSFPh47lc4tFjNzmi8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -487,6 +487,7 @@ const IKON = {
   kwitansi: 'M6 3.5l1.5 1.2L9 3.5l1.5 1.2L12 3.5l1.5 1.2L15 3.5l1.5 1.2L18 3.5v17l-1.5-1.2-1.5 1.2-1.5-1.2-1.5 1.2-1.5-1.2L9 20.5l-1.5-1.2L6 20.5zM9 9h6M9 12.5h6',
   cari: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.3 15.3L20 20',
   surat: 'M4 5.5h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1zM3.5 7l8.5 6.5L20.5 7',
+  kotak: 'M12 3.5l8 4v9l-8 4-8-4v-9zM4.3 7.6L12 11.5l7.7-3.9M12 11.5v8.8M8 5.6l8 4',
   buku: 'M12 6.8C10 5.3 7 4.7 3.5 5v13.2c3.5-.3 6.5.3 8.5 1.8 2-1.5 5-2.1 8.5-1.8V5C17 4.7 14 5.3 12 6.8zM12 6.8V20'
 };
 function ikon(nama) {
@@ -1195,6 +1196,12 @@ function panelDering(ajakan) {
 
 /** Versi yang sedang berjalan ada di atas. bangun.js menyalinnya ke versi.json, yang dibaca aplikasi versi sebelumnya. */
 const RIWAYAT = [
+  { versi: 21, tanggal: '2026-12-27', ringkas: 'Inventaris barang untuk pengurus: kode terisi sendiri, daftar inventaris dan labelnya siap dicetak.', isi: [
+    'Pengurus cabang dan pengurus ranting mencatat barang milik jenjangnya sendiri. Kelompok, jenis, asal-usul, dan bahannya dipilih dari daftar menurut juknis AMGPM.',
+    'Kode barang terisi sendiri dari kelompok dan jenisnya, misalnya 04.03.001.',
+    'Jumlah barang dicatat menurut kondisinya: baik, rusak ringan, atau rusak berat.',
+    'Daftar Inventaris Barang dan label untuk ditempel bisa diunduh sebagai PDF.'
+  ] },
   { versi: 20, tanggal: '2026-12-27', ringkas: 'Buku agenda surat dan disposisi untuk pengurus. Surat untukmu tampil sebagai spanduk dan di lonceng.', isi: [
     'Pengurus cabang dan ranting mencatat surat masuk dan surat keluar di buku agendanya sendiri, lengkap dengan foto atau PDF suratnya. Nomor agendanya terisi sendiri.',
     'Pengurus cabang memberi disposisi ke cabang dan ranting: semua anggota, semua pengurus, ketua dan sekretaris, bendahara, bidang, atau orang tertentu. Pengurus ranting memberi disposisi di rantingnya sendiri.',
@@ -1972,6 +1979,8 @@ const HALAMAN_LAIN = {
   surat: { isi: tabSurat, induk: 'beranda', kerja: true },
   'isi-surat': { isi: tabIsiSurat, induk: 'beranda', kerja: true },
   'isi-disposisi': { isi: tabIsiDisposisi, induk: 'beranda', kerja: true },
+  inventaris: { isi: tabInventaris, induk: 'beranda', kerja: true },
+  'isi-barang': { isi: tabIsiBarang, induk: 'beranda', kerja: true },
   'baca-surat': { isi: tabBacaSurat, induk: 'beranda', diam: true },
   aturan: { isi: tabAturan, induk: 'beranda', diam: true },
   'baca-aturan': { isi: tabBacaAturan, induk: 'beranda', diam: true }
@@ -2116,6 +2125,7 @@ function panelKerja() {
       data.pengurus.bendaharaCabang ? pintu('catat-iuran', 'iuran', 'Catat iuran PC', function () { dipilih.jenisIuran = 'pc'; }) : '',
       pintu('kas', 'kwitansi', 'Kas dan kwitansi', function () { dipilih.bulanKas = ''; dipilih.hasilKas = null; }),
       pintu('surat', 'surat', 'Surat dan disposisi', function () { dipilih.hasilSurat = null; dipilih.bukaSurat = dipilih.cariSurat = ''; }),
+      pintu('inventaris', 'kotak', 'Inventaris', function () { dipilih.hasilInventaris = null; dipilih.unitInventaris = dipilih.cariBarang = dipilih.kelompokBarang = ''; }),
       pintu('rekap', 'daftar', data.pengurus.semua ? 'Rekap kehadiran' : 'Rekap anggota'),
       pintu('anggaran', 'anggaran', 'Realisasi anggaran', function () { dipilih.unit = ''; dipilih.hasilAnggaran = null; })));
 }
@@ -5677,6 +5687,237 @@ function pdfAgenda(d, baris, masuk) {
   });
   if (hal.length > 1) hal.forEach(function (x, i) { x.tulis('Halaman ' + (i + 1) + ' dari ' + hal.length, kolom[kolom.length - 1], KERTAS_REBAH.t - 20, { u: 8, rata: 'kanan' }); });
   return susunPdf(hal, 'Buku agenda surat ' + (masuk ? 'masuk ' : 'keluar ') + d.tahun + ' ' + d.unit);
+}
+
+/* ---------- Inventaris ---------- */
+
+/** Pilihan untuk isian saja. Server menerima bahan lain. */
+const BAHAN_BARANG = ['Kayu', 'Plastik', 'Besi', 'Aluminium', 'Baja tahan karat', 'Kaca', 'Kain', 'Kulit', 'Kertas', 'Campuran'], BAHAN_LAIN = 'Bahan lain';
+
+function jumlahBarang(b) { return b.baik + b.ringan + b.berat; }
+
+function kondisiBarang(b) {
+  return [[b.baik, 'baik'], [b.ringan, 'rusak ringan'], [b.berat, 'rusak berat']].filter(function (x) { return x[0]; }).map(function (x) { return angkaRibuan(x[0]) + ' ' + x[1]; }).join(', ');
+}
+
+/** "04.03.001" ada di kelompok "Peralatan dan mesin", jenis "Mebel". */
+function golonganBarang(d, kode) {
+  const k = d.bidang.filter(function (x) { return x[0] === kode.slice(0, 2); })[0];
+  return { kelompok: k ? k[1] : '', jenis: k && k[2][+kode.slice(3, 5) - 1] || '' };
+}
+
+function urutBarang(b) { return ('00' + b).slice(-3); }
+
+/** Barang milik cabang atau ranting. Hanya untuk pengurus; masing-masing mengisi untuk jenjangnya sendiri. */
+function tabInventaris() {
+  const wadah = el('div', {}), hasil = dipilih.hasilInventaris;
+  ganti(wadah, [hasil ? el('div', { kelas: 'tumpuk muatan' }, isiInventaris(hasil)) : muatKe('inventaris', {}, isiInventaris)]);
+  dipilih.hasilInventaris = null;
+  return [
+    el('div', { kelas: 'bagian' }, el('h1', {}, 'Inventaris'), kotakTeks('Barang milik organisasi menurut juknis AMGPM. ' + (data.pengurus.semua ? 'Pengurus cabang mengisi barang cabang, dan melihat barang setiap ranting.' : 'Pengurus ranting mengisi barang rantingnya, dan melihat barang cabang.'))),
+    wadah
+  ];
+}
+
+function isiInventaris(d) {
+  const nama = d.unit.map(function (u) { return u.unit; });
+  if (nama.indexOf(dipilih.unitInventaris) < 0) dipilih.unitInventaris = nama[0];
+  const isi = el('div', { kelas: 'tumpuk' }), unit = isian('Barang milik', { pilihan: nama, value: dipilih.unitInventaris, required: true });
+  unit.input.querySelector('option').remove();
+  const gambarkan = function () { ganti(isi, barangSeunit(d, d.unit.filter(function (u) { return u.unit === dipilih.unitInventaris; })[0])); };
+  unit.input.addEventListener('change', function () { dipilih.unitInventaris = unit.input.value; dipilih.cariBarang = dipilih.kelompokBarang = ''; gambarkan(); });
+  gambarkan();
+  return [unit, isi];
+}
+
+function barangSeunit(d, u) {
+  const ada = u.baris.filter(jumlahBarang), habis = u.baris.filter(function (b) { return !jumlahBarang(b); });
+  const jumlah = function (k) { return ada.reduce(function (n, b) { return n + b[k]; }, 0); };
+  const isikan = u.milik ? el('div', {}, el('button', { kelas: 'tombol', type: 'button', klik: function () { dipilih.barang = { d: d, u: u, b: null }; bukaTab('isi-barang'); } }, 'Catat barang')) : '';
+  if (!u.baris.length) return [isikan, el('p', {}, 'Belum ada barang milik ' + u.unit + ' yang dicatat.')];
+  const galat = el('p', { kelas: 'galat', role: 'alert', hidden: true }), daftar = el('div', { kelas: 'tumpuk' });
+  const cari = isian('Cari barang', { type: 'search', autocomplete: 'off', value: dipilih.cariBarang || '' });
+  const kelompok = isian('Kelompok barang', { pilihan: d.bidang.filter(function (k) { return ada.some(function (b) { return b.kode.slice(0, 2) === k[0]; }); }).map(function (k) { return [k[0], k[1]]; }), kosong: 'Semua kelompok', value: dipilih.kelompokBarang });
+  const gambarkan = function () {
+    const kata = cari.input.value.trim().toLowerCase(), pilih = kelompok.input.value;
+    const cocok = ada.filter(function (b) { return (!pilih || b.kode.slice(0, 2) === pilih) && [b.kode, b.nama, b.merek, b.seri, b.tahun, b.ket, golonganBarang(d, b.kode).jenis].join(' ').toLowerCase().indexOf(kata) >= 0; });
+    ganti(daftar, cocok.length ? [el('ul', { kelas: 'daftar kas' }, cocok.map(function (b) { return barisBarang(d, u, b); }))] : [el('p', { kelas: 'redup', role: 'status' }, 'Tidak ada barang yang cocok.')]);
+  };
+  cari.input.addEventListener('input', function () { dipilih.cariBarang = cari.input.value; gambarkan(); });
+  kelompok.input.addEventListener('change', function () { dipilih.kelompokBarang = kelompok.input.value; gambarkan(); });
+  gambarkan();
+  return [
+    isikan,
+    ada.length ? el('section', { kelas: 'panel tumpuk' }, el('dl', { style: 'margin-top:0' },
+      butir('Jumlah barang', angkaRibuan(jumlah('baik') + jumlah('ringan') + jumlah('berat')), kondisiBarang({ baik: jumlah('baik'), ringan: jumlah('ringan'), berat: jumlah('berat') })),
+      butir('Jumlah harga', rupiah(jumlah('harga')), ada.some(function (b) { return !b.harga; }) ? ada.filter(function (b) { return !b.harga; }).length + ' catatan belum diisi harganya' : '')),
+    el('div', { kelas: 'baris' }, tombolPdf('Unduh daftar inventaris', galat, function () { return { nama: 'Daftar inventaris ' + u.unit, isi: pdfInventaris(u, ada) }; }),
+      tombolPdf('Unduh semua label', galat, function () { return { nama: 'Label inventaris ' + u.unit, isi: pdfLabel(u, ada.map(function (b) { return { b: b, dari: 1, sampai: jumlahBarang(b) }; })) }; }))) : '',
+    galat, ada.length > 5 ? el('div', { kelas: 'grid' }, cari, kelompok) : '', ada.length ? daftar : '',
+    habis.length ? el('section', { kelas: 'bagian' }, el('h2', {}, 'Sudah tidak ada'), kotakTeks('Tidak masuk daftar inventaris, tetapi catatannya tetap tersimpan.'), el('ul', { kelas: 'daftar kas' }, habis.map(function (b) { return barisBarang(d, u, b); }))) : ''
+  ];
+}
+
+/** PDF dibuat di HP ini, jadi tidak menunggu server. */
+function tombolPdf(label, galat, buat) {
+  return el('button', { kelas: 'tombol polos', type: 'button', klik: function () {
+    galat.hidden = true;
+    let kerja;
+    try { kerja = bukaPdf(buat()); } catch (e) { kerja = Promise.reject(e); }
+    kerja.catch(function (e) { galat.textContent = e.message; galat.hidden = false; });
+  } }, label);
+}
+
+function barisBarang(d, u, b) {
+  const n = jumlahBarang(b), g = golonganBarang(d, b.kode);
+  const r = el('details', {}, el('summary', {}, el('div', { kelas: 'isi' }, el('div', {}, b.nama + (b.merek ? ' ' + b.merek : '')), el('div', {}, [b.kode || 'Belum ada kode', b.tahun].filter(Boolean).join(', tahun ')),
+    n && (b.ringan || b.berat) ? el('div', {}, kondisiBarang(b)) : ''), el('span', { kelas: 'uang' }, el('span', {}, 'Jumlah'), angkaRibuan(n))));
+  r.addEventListener('toggle', function () {
+    if (!r.open || r.children.length > 1) return;
+    const galat = el('p', { kelas: 'galat', role: 'alert', hidden: true });
+    r.append(el('div', { kelas: 'rinci' }, el('dl', {}, [['Kelompok', g.kelompok], ['Jenis', g.jenis], ['Kondisi', kondisiBarang(b)], ['Asal-usul', b.asal], ['Jumlah harga', b.harga && rupiah(b.harga)], ['Nomor seri', b.seri], ['Bahan', b.bahan], ['Ukuran', b.ukuran], ['Keterangan', b.ket]]
+      .filter(function (f) { return f[1]; }).map(function (f) { return el('div', {}, el('dt', {}, f[0]), el('dd', {}, f[1])); })),
+    u.milik && b.id ? el('div', { kelas: 'baris' }, el('button', { kelas: 'tombol polos', type: 'button', klik: function () { dipilih.barang = { d: d, u: u, b: b }; bukaTab('isi-barang'); } }, 'Ubah')) : '',
+    n && b.kode ? labelBarang(u, b, n, galat) : '', galat));
+  });
+  return el('li', { kelas: 'buka' }, r);
+}
+
+/** Label satu catatan. Nomornya bisa dipersempit, misalnya untuk barang yang baru ditambah. */
+function labelBarang(u, b, n, galat) {
+  const angka = function (label, nilai) { return isian(label, { type: 'number', inputMode: 'numeric', min: 1, max: 999, value: String(nilai) }); };
+  const dari = angka('Label dari nomor', 1), sampai = angka('Sampai nomor', n);
+  return el('div', { kelas: 'tumpuk' }, n > 1 ? el('div', { kelas: 'grid' }, dari, sampai) : '', el('div', {}, tombolPdf('Unduh label', galat, function () {
+    const a = +dari.input.value, z = +sampai.input.value;
+    if (!(a >= 1 && z >= a && z <= 999 && a % 1 === 0 && z % 1 === 0)) throw new Error('Isi nomor labelnya dari 1 sampai 999.');
+    return { nama: 'Label ' + b.nama + ' ' + u.unit, isi: pdfLabel(u, [{ b: b, dari: a, sampai: z }]) };
+  })));
+}
+
+/** Mencatat satu jenis barang, atau memperbaiki catatannya. */
+function tabIsiBarang() {
+  const d = dipilih.barang.d, u = dipilih.barang.u, b = dipilih.barang.b, kunci = kunciBaru();
+  let yakin = false, jenis;
+  const kelompok = isian('Kelompok barang', { pilihan: d.bidang.map(function (k) { return [k[0], +k[0] + '. ' + k[1]]; }), value: b ? b.kode.slice(0, 2) : '', required: true });
+  const tempatJenis = el('div', {});
+  const pilihJenis = function (semula) {
+    const k = d.bidang.filter(function (x) { return x[0] === kelompok.input.value; })[0];
+    jenis = isian('Jenis barang', { pilihan: k ? k[2].map(function (n, i) { return [k[0] + '.' + dua(i + 1), k[0] + '.' + dua(i + 1) + ' ' + n]; }) : [], kosong: k ? 'Pilih' : 'Pilih kelompoknya dulu', value: semula, required: true });
+    jenis.input.disabled = !k;
+    ganti(tempatJenis, [jenis]);
+  };
+  kelompok.input.addEventListener('change', function () { pilihJenis(''); });
+  pilihJenis(b ? b.kode.slice(0, 5) : '');
+  const teks = function (label, nilai, maks, bantuan, wajib) { return isian(label, { type: 'text', autocomplete: 'off', maxLength: maks, value: nilai || '', required: !!wajib }, bantuan); };
+  const nama = teks('Nama barang', b && b.nama, 80, 'Satu jenis barang sekali dicatat, misalnya Kursi plastik.', true), merek = teks('Merek atau tipe', b && b.merek, 80);
+  const tahun = isian('Tahun perolehan', { type: 'number', inputMode: 'numeric', min: d.tahunAwal, max: d.tahunIni, required: true, value: b ? b.tahun : String(d.tahunIni) }, 'Kalau tidak tahu pasti, isi perkiraannya.');
+  const asal = isian('Asal-usul', { pilihan: d.asal, kosong: 'Belum diketahui', value: b ? b.asal : '' });
+  const angka = function (label, nilai) { return isian(label, { type: 'number', inputMode: 'numeric', min: 0, max: 999, value: nilai ? String(nilai) : '' }); };
+  const baik = angka('Baik', b && b.baik), ringan = angka('Rusak ringan', b && b.ringan), berat = angka('Rusak berat', b && b.berat);
+  const harga = isianRupiah('Jumlah harga (Rp)', b && b.harga || undefined);
+  harga.append(el('small', {}, 'Harga semua barang di catatan ini, boleh perkiraan.'));
+  const seri = teks('Nomor seri', b && b.seri, 80), ukuran = teks('Ukuran', b && b.ukuran, 60, 'Misalnya 120 x 60 cm.');
+  const bahanLama = b && b.bahan || '', dikenal = !bahanLama || BAHAN_BARANG.indexOf(bahanLama) >= 0;
+  const bahan = isian('Bahan', { pilihan: BAHAN_BARANG.concat(BAHAN_LAIN), kosong: 'Tidak diisi', value: dikenal ? bahanLama : BAHAN_LAIN }), bahanLain = teks('Nama bahannya', dikenal ? '' : bahanLama, 60);
+  const sesuaikan = function () { bahanLain.hidden = bahan.input.value !== BAHAN_LAIN; bahanLain.input.required = !bahanLain.hidden; };
+  bahan.input.addEventListener('change', sesuaikan);
+  sesuaikan();
+  const ket = isian('Keterangan', { rows: 3, maxLength: 300, value: b ? b.ket : '' }, b ? 'Kalau jumlahnya berkurang, tulis sebabnya di sini, misalnya dihibahkan menurut keputusan rapat.' : 'Boleh kosong, misalnya tempat barang disimpan.');
+  const f = formulir('Simpan', function () {
+    return panggil('simpanBarang', {
+      token: sesi.kini.token, id: b ? b.id : '', jenis: jenis.input.value, nama: nama.input.value, merek: merek.input.value, tahun: tahun.input.value, asal: asal.input.value, baik: baik.input.value, ringan: ringan.input.value, berat: berat.input.value,
+      harga: harga.angka(), seri: seri.input.value, bahan: bahanLain.hidden ? bahan.input.value : bahanLain.input.value, ukuran: ukuran.input.value, ket: ket.input.value, yakin: yakin, kunci: kunci
+    }).then(function (h) {
+      const x = h.unit[0].baris.filter(function (y) { return y.id === h.disimpan; })[0];
+      jejak.forEach(function (y) { if (y.tab === 'inventaris') delete y.isi; });
+      dipilih.hasilInventaris = h;
+      dipilih.unitInventaris = u.unit;
+      dipilih.cariBarang = dipilih.kelompokBarang = '';
+      bukaTab('inventaris', nama.input.value.trim() + ' sudah ' + (b ? 'diperbaiki.' : 'dicatat' + (x ? ' dengan kode ' + x.kode : '') + '.'));
+    }).catch(function (e) { yakin = e.sebab === 'kembar'; throw e; });
+  }, [
+    el('div', { kelas: 'grid' }, kelompok, tempatJenis), el('div', { kelas: 'grid' }, nama, merek), el('div', { kelas: 'grid' }, tahun, asal),
+    el('fieldset', {}, el('legend', {}, 'Jumlah menurut kondisi'), el('div', { kelas: 'sektor' }, baik, ringan, berat), el('small', {}, 'Rusak ringan masih bisa dipakai atau diperbaiki. Barang yang hilang masuk rusak berat.')),
+    harga, el('div', { kelas: 'grid' }, bahan, bahanLain, ukuran, seri), ket
+  ], el('button', { kelas: 'tombol polos', type: 'button', klik: function () { balik('inventaris'); } }, 'Batal'));
+  f.addEventListener('input', function () { yakin = false; });
+  return [el('div', { kelas: 'bagian' }, el('h1', {}, b ? 'Ubah barang' : 'Catat barang'),
+    kotakTeks('Milik ' + u.unit + '. ' + (b ? 'Kode barangnya ' + (b.kode || 'belum ada') + '.' : 'Kode barangnya terisi sendiri dari kelompok dan jenisnya.'))), f];
+}
+
+/** Daftar Inventaris Barang menurut juknis, kertas rebah, berurutan menurut kode barangnya. */
+function pdfInventaris(u, baris) {
+  const kolom = [30, 52, 106, 216, 292, 356, 406, 460, 492, 546, 576, 606, 636, 708, 812], hal = [], K = KERTAS_REBAH, akhir = kolom[kolom.length - 1];
+  const judul = ['No.', 'Kode', 'Nama barang', 'Merek/tipe', 'No. seri', 'Bahan', 'Asal-usul', 'Tahun', 'Ukuran', 'Baik', 'RR', 'RB', 'Jumlah harga', 'Keterangan'];
+  const tengah = [0, 7, 9, 10, 11], n = function (x) { return x ? angkaRibuan(x) : '-'; };
+  let h, y, mulai;
+  const tegak = function () { kolom.forEach(function (x, i) { h.garis(x, mulai + (i === 10 || i === 11 ? 15 : 0), x, y); }); };
+  const kepala = function () {
+    hal.push(h = halamanPdf(K));
+    y = 42;
+    if (hal.length === 1) {
+      ['DAFTAR INVENTARIS BARANG', kepalaPengurus(u) + ' AMGPM', 'Per ' + tanggalPanjang(new Date()).replace(/^\S+, /, '') + (u.kode ? ', kode pemilik ' + u.kode : '')].forEach(function (t, i) { h.tulis(t, K.l / 2, y, { u: i ? 11 : 13, tebal: i < 2, rata: 'tengah' }); y += 16; });
+      y += 4;
+    }
+    mulai = y;
+    h.garis(kolom[0], y, akhir, y);
+    judul.forEach(function (t, i) { h.tulis(t, (kolom[i] + kolom[i + 1]) / 2, y + (i > 8 && i < 12 ? 25 : 19), { u: 8, tebal: true, rata: 'tengah' }); });
+    h.tulis('Jumlah', (kolom[9] + kolom[12]) / 2, y + 11, { u: 8, tebal: true, rata: 'tengah' });
+    h.garis(kolom[9], y + 15, kolom[12], y + 15);
+    y += 30;
+    h.garis(kolom[0], y, akhir, y);
+  };
+  const tulis = function (isi, tebal) {
+    const sel = isi.map(function (t, i) { return barisTeks(t, kolom[i + 1] - kolom[i] - 6, 8, tebal).slice(0, 12); }), tinggi = Math.max.apply(null, sel.map(function (x) { return x.length; })) * 10 + 6;
+    if (y + tinggi > K.t - 40) { tegak(); kepala(); }
+    sel.forEach(function (x, i) {
+      x.forEach(function (t, j) {
+        const rata = i === 12 ? 'kanan' : tengah.indexOf(i) >= 0 ? 'tengah' : '';
+        h.tulis(t, rata === 'kanan' ? kolom[i + 1] - 4 : rata ? (kolom[i] + kolom[i + 1]) / 2 : kolom[i] + 3, y + 11 + j * 10, { u: 8, tebal: tebal, rata: rata });
+      });
+    });
+    y += tinggi;
+    h.garis(kolom[0], y, akhir, y, 0.4);
+  };
+  kepala();
+  baris.forEach(function (b, i) { tulis([String(i + 1), b.kode, b.nama, b.merek, b.seri, b.bahan, b.asal, b.tahun, b.ukuran, n(b.baik), n(b.ringan), n(b.berat), n(b.harga), b.ket]); });
+  const jumlah = function (k) { return baris.reduce(function (a, b) { return a + b[k]; }, 0); };
+  tulis(['', '', 'Jumlah', '', '', '', '', '', '', n(jumlah('baik')), n(jumlah('ringan')), n(jumlah('berat')), n(jumlah('harga')), ''], true);
+  tegak();
+  if (y > K.t - 150) { hal.push(h = halamanPdf(K)); y = 30; }
+  h.tulis('RR: rusak ringan. RB: rusak berat, termasuk yang hilang.', kolom[0], y + 14, { u: 8 });
+  y += 36;
+  [['Ketua', u.pejabat.ketua, 200], ['Bendahara', u.pejabat.bendahara, 642]].forEach(function (x) {
+    h.tulis(x[0], x[2], y, { rata: 'tengah' });
+    const t = '(' + (x[1] || TITIK) + ')';
+    h.tulis(t, x[2], y + 62, { u: Math.min(10, 2400 / lebarTeks(t, 10)), rata: 'tengah' });
+  });
+  if (hal.length > 1) hal.forEach(function (x, i) { x.tulis('Halaman ' + (i + 1) + ' dari ' + hal.length, akhir, K.t - 20, { u: 8, rata: 'kanan' }); });
+  return susunPdf(hal, 'Daftar inventaris ' + u.unit);
+}
+
+/** Label untuk digunting dan ditempel: kode pemilik di atas, kode barang di bawah. daftar: [{ b, dari, sampai }]. */
+function pdfLabel(u, daftar) {
+  const L = 171, T = 84, KOLOM = 3, BARIS = 9, kiri = (KERTAS.l - L * KOLOM) / 2, atas = (KERTAS.t - T * BARIS) / 2, hal = [];
+  let i = 0, h;
+  daftar.filter(function (x) { return x.b.kode; }).forEach(function (x) {
+    for (let no = x.dari; no <= x.sampai; no++, i++) {
+      const k = i % (KOLOM * BARIS), c = k % KOLOM, r = Math.floor(k / KOLOM), px = kiri + c * L, py = atas + r * T, tengah = px + L / 2;
+      if (!k) hal.push(h = halamanPdf());
+      if (!r) h.garis(px, py, px + L, py, 0.4, '3 3');
+      if (!c) h.garis(px, py, px, py + T, 0.4, '3 3');
+      h.garis(px, py + T, px + L, py + T, 0.4, '3 3');
+      h.garis(px + L, py, px + L, py + T, 0.4, '3 3');
+      h.tulis('AMGPM ' + u.unit, tengah, py + 16, { u: Math.min(8.5, 8.5 * (L - 14) / lebarTeks('AMGPM ' + u.unit, 8.5)), rata: 'tengah' });
+      if (u.kode) h.tulis(u.kode, tengah, py + 32, { u: 12, tebal: true, rata: 'tengah' });
+      h.garis(px + 14, py + 39, px + L - 14, py + 39, 0.8);
+      h.tulis([x.b.kode, String(x.b.tahun).slice(-2), urutBarang(no)].join('.'), tengah, py + 54, { u: 12, tebal: true, rata: 'tengah' });
+      const nama = barisTeks(x.b.nama + (x.b.merek ? ' ' + x.b.merek : ''), L - 16, 8);
+      h.tulis(nama[0] + (nama.length > 1 ? '...' : ''), tengah, py + 70, { u: 8, rata: 'tengah' });
+    }
+  });
+  if (!hal.length) throw new Error('Belum ada barang yang punya kode.');
+  return susunPdf(hal, 'Label inventaris ' + u.unit);
 }
 
 /* ---------- Halaman pengurus ---------- */
