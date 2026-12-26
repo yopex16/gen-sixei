@@ -19,11 +19,11 @@ const skrip = /<script>([\s\S]*)<\/script>/.exec(html)[1];
 const sidik = "'sha256-" + crypto.createHash('sha256').update(skrip).digest('base64') + "'";
 ganti('<base target="_top">\n', '');
 ganti('<meta charset="utf-8">', `<meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src ${sidik}; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ${asal}; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src ${sidik}; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' ${asal}; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0a454b">
+<meta name="theme-color" content="#1c2a5a">
 <meta name="apple-mobile-web-app-title" content="Gen-Sixei">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Portal Anggota Gen-Sixei</title>
