@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mhsgUMAkQo/L0pWq1muKjT3SvpPxuapaqpFBV47ilmY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FOVr4Ci8MVZ+5dWw5epM3/yD4xDZiuV1AuZAWyFspUQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -347,6 +347,10 @@
   .hariini .polos .redup { color: var(--tinta); }
   @media (min-width: 48rem) { .anggaran thead th + th { width: 9rem; } }
   .per-bagian.lepas { border: 0; padding: 0; }
+  /* Kas: jumlah uang di kanan, dengan kata masuk atau keluar, bukan hanya warna. */
+  .kas .uang { flex: none; max-width: 45%; text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .kas .uang span { display: block; font-size: .875rem; font-weight: 400; color: var(--redup); }
+  .kas .masuk { color: var(--baik); }
   /* Belajar aturan: kotak cari yang besar, lalu daftar yang seluruh barisnya bisa diketuk. */
   .pintu-aturan { display: flex; align-items: center; gap: .85rem; width: 100%; text-align: left; background: var(--kertas); border: 1px solid #a9b3d2; border-left: 5px solid var(--jingga); border-radius: 12px; padding: .8rem 1rem; color: var(--utama-gelap); cursor: pointer; line-height: 1.3; }
   .pintu-aturan:hover { border-color: var(--utama); border-left-color: var(--jingga); }
@@ -474,6 +478,7 @@ const IKON = {
   rekap: 'M3.5 20h17M6.5 16.5v-5M12 16.5V5M17.5 16.5v-8',
   daftar: 'M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1',
   anggaran: 'M6 4h12a1 1 0 0 1 1 1v15H7a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1zM9 8.5h6M9 12h6M9 15.5h3',
+  kwitansi: 'M6 3.5l1.5 1.2L9 3.5l1.5 1.2L12 3.5l1.5 1.2L15 3.5l1.5 1.2L18 3.5v17l-1.5-1.2-1.5 1.2-1.5-1.2-1.5 1.2-1.5-1.2L9 20.5l-1.5-1.2L6 20.5zM9 9h6M9 12.5h6',
   cari: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.3 15.3L20 20',
   buku: 'M12 6.8C10 5.3 7 4.7 3.5 5v13.2c3.5-.3 6.5.3 8.5 1.8 2-1.5 5-2.1 8.5-1.8V5C17 4.7 14 5.3 12 6.8zM12 6.8V20'
 };
@@ -1183,6 +1188,12 @@ function panelDering(ajakan) {
 
 /** Versi yang sedang berjalan ada di atas. bangun.js menyalinnya ke versi.json, yang dibaca aplikasi versi sebelumnya. */
 const RIWAYAT = [
+  { versi: 19, tanggal: '2026-12-27', ringkas: 'Iuran ranting dan iuran PC dipisah, nominalnya diatur sendiri. Kwitansi dan Buku Kas Umum siap diunduh.', isi: [
+    'Setiap ranting mengatur nominal iurannya untuk anggota, pengurus ranting, pembina, dan donatur. Nominal lama tetap berlaku untuk bulan yang sudah lewat.',
+    'Pengurus cabang punya dua iuran yang terpisah: iuran ranting sebagai anggota, dan iuran PC yang diatur serta dicatat bendahara cabang.',
+    'Bendahara ranting dan cabang mencatat uang masuk dan keluar langsung di aplikasi lewat Catat transaksi. Realisasi anggaran ikut terhitung.',
+    'Halaman Kas dan kwitansi menampilkan saldo setiap bulan, bukti penerimaan dan pengeluaran kas menurut contoh di PO III, serta Buku Kas Umum dalam PDF.'
+  ] },
   { versi: 18, tanggal: '2026-12-27', ringkas: 'Belajar AD/ART, PO, dan juknis seperti kamus. Realisasi anggaran sinkron dengan uang kegiatan dan iuran.', isi: [
     'Tombol Belajar aturan di Beranda untuk semua anggota. Ketik yang ingin dipelajari, misalnya iuran, tugas bendahara, atau PO 3 pasal 24. Bisa dibaca tanpa internet.',
     'Isinya ringkasan dalam bahasa sehari-hari, lengkap dengan pasal sumbernya, ditambah kamus istilah A sampai Z.',
@@ -1923,6 +1934,9 @@ function tombolKeluar() { return el('button', { type: 'button', klik: function (
 const TAB = [['beranda', 'Beranda', tabBeranda], ['kegiatan', 'Kegiatan', tabKegiatan], ['iuran', 'Iuran', tabIuran],
   ['anggota', 'Anggota', tabAnggota], ['saya', 'Data saya', tabSaya]];
 
+/** Uangnya baru berubah, jadi halaman kas dan anggaran yang sudah dibuka diambil ulang waktu kembali ke sana. */
+function lupakanUang() { jejak.forEach(function (h) { if (h.tab === 'kas' || h.tab === 'anggaran') delete h.isi; }); }
+
 /** Halaman yang tidak ada di menu. induk: menu yang tetap menyala. kerja: hanya untuk pengurus, dan tidak digambar ulang selama dibuka.
  * diam: isinya tidak bergantung pada data, jadi tidak pernah perlu digambar ulang. */
 const HALAMAN_LAIN = {
@@ -1937,6 +1951,9 @@ const HALAMAN_LAIN = {
   'daftar-hadir': { isi: tabDaftarHadir, induk: 'kegiatan', kerja: true },
   'catat-iuran': { isi: tabCatatIuran, induk: 'iuran', kerja: true },
   anggaran: { isi: tabAnggaran, induk: 'beranda', kerja: true },
+  kas: { isi: tabKas, induk: 'beranda', kerja: true },
+  'catat-transaksi': { isi: tabCatatTransaksi, induk: 'beranda', kerja: true },
+  'nominal-iuran': { isi: tabNominalIuran, induk: 'beranda', kerja: true },
   'isi-anggaran': { isi: tabIsiAnggaran, induk: 'beranda', kerja: true },
   aturan: { isi: tabAturan, induk: 'beranda', diam: true },
   'baca-aturan': { isi: tabBacaAturan, induk: 'beranda', diam: true }
@@ -1955,7 +1972,7 @@ function bukaTab(nama, pesan, tetapDiTempat) {
   const jejakIni = {
     nama: nama + ((nama === 'pelaksanaan' || nama === 'kehadiran') && dipilih.kegiatan ? ' ' + (dipilih.kegiatan.kode || dipilih.kegiatan.nama) : nama === 'aturan' ? ' ' + dipilih.rak : nama === 'baca-aturan' ? ' ' + dipilih.aturan : ''),
     tab: nama, sekali: !!halaman.kerja,
-    pilih: { kegiatan: dipilih.kegiatan, pelaksanaan: dipilih.pelaksanaan, tanggal: dipilih.tanggal, aturan: dipilih.aturan, rak: dipilih.rak, cariAturan: dipilih.cariAturan },
+    pilih: { jenisIuran: dipilih.jenisIuran, kegiatan: dipilih.kegiatan, pelaksanaan: dipilih.pelaksanaan, tanggal: dipilih.tanggal, aturan: dipilih.aturan, rak: dipilih.rak, cariAturan: dipilih.cariAturan },
     akar: !dari.tab && !dari.sekali,   // baru masuk: tombol kembali tidak membuka halaman masuk lagi
     selesai: !!pesan && dari.sekali
   };
@@ -2036,12 +2053,12 @@ function namaDepan() {
 }
 
 function sampulBeranda() {
-  const h = hitungIuran();
+  const h = hitungIuran(), pc = data.iuranPc && hitungIuran(data.iuranPc.kartu, true);
   return el('section', { kelas: 'sampul' }, el('div', {},
     el('div', { kelas: 'diri' }, fotoOrang(data.saya), el('div', {}, ulangTahun() ? el('h1', { kelas: 'panjang' }, 'Selamat ulang tahun, ' + namaDepan()) : el('h1', {}, 'Syalom, ' + namaDepan()), el('p', {}, keterangan(data.saya)))),
     el('div', { kelas: 'ringkas' + (h.kartu ? '' : ' satu') },
       h.kartu ? lingkarIuran(h.kartu) : '',
-      el('div', {}, el('h2', {}, h.judul), h.ket.map(function (k) { return el('p', { kelas: 'ket' }, k); }),
+      el('div', {}, el('h2', {}, h.judul), h.ket.concat(pc && (pc.tagihan || pc.tunggakan.length) ? 'Iuran PC: ' + (pc.tunggakan.length ? 'tunggakan ' + pc.tunggakan.length + ' bulan.' : pc.tagihan + ' belum lunas.') : []).map(function (k) { return el('p', { kelas: 'ket' }, k); }),
         el('button', { kelas: 'tombol terang', type: 'button', klik: function () { bukaTab('iuran'); } }, 'Lihat iuran')))));
 }
 
@@ -2077,7 +2094,9 @@ function panelKerja() {
       pintu('isi-kegiatan', 'tambah', 'Tambah kegiatan', function () { dipilih.kegiatan = null; }),
       pintu('isi-pelaksanaan', 'rekap', 'Isi pelaksanaan', function () { dipilih.kegiatan = null; dipilih.pelaksanaan = null; }),
       pintu('daftar-hadir', 'hadir', 'Daftar hadir', function () { dipilih.kegiatan = null; dipilih.tanggal = ''; }),
-      data.pengurus.bendahara ? pintu('catat-iuran', 'iuran', 'Catat iuran') : '',
+      data.pengurus.bendahara ? pintu('catat-iuran', 'iuran', 'Catat iuran', function () { dipilih.jenisIuran = ''; }) : '',
+      data.pengurus.bendaharaCabang ? pintu('catat-iuran', 'iuran', 'Catat iuran PC', function () { dipilih.jenisIuran = 'pc'; }) : '',
+      pintu('kas', 'kwitansi', 'Kas dan kwitansi', function () { dipilih.bulanKas = ''; dipilih.hasilKas = null; }),
       pintu('rekap', 'daftar', data.pengurus.semua ? 'Rekap kehadiran' : 'Rekap anggota'),
       pintu('anggaran', 'anggaran', 'Realisasi anggaran', function () { dipilih.unit = ''; dipilih.hasilAnggaran = null; })));
 }
@@ -2271,9 +2290,9 @@ function daftarNotifikasi() {
         isi: diMana(x), ket: x.oleh, urut: cap(kini) + ' 00:00', tambahan: [tanyaHadir(x)] });
     });
   }
-  data.pembayaran.forEach(function (b) {
+  data.pembayaran.concat(data.iuranPc ? data.iuranPc.pembayaran : []).forEach(function (b, i) {
     if (!b.tanggal || b.tanggal < cap(new Date(tahun, kini.getMonth(), kini.getDate() - 60))) return;
-    hasil.push({ id: b.id, ikon: 'iuran', judul: 'Terima kasih telah membayar iuran ranting', isi: bayarTertulis(b) + '.',
+    hasil.push({ id: b.id, ikon: 'iuran', judul: 'Terima kasih telah membayar ' + (i < data.pembayaran.length ? 'iuran ranting' : 'iuran PC'), isi: bayarTertulis(b) + '.',
       ket: 'Diterima ' + (b.penerima || 'bendahara') + ', ' + tanggalIsoTertulis(b.tanggal), urut: b.tanggal, tab: 'iuran', tombol: 'Lihat iuran' });
   });
   const v = RIWAYAT[0];
@@ -2309,7 +2328,12 @@ function daftarNotifikasi() {
   const h = hitungIuran();
   if (h.tagihan || h.tunggakan.length) {
     hasil.push({ id: ['iuran', bulan, h.tunggakan.length, h.tagihan ? 1 : 0].join('-'), ikon: 'iuran', judul: h.judul, isi: h.ket.join(' '),
-      ket: 'Iuran', urut: awalBulan, tab: 'iuran', tombol: 'Lihat iuran' });
+      ket: data.iuranPc ? 'Iuran ranting' : 'Iuran', urut: awalBulan, tab: 'iuran', tombol: 'Lihat iuran' });
+  }
+  const c = data.iuranPc && hitungIuran(data.iuranPc.kartu, true);
+  if (c && (c.tagihan || c.tunggakan.length)) {
+    hasil.push({ id: ['iuranpc', bulan, c.tunggakan.length, c.tagihan ? 1 : 0].join('-'), ikon: 'iuran', judul: 'Iuran PC: ' + c.judul.charAt(0).toLowerCase() + c.judul.slice(1), isi: c.ket.join(' '),
+      ket: 'Iuran PC', urut: awalBulan, tab: 'iuran', tombol: 'Lihat iuran' });
   }
   return hasil.sort(function (a, b) { return a.urut < b.urut ? 1 : a.urut > b.urut ? -1 : 0; });
 }
@@ -2594,29 +2618,35 @@ function bukaBerkas(k) {
 
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
-/** Bulan yang sudah lewat dan belum lunas adalah tunggakan; bulan berjalan yang belum lunas adalah tagihan. */
-function keadaanBulan(tahun, i, status) {
+/** Bulan yang sudah lewat dan belum lunas adalah tunggakan; bulan berjalan yang belum lunas adalah tagihan. nominal 0: tidak ditagih. */
+function keadaanBulan(tahun, i, status, nominal) {
   const kini = new Date();
   const beda = (tahun - kini.getFullYear()) * 12 + i - kini.getMonth();
-  return status ? 'lunas' : beda < 0 ? 'tunggakan' : beda === 0 ? 'tagihan' : 'nanti';
+  return status ? 'lunas' : nominal === 0 ? 'bebas' : beda < 0 ? 'tunggakan' : beda === 0 ? 'tagihan' : 'nanti';
 }
 
-function hitungIuran() {
-  const kini = new Date();
+/** Iuran bulan itu di kartunya. Data dari sebelum versi 19 belum punya nominal per bulan. */
+function nominalBulan(t, i) { return t.nominal ? t.nominal[i] : data.tarif; }
+
+/** kartu: [{ tahun, bulan, nominal }], yang terbaru lebih dulu. pc: iuran pengurus cabang, bukan iuran ranting. */
+function hitungIuran(kartu, pc) {
+  const kini = new Date(), semua = kartu || data.iuran;
   const tunggakan = [];
-  let tagihan = '';
-  data.iuran.slice().reverse().forEach(function (t) {
+  let tagihan = '', nTagihan = 0, nTunggakan = 0, adaTagihan = false;
+  semua.slice().reverse().forEach(function (t) {
     t.bulan.forEach(function (b, i) {
-      const k = keadaanBulan(+t.tahun, i, b.status);
-      if (k === 'tunggakan') tunggakan.push({ tahun: t.tahun, i: i });
-      if (k === 'tagihan') tagihan = b.nama + ' ' + t.tahun;
+      const n = nominalBulan(t, i), k = keadaanBulan(+t.tahun, i, b.status, n);
+      if (k !== 'bebas') adaTagihan = true;
+      if (k === 'tunggakan') { tunggakan.push({ tahun: t.tahun, i: i }); nTunggakan += n || 0; }
+      if (k === 'tagihan') { tagihan = b.nama + ' ' + t.tahun; nTagihan = n || 0; }
     });
   });
-  const h = { tagihan: tagihan, tunggakan: tunggakan, kartu: data.iuran[0], ket: [] };
-  if (!data.iuran.length) { h.judul = 'Belum ada catatan iuran'; h.ket = ['Pengurus rantingmu belum membuat kartu iuranmu.']; }
+  const h = { tagihan: tagihan, tunggakan: tunggakan, nTagihan: nTagihan, nTunggakan: nTunggakan, kartu: semua[0], ket: [] };
+  if (!semua.length) { h.judul = 'Belum ada catatan iuran'; h.ket = ['Pengurus rantingmu belum membuat kartu iuranmu.']; }
+  else if (!adaTagihan) { h.judul = 'Tidak ada iuran yang ditagih'; h.ket = ['Nominal iuran untukmu ' + (pc ? 'belum diatur cabang.' : 'tidak diisi rantingmu.')]; }
   else if (tunggakan.length) {
     h.judul = 'Tunggakan ' + tunggakan.length + ' bulan';
-    h.ket = [sebutBulan(tunggakan) + '.', tagihan ? 'Tagihan bulan ini: ' + tagihan + '.' : 'Bulan ini sudah lunas.'];
+    h.ket = [sebutBulan(tunggakan) + '.', tagihan ? 'Tagihan bulan ini: ' + tagihan + '.' : 'Bulan ini tidak ada tagihan.'];
   } else if (tagihan) { h.judul = 'Iuran ' + tagihan + ' belum lunas'; h.ket = ['Tidak ada tunggakan bulan sebelumnya.']; }
   else { h.judul = 'Tidak ada tunggakan'; h.ket = ['Iuranmu lunas sampai ' + BULAN[kini.getMonth()] + ' ' + kini.getFullYear() + '.']; }
   return h;
@@ -2643,16 +2673,16 @@ function lingkarIuran(t) {
     gambar('text', { x: 150, y: 174, fill: '#cfd7ef', 'font-size': 18, 'font-weight': 550 }, lunas + ' dari 12 lunas')
   ];
   t.bulan.forEach(function (b, i) {
-    const k = keadaanBulan(+t.tahun, i, b.status);
+    const k = keadaanBulan(+t.tahun, i, b.status, nominalBulan(t, i));
     const x = 150 + 119 * Math.sin(i * Math.PI / 6), y = 150 - 119 * Math.cos(i * Math.PI / 6);
-    const warna = { lunas: ['#f2a541', '#f2a541', '#1c2a5a'], tagihan: ['#fff', '#fff', '#1c2a5a'], tunggakan: ['none', '#fff', '#fff'], nanti: ['none', '#6d7bb0', '#b9c3e4'] }[k];
+    const warna = { lunas: ['#f2a541', '#f2a541', '#1c2a5a'], tagihan: ['#fff', '#fff', '#1c2a5a'], tunggakan: ['none', '#fff', '#fff'], nanti: ['none', '#6d7bb0', '#b9c3e4'], bebas: ['none', '#6d7bb0', '#b9c3e4'] }[k];
     isi.push(gambar('circle', { cx: x, cy: y, r: 27, fill: warna[0], stroke: warna[1], 'stroke-width': 2.5 }),
       gambar('text', { x: x, y: y + 1, fill: warna[2], 'font-size': 17, 'font-weight': 600 }, b.nama.slice(0, 3)));
   });
   return gambar('svg', { 'class': 'lingkar', viewBox: '0 0 300 300', role: 'img', 'aria-label': 'Iuran ' + t.tahun + ': ' + lunas + ' dari 12 bulan lunas' }, isi);
 }
 
-const KEADAAN_BULAN = { tunggakan: 'Tunggakan', tagihan: 'Tagihan bulan ini', nanti: 'Belum jatuh tempo' };
+const KEADAAN_BULAN = { tunggakan: 'Tunggakan', tagihan: 'Tagihan bulan ini', nanti: 'Belum jatuh tempo', bebas: 'Tidak ditagih' };
 
 function rupiah(n) { return 'Rp\u00a0' + new Intl.NumberFormat('id-ID').format(n); }
 
@@ -2664,8 +2694,29 @@ function bayarTertulis(b) {
   return bulan + (b.nominal ? ', ' + rupiah(b.nominal) : '');
 }
 
+/** Satu jenis iuran: yang harus dibayar, kartu setiap tahun, dan riwayat pembayarannya. */
+function isiIuran(kartu, pembayaran, pc) {
+  const h = hitungIuran(kartu, pc), sub = data.iuranPc ? 'h3' : 'h2';
+  if (!kartu.length) return [el('p', { kelas: 'redup' }, 'Belum ada catatan iuran untukmu.')];
+  return [
+    el('section', { kelas: 'panel' }, el('dl', { style: 'margin-top:0' },
+      butir('Tagihan bulan ini', h.tagihan || (keadaanBulan(+kartu[0].tahun, new Date().getMonth(), '', nominalBulan(kartu[0], new Date().getMonth())) === 'bebas' ? 'Tidak ada' : 'Sudah lunas'), h.nTagihan ? rupiah(h.nTagihan) : ''),
+      butir('Tunggakan', h.tunggakan.length ? h.tunggakan.length + ' bulan' + (h.nTunggakan ? ', ' + rupiah(h.nTunggakan) : '') : 'Tidak ada', h.tunggakan.length ? sebutBulan(h.tunggakan) : '')
+    ), h.tagihan || h.tunggakan.length ? el('p', { kelas: 'redup', style: 'margin-top:.85rem' }, (pc ? 'Iuran PC dibayar ke bendahara cabang.' : 'Iuran dibayar ke bendahara rantingmu.') + ' Sudah membayar tetapi belum tercatat di sini? Hubungi bendahara.') : '')
+  ].concat(kartu.map(function (t) {
+    const lunas = t.bulan.filter(function (b) { return b.status; }).length;
+    return el('section', { kelas: 'panel' },
+      el('header', {}, el(sub, { kelas: 'angka' }, 'Tahun ' + t.tahun), el('span', { kelas: 'redup angka' }, lunas + ' dari 12 bulan lunas')),
+      el('ul', { kelas: 'bulan' }, t.bulan.map(function (b, i) {
+        const k = keadaanBulan(+t.tahun, i, b.status, nominalBulan(t, i));
+        return el('li', { kelas: k === 'lunas' ? 'lunas' : k === 'nanti' || k === 'bebas' ? '' : 'tunggak' }, b.nama, el('span', {}, b.status || KEADAAN_BULAN[k]));
+      })));
+  }), pembayaran.length ? el('section', { kelas: 'panel' }, el(sub, {}, 'Riwayat pembayaran'), el('dl', {}, pembayaran.slice().reverse().map(function (b) {
+    return el('div', {}, el('dt', {}, [b.tanggal && tanggalIsoTertulis(b.tanggal), b.penerima && 'diterima ' + b.penerima].filter(Boolean).join(', ')), el('dd', {}, bayarTertulis(b)));
+  }))) : []);
+}
+
 function tabIuran() {
-  const h = hitungIuran();
   const galat = el('p', { kelas: 'galat', role: 'alert', hidden: true });
   const catatan = el('p', { kelas: 'redup', role: 'status', hidden: true });
   const beri = function (kotak, pesan) { kotak.textContent = pesan; kotak.hidden = !pesan; };
@@ -2685,72 +2736,68 @@ function tabIuran() {
       }).then(function () { unduh.disabled = false; });
     }
   }, 'Unduh kartu iuran (PDF)');
-  const ringkas = data.iuran.length ? [el('section', { kelas: 'panel' }, el('dl', { style: 'margin-top:0' },
-    el('div', {}, el('dt', {}, 'Tagihan bulan ini'), el('dd', {}, el('strong', {}, h.tagihan || 'Sudah lunas'), h.tagihan && data.tarif ? el('div', {}, rupiah(data.tarif)) : '')),
-    el('div', {}, el('dt', {}, 'Tunggakan'), el('dd', {}, el('strong', {}, h.tunggakan.length ? h.tunggakan.length + ' bulan' + (data.tarif ? ', ' + rupiah(h.tunggakan.length * data.tarif) : '') : 'Tidak ada'), h.tunggakan.length ? el('div', {}, sebutBulan(h.tunggakan)) : ''))
-  ), h.tagihan || h.tunggakan.length ? el('p', { kelas: 'redup', style: 'margin-top:.85rem' }, 'Iuran dibayar ke bendahara rantingmu. Sudah membayar tetapi belum tercatat di sini? Hubungi bendahara.') : '')] : [];
-  return [el('h1', {}, 'Iuran saya'),
-    data.pengurus && data.pengurus.bendahara ? el('div', {}, el('button', { kelas: 'tombol', type: 'button', klik: function () { bukaTab('catat-iuran'); } }, 'Catat iuran anggota')) : ''].concat(ringkas,
-    data.iuran.length ? data.iuran.map(function (t) {
-      const lunas = t.bulan.filter(function (b) { return b.status; }).length;
-      return el('section', { kelas: 'panel' },
-        el('header', {}, el('h2', { kelas: 'angka' }, 'Tahun ' + t.tahun), el('span', { kelas: 'redup angka' }, lunas + ' dari 12 bulan lunas')),
-        el('ul', { kelas: 'bulan' }, t.bulan.map(function (b, i) {
-          const k = keadaanBulan(+t.tahun, i, b.status);
-          return el('li', { kelas: k === 'lunas' ? 'lunas' : k === 'nanti' ? '' : 'tunggak' }, b.nama, el('span', {}, b.status || KEADAAN_BULAN[k]));
-        })));
-    }) : [el('p', { kelas: 'redup' }, 'Belum ada catatan iuran untukmu.')],
-    [data.pembayaran.length ? el('section', { kelas: 'panel' }, el('h2', {}, 'Riwayat pembayaran'), el('dl', {}, data.pembayaran.slice().reverse().map(function (b) {
-      return el('div', {}, el('dt', {}, [b.tanggal && tanggalIsoTertulis(b.tanggal), b.penerima && 'diterima ' + b.penerima].filter(Boolean).join(', ')), el('dd', {}, bayarTertulis(b)));
-    }))) : '',
-    el('div', { kelas: 'bagian' }, el('div', { kelas: 'baris' }, unduh, el('button', { kelas: 'tombol polos', type: 'button', klik: function () { bukaTab('rekap'); } }, 'Lihat rekap bulanan')), el('p', { kelas: 'redup' }, 'Kartu PDF dicetak pengurus di AppSheet, jadi bisa tertinggal dari catatan di atas.')), catatan, galat]);
+  const catat = function (jenis, label) { return el('div', {}, el('button', { kelas: 'tombol', type: 'button', klik: function () { dipilih.jenisIuran = jenis; bukaTab('catat-iuran'); } }, label)); };
+  const p = data.pengurus || {}, ranting = isiIuran(data.iuran, data.pembayaran);
+  const kartuPdf = el('div', { kelas: 'bagian' }, el('div', { kelas: 'baris' }, unduh, el('button', { kelas: 'tombol polos', type: 'button', klik: function () { bukaTab('rekap'); } }, 'Lihat rekap bulanan')), el('p', { kelas: 'redup' }, 'Kartu PDF dicetak pengurus di AppSheet, jadi bisa tertinggal dari catatan di atas.'), catatan, galat);
+  return [].concat(el('h1', {}, 'Iuran saya'), p.bendahara ? catat('', 'Catat iuran anggota') : p.bendaharaCabang ? catat('pc', 'Catat iuran PC') : '',
+    // Dua iuran pengurus cabang selalu ditampilkan terpisah, supaya jelas dibayar ke siapa.
+    data.iuranPc ? [el('p', {}, 'Kamu punya dua iuran yang terpisah: iuran ranting sebagai anggota ' + data.saya.ranting + ', dan iuran PC sebagai pengurus cabang.'),
+      el('section', { kelas: 'tumpuk' }, el('h2', {}, 'Iuran ranting'), ranting, kartuPdf), el('section', { kelas: 'tumpuk' }, el('h2', {}, 'Iuran PC'), isiIuran(data.iuranPc.kartu, data.iuranPc.pembayaran, true))]
+      : ranting.concat(kartuPdf));
 }
 
-/** Bendahara ranting mencatat uang iuran yang sudah ia terima. */
+/** Bendahara ranting mencatat uang iuran yang sudah ia terima. Bendahara cabang memakainya untuk iuran PC. */
 function tabCatatIuran() {
+  const pc = !!data.pengurus.bendaharaCabang;
   return [
-    el('div', { kelas: 'bagian' }, el('h1', {}, 'Catat iuran'), el('p', { kelas: 'redup' }, 'Catat hanya uang yang sudah kamu terima. Begitu disimpan, bulannya menjadi lunas, tercatat di Transaksi, dan anggota yang membayar mendapat ucapan terima kasih.')),
-    muatKe('daftarIuran', {}, function (d) { return isiCatatIuran(d); })
+    el('div', { kelas: 'bagian' }, el('h1', {}, pc ? 'Catat iuran PC' : 'Catat iuran'), el('p', { kelas: 'redup' }, (pc ? 'Iuran pengurus cabang untuk kas cabang. Iuran rantingnya dicatat bendahara ranting masing-masing. ' : '') + 'Catat hanya uang yang sudah kamu terima. Begitu disimpan, bulannya menjadi lunas, tercatat di Transaksi, dan yang membayar mendapat ucapan terima kasih.')),
+    muatKe('daftarIuran', { jenis: pc ? 'pc' : '' }, function (d) { return isiCatatIuran(d); })
   ];
 }
 
 function tunggakanDari(o) {
   return o.belum.reduce(function (h, t) {
-    return h.concat(t.bulan.filter(function (i) { return keadaanBulan(+t.tahun, i, '') === 'tunggakan'; }).map(function (i) { return { tahun: t.tahun, i: i }; }));
+    return h.concat(t.bulan.filter(function (i) { return keadaanBulan(+t.tahun, i, '') === 'tunggakan'; }).map(function (i) { return { tahun: t.tahun, i: i, n: o.nominal[t.tahun][i] }; }));
   }, []);
 }
 
+function jumlahNominal(bulan) { return bulan.reduce(function (n, b) { return n + b.n; }, 0); }
+
 function isiCatatIuran(d, pesan) {
+  const aturNominal = el('div', {}, el('button', { kelas: 'taut', type: 'button', klik: function () { bukaTab('nominal-iuran'); } }, 'Atur nominal iuran'));
+  if (d.jenis === 'pc' && !d.diatur) return [el('section', { kelas: 'panel tumpuk' }, el('p', {}, 'Nominal iuran PC belum diisi, jadi belum ada yang ditagih.'),
+    el('div', {}, el('button', { kelas: 'tombol', type: 'button', klik: function () { bukaTab('nominal-iuran'); } }, 'Isi nominal iuran PC')))];
   const menunggak = d.anggota.filter(function (o) { return tunggakanDari(o).length; });
-  const jumlah = menunggak.reduce(function (n, o) { return n + tunggakanDari(o).length * o.tarif; }, 0);
+  const jumlah = menunggak.reduce(function (n, o) { return n + jumlahNominal(tunggakanDari(o)); }, 0);
   return [
     pesan ? el('p', { kelas: 'kabar', role: 'status' }, pesan) : '',
     el('section', { kelas: 'panel' }, el('dl', { style: 'margin-top:0' },
       el('div', {}, el('dt', {}, 'Tanpa tunggakan'), el('dd', {}, el('strong', {}, (d.anggota.length - menunggak.length) + ' dari ' + d.anggota.length + ' anggota'))),
       el('div', {}, el('dt', {}, 'Tunggakan ' + d.ranting), el('dd', {}, el('strong', {}, rupiah(jumlah)))))),
-    daftarTersaring(d.anggota, barisCatatIuran),
+    aturNominal,
+    daftarTersaring(d.anggota, function (o) { return barisCatatIuran(o, d.jenis); }),
     el('p', { kelas: 'redup' }, 'Salah catat? Perbaiki di AppSheet, di menu Transaksi.')
   ];
 }
 
-function barisCatatIuran(o) {
+function barisCatatIuran(o, jenis) {
   const t = tunggakanDari(o);
   const rinci = el('details', {}, el('summary', {}, el('div', { kelas: 'isi' }, el('div', {}, o.nama),
-    el('div', {}, t.length ? 'Tunggakan ' + t.length + ' bulan, ' + rupiah(t.length * o.tarif) : 'Tidak ada tunggakan'))));
-  rinci.addEventListener('toggle', function () { if (rinci.open && rinci.children.length < 2) rinci.append(formulirIuran(o)); });
+    el('div', {}, t.length ? 'Tunggakan ' + t.length + ' bulan, ' + rupiah(jumlahNominal(t)) : o.belum.length || o.tarif ? 'Tidak ada tunggakan' : 'Tidak ditagih'))));
+  rinci.addEventListener('toggle', function () { if (rinci.open && rinci.children.length < 2) rinci.append(formulirIuran(o, jenis)); });
   return el('li', { kelas: 'buka' }, rinci);
 }
 
-function formulirIuran(o) {
-  if (!o.belum.length) return el('p', {}, 'Semua bulan sampai Desember sudah lunas.');
+function formulirIuran(o, jenis) {
+  if (!o.belum.length) return el('p', {}, o.tarif ? 'Semua bulan sampai Desember sudah lunas.' : 'Nominal iuran golongan ' + (o.golongan || 'ini') + ' belum diisi, jadi tidak ada yang ditagih.');
   const kunci = kunciBaru();
   const tahun = isian('Tahun', { pilihan: o.belum.map(function (t) { return t.tahun; }), value: o.belum[0].tahun, required: true });
   const bulan = el('fieldset', { kelas: 'centang' });
-  const nominal = isian('Uang yang diterima (Rp)', { type: 'text', inputMode: 'numeric', autocomplete: 'off', required: true, maxLength: 15 }, 'Iuran ' + rupiah(o.tarif) + ' per bulan.');
+  const nominal = isian('Uang yang diterima (Rp)', { type: 'text', inputMode: 'numeric', autocomplete: 'off', required: true, maxLength: 15 }, (o.golongan ? o.golongan + ', i' : 'I') + 'uran ' + rupiah(o.tarif) + ' per bulan.');
   const tanggal = isian('Tanggal bayar', { type: 'date', value: iso(new Date()), max: iso(new Date()), required: true });
   let diketik = false;
   const terpilih = function () { return [].filter.call(bulan.querySelectorAll('input'), function (i) { return i.checked; }).map(function (i) { return +i.value; }); };
-  const hitung = function () { if (!diketik) nominal.input.value = terpilih().length ? String(terpilih().length * o.tarif) : ''; };
+  const hitung = function () { if (!diketik) nominal.input.value = terpilih().length ? String(terpilih().reduce(function (n, i) { return n + o.nominal[tahun.input.value][i]; }, 0)) : ''; };
   const gambarBulan = function () {
     const t = o.belum.filter(function (x) { return x.tahun === tahun.input.value; })[0];
     bulan.replaceChildren.apply(bulan, [el('legend', {}, 'Bulan yang dibayar')].concat(t ? t.bulan.map(function (i) {
@@ -2765,9 +2812,10 @@ function formulirIuran(o) {
   return formulir('Catat pembayaran', function () {
     const pilih = terpilih();
     if (!pilih.length) throw new Error('Pilih bulan yang dibayar.');
-    return panggil('catatIuran', { token: sesi.kini.token, id: o.id, tahun: tahun.input.value, bulan: pilih, nominal: nominal.input.value, tanggal: tanggal.input.value, kunci: kunci })
+    return panggil('catatIuran', { token: sesi.kini.token, jenis: jenis, id: o.id, tahun: tahun.input.value, bulan: pilih, nominal: nominal.input.value, tanggal: tanggal.input.value, kunci: kunci })
       .then(function (d) {
         const wadah = bulan.closest('.muatan');
+        lupakanUang();
         ganti(wadah, isiCatatIuran(d, 'Pembayaran ' + o.nama + ' sudah dicatat: ' + sebutBulan(pilih.map(function (i) { return { tahun: tahun.input.value, i: i }; })) + ', ' + rupiah(+nominal.input.value.replace(/\D/g, '')) + '.'));
         wadah.scrollIntoView();
       });
@@ -4354,30 +4402,37 @@ function hadirTertulis(temu) { return 'Hadir ' + hitungStatus(temu, HADIR) + ' d
 /** Pasangan judul dan nilai, dengan keterangan kecil di bawahnya kalau ada. */
 function butir(judul, nilai, ket) { return el('div', {}, el('dt', {}, judul), el('dd', {}, el('strong', {}, nilai), ket ? el('div', {}, ket) : '')); }
 
-function rekapIuranSaya(masa) {
-  const t = data.iuran.filter(function (x) { return x.tahun === masa.slice(0, 4); })[0];
+function rekapIuranSaya(masa, kartu) {
+  const t = kartu.filter(function (x) { return x.tahun === masa.slice(0, 4); })[0];
   if (!t) return ['Belum ada catatan', ''];
-  const belum = bulanMasa(masa).filter(function (i) { return !t.bulan[i].status; });
-  if (masa.length > 4) return belum.length ? ['Belum lunas', data.tarif ? rupiah(data.tarif) : ''] : ['Lunas', ''];
+  const tempo = bulanMasa(masa), belum = tempo.filter(function (i) { return !t.bulan[i].status && nominalBulan(t, i) !== 0; });
+  const n = belum.reduce(function (h, i) { return h + (nominalBulan(t, i) || 0); }, 0);
+  if (masa.length > 4) return belum.length ? ['Belum lunas', n ? rupiah(n) : ''] : [tempo.some(function (i) { return t.bulan[i].status; }) ? 'Lunas' : 'Tidak ditagih', ''];
   return [t.bulan.filter(function (b) { return b.status; }).length + ' dari 12 bulan lunas',
-    belum.length ? 'Belum lunas: ' + sebutBulan(belum.map(function (i) { return { tahun: t.tahun, i: i }; })) + (data.tarif ? ', ' + rupiah(belum.length * data.tarif) : '') : ''];
+    belum.length ? 'Belum lunas: ' + sebutBulan(belum.map(function (i) { return { tahun: t.tahun, i: i }; })) + (n ? ', ' + rupiah(n) : '') : ''];
+}
+
+/** Baris iuran di rekap: satu untuk anggota, dua untuk pengurus cabang. */
+function butirIuran(masa, ket) {
+  const satu = function (judul, kartu) { const h = rekapIuranSaya(masa, kartu); return butir(judul + ket, h[0], h[1]); };
+  return data.iuranPc ? [satu('Iuran ranting', data.iuran), satu('Iuran PC', data.iuranPc.kartu)] : [satu('Iuran', data.iuran)];
 }
 
 /** Ringkasan bulan berjalan di Beranda. */
 function panelRekap() {
-  const masa = daftarMasa()[0], temu = temuSaya(masa[0]), iuran = rekapIuranSaya(masa[0]);
+  const masa = daftarMasa()[0], temu = temuSaya(masa[0]);
   return el('section', { kelas: 'panel' },
     el('header', {}, el('h2', {}, 'Rekap ' + masa[1]), el('button', { kelas: 'taut', type: 'button', klik: function () { dipilih.masa = masa[0]; bukaTab('rekap'); } }, 'Lihat rekap')),
-    el('dl', {}, butir('Iuran', iuran[0], iuran[1]), data.baru ? '' : butir('Kehadiran', temu.length ? hadirTertulis(temu) : 'Belum ada pertemuan')));
+    el('dl', {}, butirIuran(masa[0], ''), data.baru ? '' : butir('Kehadiran', temu.length ? hadirTertulis(temu) : 'Belum ada pertemuan')));
 }
 
 function rekapSaya(masa, namaMasa) {
-  const iuran = rekapIuranSaya(masa), temu = temuSaya(masa);
-  const bayar = data.pembayaran.filter(function (b) { return b.tanggal.indexOf(masa) === 0; }).reduce(function (n, b) { return n + b.nominal; }, 0);
+  const temu = temuSaya(masa);
+  const bayar = data.pembayaran.concat(data.iuranPc ? data.iuranPc.pembayaran : []).filter(function (b) { return b.tanggal.indexOf(masa) === 0; }).reduce(function (n, b) { return n + b.nominal; }, 0);
   const tidak = hitungStatus(temu, TIDAK_HADIR), kosong = hitungStatus(temu, '');
   return [
     el('div', { kelas: 'panel' }, el('dl', { style: 'margin-top:0' },
-      butir('Iuran ' + namaMasa, iuran[0], iuran[1]),
+      butirIuran(masa, ' ' + namaMasa),
       butir('Dibayar ' + namaMasa, bayar ? rupiah(bayar) : 'Tidak ada pembayaran'),
       data.baru ? '' : butir('Kehadiran', temu.length ? hadirTertulis(temu) : 'Belum ada pertemuan', [tidak && tidak + ' tidak hadir', kosong && kosong + ' belum tercatat'].filter(Boolean).join(', ')))),
     temu.length && !data.baru ? el('ul', { kelas: 'daftar' }, perKegiatan(temu).map(function (g) {
@@ -4468,7 +4523,7 @@ function perluDirapikan(d, u, muat) {
   const tombol = u.milik && dariKegiatan ? el('button', { kelas: 'tombol', type: 'button', klik: function () {
     tombol.disabled = true;
     galat.hidden = true;
-    panggil('lengkapiTransaksi', { token: sesi.kini.token, tahun: d.tahun, kunci: kunci }).then(function (h) { muat(d.tahun, h); }).catch(function (e) {
+    panggil('lengkapiTransaksi', { token: sesi.kini.token, tahun: d.tahun, kunci: kunci }).then(function (h) { lupakanUang(); muat(d.tahun, h); }).catch(function (e) {
       if (e.sebab === 'sesi') return sesiBerakhir(e.message);
       galat.textContent = e.message;
       galat.hidden = false;
@@ -4643,13 +4698,13 @@ function rekapAnggota(d, masa, namaMasa) {
         const x = d.temu[i], s = o.h.indexOf(i) >= 0 ? HADIR : o.t.indexOf(i) >= 0 ? TIDAK_HADIR : '';
         return s || kegiatanDiikuti({ oleh: x.o }, o.ranting) ? { k: x.k, n: x.n, o: x.o, t: x.t, s: s } : null;
       }).filter(Boolean),
-      belum: o.lunas ? jatuhTempo.filter(function (i) { return o.lunas.indexOf(i) < 0; }) : null
+      belum: o.lunas ? jatuhTempo.filter(function (i) { return o.lunas.indexOf(i) < 0 && o.nominal[i]; }) : null
     });
   });
   const seharusnya = orang.reduce(function (n, o) { return n + o.temu.length; }, 0);
   const hadir = orang.reduce(function (n, o) { return n + hitungStatus(o.temu, HADIR); }, 0);
   const lunas = orang.filter(function (o) { return o.belum && !o.belum.length; }).length;
-  const kurang = orang.reduce(function (n, o) { return n + (o.belum ? o.belum.length * o.tarif : 0); }, 0);
+  const kurang = orang.reduce(function (n, o) { return n + kurangIuran(o); }, 0);
   const wadah = el('div', { kelas: 'tumpuk' });
   const susun = isian('Tampilkan per', { pilihan: [['anggota', 'Anggota'], ['kegiatan', 'Kegiatan']], value: dipilih.susun || (data.pengurus.semua ? 'kegiatan' : 'anggota'), required: true });
   susun.input.querySelector('option').remove();
@@ -4668,9 +4723,11 @@ function rekapAnggota(d, masa, namaMasa) {
   ];
 }
 
+function kurangIuran(o) { return (o.belum || []).reduce(function (n, i) { return n + o.nominal[i]; }, 0); }
+
 function barisRekapAnggota(o, masa) {
   const sebut = function (daftar) { return sebutBulan(daftar.map(function (i) { return { tahun: masa.slice(0, 4), i: i }; })); };
-  const iuran = !o.belum ? '' : !o.belum.length ? 'Iuran lunas' : masa.length > 4 ? 'Iuran belum lunas, ' + rupiah(o.tarif) : 'Iuran belum lunas ' + o.belum.length + ' bulan, ' + rupiah(o.belum.length * o.tarif);
+  const iuran = !o.belum ? '' : !o.belum.length ? (o.lunas.length || o.tarif ? 'Iuran lunas' : 'Iuran tidak ditagih') : masa.length > 4 ? 'Iuran belum lunas, ' + rupiah(kurangIuran(o)) : 'Iuran belum lunas ' + o.belum.length + ' bulan, ' + rupiah(kurangIuran(o));
   return barisRinci(o.nama, [data.pengurus.semua ? o.ranting : '', iuran, o.temu.length ? hadirTertulis(o.temu) : ''], function () {
     const daftar = function (s) { return o.temu.filter(function (x) { return x.s === s; }).map(function (x) { return x.n + ' (' + tanggalPanjang(dariIso(x.t), true) + ')'; }).join(', '); };
     return [el('dl', {}, [
@@ -4705,6 +4762,425 @@ function rekapPerKegiatan(d, dalam, orang, namaMasa) {
   pilih.input.addEventListener('change', saring);
   saring();
   return [oleh.length > 1 ? pilih : '', ul];
+}
+
+/* ---------- Kas, kwitansi, dan nominal iuran ---------- */
+
+function kotakTeks(isi) { return el('p', { kelas: 'redup' }, isi); }
+
+/** Buku kas jenjangnya sendiri, per bulan, dengan kwitansi setiap uang masuk dan keluar. Hanya untuk pengurus. */
+function tabKas() {
+  const wadah = el('div', {});
+  const muat = function (tahun, hasil) {
+    ganti(wadah, [hasil ? el('div', { kelas: 'tumpuk muatan' }, isiKas(hasil, muat)) : muatKe('kas', { tahun: tahun }, function (d) { return isiKas(d, muat); })]);
+  };
+  muat((dipilih.bulanKas || '').slice(0, 4), dipilih.hasilKas);
+  dipilih.hasilKas = null;
+  return [
+    el('div', { kelas: 'bagian' }, el('h1', {}, 'Kas dan kwitansi'), kotakTeks('Semua uang masuk dan keluar di Transaksi, termasuk iuran, uang kegiatan, dan yang dicatat di AppSheet. Hanya pengurus jenjangmu yang melihatnya.')),
+    wadah
+  ];
+}
+
+/** Uang setahun dipisah menjadi sebelum bulan itu dan selama bulan itu. */
+function kasBulan(d, bulan) {
+  const jumlah = function (baris, m) { return baris.reduce(function (n, b) { return n + (b.m === m ? b.n : 0); }, 0); };
+  const lalu = d.baris.filter(function (b) { return b.t.slice(0, 7) < bulan; }), kini = d.baris.filter(function (b) { return b.t.slice(0, 7) === bulan; });
+  const awal = d.saldo + jumlah(lalu, 1) - jumlah(lalu, 0), masuk = jumlah(kini, 1), keluar = jumlah(kini, 0);
+  return { baris: kini, awal: awal, masuk: masuk, keluar: keluar, akhir: awal + masuk - keluar };
+}
+
+function namaBulan(b) { return BULAN[+b.slice(5) - 1] + ' ' + b.slice(0, 4); }
+
+function saldoTertulis(n) { return (n < 0 ? 'kurang ' : '') + rupiah(Math.abs(n)); }
+
+function isiKas(d, muat) {
+  const kini = iso(new Date()).slice(0, 7), daftar = [];
+  for (let t = d.sampai; t >= TAHUN_ANGGARAN_AWAL; t--) for (let i = 11; i >= 0; i--) if (t + '-' + dua(i + 1) <= kini) daftar.push([t + '-' + dua(i + 1), BULAN[i] + ' ' + t]);
+  const punya = function (b) { return b && b.slice(0, 4) === String(d.tahun); };
+  // Yang pertama dibuka: bulan terakhir yang ada uangnya.
+  if (!punya(dipilih.bulanKas)) dipilih.bulanKas = d.baris.length ? d.baris[d.baris.length - 1].t.slice(0, 7) : punya(kini) ? kini : d.tahun + '-12';
+  const bulan = isian('Bulan', { pilihan: daftar, value: dipilih.bulanKas, required: true });
+  bulan.input.querySelector('option').remove();
+  const isi = el('div', { kelas: 'tumpuk' });
+  const gambarkan = function () { ganti(isi, kasSebulan(d, dipilih.bulanKas)); };
+  bulan.input.addEventListener('change', function () {
+    dipilih.bulanKas = bulan.input.value;
+    if (punya(dipilih.bulanKas)) gambarkan(); else muat(dipilih.bulanKas.slice(0, 4));
+  });
+  gambarkan();
+  return [
+    el('div', { kelas: 'baris' }, d.bendahara ? el('button', { kelas: 'tombol', type: 'button', klik: function () { dipilih.transaksi = { d: d, b: null }; bukaTab('catat-transaksi'); } }, 'Catat transaksi') : '',
+      el('button', { kelas: 'tombol polos', type: 'button', klik: function () { bukaTab('nominal-iuran'); } }, 'Nominal iuran')),
+    d.bendahara ? '' : kotakTeks('Uang masuk dan keluar dicatat bendahara ' + d.unit + '.'),
+    bulan, isi,
+    d.lewat ? kotakTeks(d.lewat + ' catatan Transaksi belum tampil karena tanggalnya kosong. Lengkapi di AppSheet.') : ''
+  ];
+}
+
+function kasSebulan(d, bulan) {
+  const k = kasBulan(d, bulan), galat = el('p', { kelas: 'galat', role: 'alert', hidden: true });
+  const unduh = function (label, buat) { return tombolUnduh(label, galat, d, k.baris, buat); };
+  const awalTahun = bulan.slice(5) === '01' || !d.saldoDari;
+  const asal = { catatan: '', anggaran: 'Sisa kas tahun lalu diambil dari anggaran, kode I.1.01.', lalu: 'Diteruskan dari akhir tahun ' + (d.tahun - 1) + '.', '': 'Sisa kas tahun lalu belum dicatat, jadi dihitung dari nol. Catat dengan kode I.1.01.' }[d.saldoDari];
+  return [
+    el('section', { kelas: 'panel tumpuk' }, el('dl', { style: 'margin-top:0' },
+      butir('Saldo awal ' + namaBulan(bulan), saldoTertulis(k.awal), awalTahun ? asal : ''), butir('Uang masuk', rupiah(k.masuk)), butir('Uang keluar', rupiah(k.keluar)), butir('Saldo akhir', saldoTertulis(k.akhir))),
+      k.baris.length ? el('div', { kelas: 'baris' },
+        unduh('Unduh semua kwitansi', function () { return { nama: 'Kwitansi ' + namaBulan(bulan) + ' ' + d.unit, isi: pdfKwitansi(d, k.baris) }; }),
+        unduh('Unduh Buku Kas Umum', function () { return { nama: 'Buku Kas Umum ' + namaBulan(bulan) + ' ' + d.unit, isi: pdfBukuKas(d, bulan) }; })) : ''),
+    galat,
+    k.baris.length ? el('ul', { kelas: 'daftar kas' }, k.baris.slice().reverse().map(function (b) { return barisKas(d, b); })) : el('p', {}, 'Belum ada uang masuk atau keluar di bulan ' + namaBulan(bulan) + '.'),
+    k.baris.length ? kotakTeks('Nomor bukti diberikan waktu kwitansinya pertama kali diunduh, berurutan menurut tanggal: KM untuk kas masuk, KK untuk kas keluar.') : ''
+  ];
+}
+
+function barisKas(d, b) {
+  const r = el('details', {}, el('summary', {}, el('div', { kelas: 'isi' }, el('div', {}, b.ket || b.kegiatan || b.mata || b.u || 'Tanpa keterangan'),
+    el('div', {}, tanggalPanjang(dariIso(b.t), true) + (b.kode ? ', ' + b.kode : ''))), el('span', { kelas: 'uang ' + (b.m ? 'masuk' : 'keluar') }, el('span', {}, b.m ? 'Masuk' : 'Keluar'), rupiah(b.n))));
+  r.addEventListener('toggle', function () {
+    if (!r.open || r.children.length > 1) return;
+    const galat = el('p', { kelas: 'galat', role: 'alert', hidden: true });
+    const nomor = el('div', {}, el('dt', {}, 'Nomor bukti'), el('dd', { 'data-bukti': b.id }, b.no || 'Belum ada kwitansi'));
+    r.append(el('div', { kelas: 'rinci' }, el('dl', {}, [['Kode anggaran', b.kode && b.kode + (b.mata ? ' ' + b.mata : '')], ['Diterima dari', b.m && b.dari], ['Dibayar kepada', !b.m && b.kepada], ['Kegiatan', b.kegiatan !== b.ket && b.kegiatan]]
+      .filter(function (f) { return f[1]; }).map(function (f) { return el('div', {}, el('dt', {}, f[0]), el('dd', {}, f[1])); }), nomor),
+    el('div', { kelas: 'baris' }, tombolUnduh('Unduh kwitansi', galat, d, [b], function () { return { nama: 'Kwitansi ' + b.no.replace('/', '-') + ' ' + d.unit, isi: pdfKwitansi(d, [b]) }; }),
+      b.ubah ? el('button', { kelas: 'tombol polos', type: 'button', klik: function () { dipilih.transaksi = { d: d, b: b }; bukaTab('catat-transaksi'); } }, 'Ubah') : ''), galat));
+  });
+  return el('li', { kelas: 'buka' }, r);
+}
+
+/** Nomor bukti diminta ke server dulu kalau belum ada. Setelah itu PDF dibuat di HP ini, jadi bisa diunduh lagi tanpa internet. */
+function tombolUnduh(label, galat, d, baris, buat) {
+  const tombol = el('button', { kelas: 'tombol polos', type: 'button', klik: function () {
+    galat.hidden = true;
+    tombol.disabled = true;
+    const perlu = baris.some(function (b) { return !b.no; }), akhir = baris.map(function (b) { return b.t; }).sort().pop();
+    // Yang sudah bernomor langsung dibuka, karena iPhone hanya mengizinkan menu Bagikan tepat setelah diketuk.
+    let kerja;
+    try { kerja = perlu ? panggil('nomorBukti', { token: sesi.kini.token, sampai: akhir }).then(function (h) { pasangNomor(d, h); return bukaPdf(buat()); }) : bukaPdf(buat()); } catch (e) { kerja = Promise.reject(e); }
+    kerja.catch(function (e) {
+      if (e.sebab === 'sesi') return sesiBerakhir(e.message);
+      galat.textContent = e.name === 'NotAllowedError' ? 'Kwitansinya sudah siap. Ketuk tombolnya sekali lagi untuk membuka.' : e.message;
+      galat.hidden = false;
+    }).then(function () { tombol.disabled = false; });
+  } }, label);
+  return tombol;
+}
+
+function pasangNomor(d, h) {
+  const nomor = {};
+  h.baris.forEach(function (b) { nomor[b.id] = b.no; });
+  d.baris.forEach(function (b) { b.no = nomor[b.id] || b.no; });
+  document.querySelectorAll('[data-bukti]').forEach(function (x) { if (nomor[x.dataset.bukti]) x.textContent = nomor[x.dataset.bukti]; });
+}
+
+function bukaPdf(f) { return bukaBerkas({ nama: f.nama.replace(/[\\/:*?"<>|]+/g, '-') + '.pdf', isi: btoa(f.isi) }); }
+
+/** Bendahara mencatat uang masuk atau keluar, atau memperbaiki catatan yang ia buat di sini. */
+function tabCatatTransaksi() {
+  const d = dipilih.transaksi.d, b = dipilih.transaksi.b, kunci = kunciBaru(), hariIni = iso(new Date());
+  let jenis = b ? (b.m ? 'masuk' : 'keluar') : '', yakin = false;
+  const tombolJenis = [['masuk', 'Uang masuk'], ['keluar', 'Uang keluar']].map(function (j) {
+    return el('button', { type: 'button', 'data-jenis': j[0], 'aria-pressed': 'false', klik: function () { jenis = j[0]; gambarkan(''); } }, j[1]);
+  });
+  const tanggal = isian('Tanggal uangnya', { type: 'date', value: b ? b.t : hariIni, min: TAHUN_ANGGARAN_AWAL + '-01-01', max: hariIni, required: true });
+  const nominal = isianRupiah('Jumlah (Rp)', b ? b.n : undefined);
+  nominal.input.required = true;
+  const ket = isian('Keterangan', { rows: 3, maxLength: 200, required: true, value: b ? b.ket : '' }, 'Tertulis di kwitansi sebagai tujuan uangnya.');
+  const wadah = el('div', { kelas: 'tumpuk' });
+  let kode, pihak, kegiatan;
+  const gambarkan = function (kodeLama) {
+    tombolJenis.forEach(function (t) { t.setAttribute('aria-pressed', String(t.dataset.jenis === jenis)); });
+    if (!jenis) return ganti(wadah, []);
+    const galat = wadah.closest('form') && wadah.closest('form').querySelector('.galat');
+    if (galat) galat.hidden = true;
+    const masuk = jenis === 'masuk', nama = pihak ? pihak.input.value : b ? (b.m ? b.dari : b.kepada) : '';
+    kode = isian('Kode anggaran', { pilihan: d.pos.filter(function (p) { return (p.kode.split('.')[0] === 'I') === masuk; }).map(function (p) { return [p.kode, p.kode + ' ' + p.uraian]; }), value: kodeLama, required: true });
+    pihak = isian(masuk ? 'Diterima dari' : 'Dibayar kepada', { type: 'text', autocomplete: 'off', maxLength: 80, value: nama }, 'Nama orang atau tokonya, untuk kwitansi. Boleh dikosongkan.');
+    const milik = data.kegiatan.filter(function (k) { return k.oleh === d.unit; }).map(function (k) { return k.nama; }).filter(function (n, i, s) { return s.indexOf(n) === i; }).sort();
+    kegiatan = isian('Kegiatan', { pilihan: milik, kosong: 'Bukan untuk satu kegiatan', value: b ? b.kegiatan : '' });
+    // Hanya pos bidang yang uangnya milik sebuah kegiatan.
+    const saring = function () { kegiatan.hidden = !milik.length || !/^(I\.3|II\.7)\./.test(kode.input.value); };
+    kode.input.addEventListener('change', saring);
+    saring();
+    ganti(wadah, [kode, masuk && !d.cabang ? el('p', { kelas: 'redup' }, 'Iuran anggota dicatat di ', el('button', { kelas: 'taut', type: 'button', style: 'min-height:0;padding:0', klik: function () { dipilih.jenisIuran = ''; bukaTab('catat-iuran'); } }, 'Catat iuran'), ', supaya kartunya ikut lunas.') : '',
+      el('div', { kelas: 'grid' }, nominal, tanggal), pihak, ket, kegiatan]);
+  };
+  gambarkan(b ? b.kode : '');
+  const f = formulir('Simpan', function () {
+    if (!jenis) throw new Error('Pilih uang masuk atau uang keluar.');
+    return panggil('catatTransaksi', {
+      token: sesi.kini.token, id: b ? b.id : '', jenis: jenis, tanggal: tanggal.input.value, kode: kode.input.value, nominal: nominal.angka(), pihak: pihak.input.value, ket: ket.input.value,
+      kegiatan: kegiatan.hidden ? '' : kegiatan.input.value, yakin: yakin, kunci: kunci
+    }).then(function (h) {
+      lupakanUang();
+      dipilih.hasilKas = h;
+      dipilih.bulanKas = tanggal.input.value.slice(0, 7);
+      bukaTab('kas', (jenis === 'masuk' ? 'Uang masuk ' : 'Uang keluar ') + rupiah(+nominal.angka()) + ' sudah ' + (b ? 'diperbaiki.' : 'dicatat.'));
+    }).catch(function (e) { yakin = e.sebab === 'kembar'; throw e; });
+  }, [el('div', { kelas: 'ruas', role: 'group', 'aria-label': 'Jenis uang' }, tombolJenis), wadah], el('button', { kelas: 'tombol polos', type: 'button', klik: function () { balik('kas'); } }, 'Batal'));
+  f.addEventListener('input', function () { yakin = false; });
+  return [el('div', { kelas: 'bagian' }, el('h1', {}, b ? 'Ubah transaksi' : 'Catat transaksi'),
+    kotakTeks('Kas ' + d.unit + '. Uang yang sudah diisi di "Isi pelaksanaan" sudah tercatat sendiri, jadi tidak perlu diisi lagi di sini.')), f];
+}
+
+/** Nominal iuran per golongan. Semua pengurus melihat; ketua, sekretaris, dan bendahara mengatur. */
+function tabNominalIuran() {
+  const pc = data.pengurus.semua;
+  return [
+    el('div', { kelas: 'bagian' }, el('h1', {}, pc ? 'Nominal iuran PC' : 'Nominal iuran ranting'), kotakTeks(pc
+      ? 'Iuran PC dibayar setiap pengurus cabang ke kas cabang, terpisah dari iuran ranting. Di rantingnya, pengurus cabang ditagih sebagai anggota.'
+      : 'Iuran anggota per bulan, menurut golongannya. Pengurus cabang dari ranting ini ditagih sebagai anggota. Iuran PC mereka diatur cabang.')),
+    muatKe('nominalIuran', {}, function (d) { return isiNominal(d, ''); })
+  ];
+}
+
+function isiNominal(d, pesan) {
+  const kini = d.bulanIni, wadah = function (x) { return x.closest('.muatan'); };
+  const berikut = function (g) { return g.riwayat.filter(function (r) { return r.mulai > kini; }).map(function (r) { return 'Mulai ' + namaBulan(r.mulai) + ': ' + (r.n ? rupiah(r.n) : 'tidak ditagih') + '.'; }).join(' '); };
+  const isi = [
+    pesan ? el('p', { kelas: 'kabar', role: 'status' }, pesan) : '',
+    el('section', { kelas: 'panel' }, el('dl', { style: 'margin-top:0' }, d.golongan.map(function (g) {
+      return butir(g.nama, g.kini ? rupiah(g.kini) : d.cabang && !g.diatur ? 'Belum diatur' : 'Tidak ditagih', [g.orang + ' orang.', berikut(g)].filter(Boolean).join(' '));
+    })))
+  ];
+  if (!d.boleh) return isi.concat(kotakTeks('Nominal ini diatur ketua, sekretaris, atau bendahara ' + d.unit + '.'));
+  const bulan = [], akhir = +kini.slice(0, 4) + 1, kunci = kunciBaru(), kotak = {};
+  for (let t = +d.awal.slice(0, 4); t <= akhir; t++) BULAN.forEach(function (n, i) { bulan.push([t + '-' + dua(i + 1), n + ' ' + t]); });
+  const mulai = isian('Berlaku mulai', { pilihan: bulan, value: kini, required: true }, 'Bulan sebelumnya tetap memakai nominal lama.');
+  mulai.input.querySelector('option').remove();
+  d.golongan.forEach(function (g) { kotak[g.nama] = isianRupiah(g.nama + ' (Rp per bulan)'); });
+  isi.push(el('section', { kelas: 'panel tumpuk' }, el('h2', {}, 'Ubah nominal'), formulir('Simpan nominal', function () {
+    const n = {};
+    Object.keys(kotak).forEach(function (g) { n[g] = kotak[g].angka(); });
+    return panggil('simpanNominal', { token: sesi.kini.token, mulai: mulai.input.value, nominal: n, kunci: kunci }).then(function (h) {
+      const w = wadah(mulai);
+      ganti(w, isiNominal(h, 'Nominal iuran mulai ' + namaBulan(mulai.input.value) + ' sudah disimpan.'));
+      w.scrollIntoView();
+    });
+  }, [mulai, kotakTeks(d.cabang ? 'Isi 0 kalau tidak ditagih.' : 'Isi golongan yang berubah saja. Isi 0 kalau tidak ditagih.'), el('div', { kelas: 'grid' }, d.golongan.map(function (g) { return kotak[g.nama]; }))])));
+  if (d.cabang) return isi;
+  return isi.concat(el('section', { kelas: 'bagian' }, el('h2', {}, 'Golongan setiap anggota'),
+    kotakTeks('Mengikuti jabatannya di Data Base. Pilih sendiri untuk pembina, donatur, atau yang punya kesepakatan lain.'),
+    daftarTersaring(d.anggota, function (o) {
+      return barisRinci(o.nama, [o.golongan + (o.golongan === o.bawaan ? '' : ', dipilih pengurus')], function () {
+        const pilih = isian('Golongan iuran', { pilihan: d.golongan.map(function (g) { return g.nama; }), value: o.golongan, required: true });
+        pilih.input.querySelector('option').remove();
+        return [formulir('Simpan golongan', function () {
+          return panggil('simpanGolongan', { token: sesi.kini.token, id: o.id, golongan: pilih.input.value }).then(function (h) {
+            const w = wadah(pilih);
+            ganti(w, isiNominal(h, o.nama + ' sekarang ditagih sebagai ' + pilih.input.value + '.'));
+            w.scrollIntoView();
+          });
+        }, [pilih])];
+      });
+    })));
+}
+
+/* ---------- PDF ---------- */
+
+/*
+ * Kwitansi dan Buku Kas Umum dibuat di HP, tanpa pustaka tambahan dan tanpa mengirim isinya ke mana pun. Hurufnya Helvetica,
+ * yang ada di semua pembaca PDF. Ukuran dalam titik, dihitung dari kiri atas kertas A4.
+ */
+const KERTAS = { l: 595, t: 842 };
+const LEBAR_HURUF = {
+  biasa: [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584],
+  tebal: [278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611, 975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333, 278, 333, 584, 556, 333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278, 556, 278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584]
+};
+
+/** Huruf di luar Latin-1 diganti padanannya, karena huruf bawaan PDF tidak mengenalnya. */
+function hurufPdf(s) {
+  return String(s || '').replace(/[\u2018\u2019\u02bc]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014\u2212]/g, '-').replace(/\u2026/g, '...').replace(/\s+/g, ' ').normalize('NFC').replace(/[^\x20-\x7e\xa1-\xff]/g, '?');
+}
+
+function lebarTeks(s, ukuran, tebal) {
+  const w = LEBAR_HURUF[tebal ? 'tebal' : 'biasa'];
+  return hurufPdf(s).split('').reduce(function (n, c) { return n + (w[c.charCodeAt(0) - 32] || 556); }, 0) * ukuran / 1000;
+}
+
+/** Memecah teks supaya muat di lebar itu. Kata yang sendirian pun terlalu panjang dipotong. */
+function barisTeks(s, lebar, ukuran, tebal) {
+  const h = [];
+  let b = '';
+  hurufPdf(s).trim().split(' ').forEach(function (kata) {
+    if (b && lebarTeks(b + ' ' + kata, ukuran, tebal) <= lebar) { b += ' ' + kata; return; }
+    if (b) h.push(b);
+    while (lebarTeks(kata, ukuran, tebal) > lebar && kata.length > 1) {
+      let i = kata.length - 1;
+      while (i > 1 && lebarTeks(kata.slice(0, i), ukuran, tebal) > lebar) i--;
+      h.push(kata.slice(0, i));
+      kata = kata.slice(i);
+    }
+    b = kata;
+  });
+  return b || !h.length ? h.concat(b) : h;
+}
+
+/** Satu halaman yang sedang digambar. opsi tulis: { u: ukuran, tebal, rata: 'kanan' | 'tengah' } dihitung dari x. */
+function halamanPdf() {
+  const isi = [], n = function (x) { return (Math.round(x * 100) / 100).toString(); };
+  return {
+    isi: isi,
+    tulis: function (s, x, y, o) {
+      o = o || {};
+      const u = o.u || 10, t = hurufPdf(s), w = o.rata ? lebarTeks(t, u, o.tebal) : 0;
+      if (t) isi.push('BT /' + (o.tebal ? 'F2' : 'F1') + ' ' + u + ' Tf ' + n(x - (o.rata === 'kanan' ? w : o.rata ? w / 2 : 0)) + ' ' + n(KERTAS.t - y) + ' Td (' + t.replace(/([\\()])/g, '\\$1') + ') Tj ET');
+    },
+    garis: function (x1, y1, x2, y2, tebal, putus) { isi.push((putus ? '[' + putus + '] 0 d ' : '') + (tebal || 0.6) + ' w ' + [n(x1), n(KERTAS.t - y1), 'm', n(x2), n(KERTAS.t - y2), 'l S'].join(' ') + (putus ? ' [] 0 d' : '')); }
+  };
+}
+
+/** Menyusun halaman menjadi satu file PDF, sebagai teks biner. */
+function susunPdf(halaman, judul) {
+  const benda = ['<</Type/Catalog/Pages 2 0 R/Lang(id)>>', '', '<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>', '<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>',
+    '<</Title(' + hurufPdf(judul).replace(/([\\()])/g, '\\$1') + ')/Producer(Gen-Sixei)>>'], anak = [];
+  halaman.forEach(function (h) {
+    const teks = h.isi.join('\n');
+    benda.push('<</Length ' + teks.length + '>>stream\n' + teks + '\nendstream');
+    benda.push('<</Type/Page/Parent 2 0 R/MediaBox[0 0 ' + KERTAS.l + ' ' + KERTAS.t + ']/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents ' + benda.length + ' 0 R>>');
+    anak.push(benda.length + ' 0 R');
+  });
+  benda[1] = '<</Type/Pages/Kids[' + anak.join(' ') + ']/Count ' + anak.length + '>>';
+  let f = '%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';
+  const letak = benda.map(function (b, i) { const p = f.length; f += (i + 1) + ' 0 obj\n' + b + '\nendobj\n'; return ('000000000' + p).slice(-10) + ' 00000 n \n'; });
+  const xref = f.length;
+  return f + 'xref\n0 ' + (benda.length + 1) + '\n0000000000 65535 f \n' + letak.join('') + 'trailer\n<</Size ' + (benda.length + 1) + '/Root 1 0 R/Info 5 0 R>>\nstartxref\n' + xref + '\n%%EOF';
+}
+
+/** 1250000 menjadi "satu juta dua ratus lima puluh ribu". */
+function terbilang(n) {
+  const satuan = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
+  const sebut = function (x) {
+    if (x < 12) return satuan[x];
+    if (x < 20) return satuan[x - 10] + ' belas';
+    if (x < 100) return satuan[Math.floor(x / 10)] + ' puluh ' + sebut(x % 10);
+    if (x < 200) return 'seratus ' + sebut(x - 100);
+    if (x < 1000) return satuan[Math.floor(x / 100)] + ' ratus ' + sebut(x % 100);
+    if (x < 2000) return 'seribu ' + sebut(x - 1000);
+    const besar = [[1e12, 'triliun'], [1e9, 'miliar'], [1e6, 'juta'], [1e3, 'ribu']].filter(function (b) { return x >= b[0]; })[0];
+    return sebut(Math.floor(x / besar[0])) + ' ' + besar[1] + ' ' + sebut(x % besar[0]);
+  };
+  return n ? sebut(n).replace(/\s+/g, ' ').trim() : 'nol';
+}
+
+const TITIK = '........................................';
+
+function kepalaPengurus(d) { return 'PENGURUS ' + d.unit.toUpperCase(); }
+
+/** Kwitansi menurut contoh di Lampiran 4 PO III: satu kertas A4 berisi dua lembar yang sama, untuk dipotong dan ditandatangani. */
+function pdfKwitansi(d, baris) {
+  return susunPdf(baris.map(function (b) {
+    const h = halamanPdf();
+    [0, 1].forEach(function (i) { lembarKwitansi(h, d, b, i * KERTAS.t / 2, i); });
+    h.garis(20, KERTAS.t / 2, KERTAS.l - 20, KERTAS.t / 2, 0.5, '4 4');
+    return h;
+  }), baris.length > 1 ? 'Kwitansi ' + d.unit : 'Kwitansi ' + baris[0].no);
+}
+
+function lembarKwitansi(h, d, b, atas, lembar) {
+  const kiri = 48, kanan = KERTAS.l - 48, y0 = atas + 40, tahun = b.t.slice(0, 4), bendahara = d.pejabat.bendahara;
+  h.tulis('ANGKATAN MUDA GEREJA PROTESTAN MALUKU', kiri, y0, { u: 11, tebal: true });
+  h.tulis(kepalaPengurus(d), kiri, y0 + 14, { u: 11, tebal: true });
+  [['No. Bukti', b.no], ['Tahun Anggaran', tahun], ['Mata Anggaran', b.kode]].forEach(function (x, i) {
+    h.tulis(x[0], 398, y0 + i * 14, { u: 9.5 });
+    h.tulis(': ' + (x[1] || '............'), 472, y0 + i * 14, { u: 9.5 });
+  });
+  h.garis(kiri, y0 + 40, kanan, y0 + 40, 1);
+  h.tulis(b.m ? 'BUKTI PENERIMAAN KAS' : 'BUKTI PENGELUARAN KAS', KERTAS.l / 2, y0 + 62, { u: 13, tebal: true, rata: 'tengah' });
+  let y = y0 + 88;
+  const bagian = function (judul, isi, opsi) {
+    h.tulis(judul, kiri, y);
+    h.tulis(':', kiri + 104, y);
+    barisTeks(isi || TITIK + TITIK, kanan - kiri - 114, 10, opsi && opsi.tebal).slice(0, 3).forEach(function (t) { h.tulis(t, kiri + 114, y, opsi); y += 13; });
+    y += 5;
+  };
+  const kalimat = terbilang(b.n) + ' rupiah';
+  bagian('Sudah terima dari', b.m ? b.dari : 'Bendahara ' + d.unit);
+  bagian('Uang sejumlah', 'Rp ' + angkaRibuan(b.n), { tebal: true });
+  bagian('Terbilang', kalimat.charAt(0).toUpperCase() + kalimat.slice(1));
+  bagian('Untuk', [b.ket || b.mata || b.u, b.kegiatan && (b.ket || '').indexOf(b.kegiatan) < 0 && b.kegiatan].filter(Boolean).join(', '));
+  const tanda = Math.max(y + 8, atas + 232), kolom = [kiri + 85, KERTAS.l / 2, kanan - 85];
+  h.tulis('..............................., ' + tanggalPanjang(dariIso(b.t)).replace(/^\S+, /, ''), kanan, tanda, { rata: 'kanan' });
+  const terima = b.m ? b.kepada || bendahara : b.kepada, serah = b.m ? b.dari : b.dari || bendahara;
+  const nama = function (x, letak, dasar) {
+    const muat = barisTeks(x || '', 158, 9.5);
+    h.tulis(x ? '(' + muat[0] + (muat.length > 1 ? '' : ')') : '(' + TITIK.slice(0, 34) + ')', letak, dasar, { u: 9.5, rata: 'tengah' });
+    if (muat.length > 1) h.tulis(muat.slice(1, 2)[0] + ')', letak, dasar + 11, { u: 9.5, rata: 'tengah' });
+  };
+  h.tulis('Yang menyerahkan,', kolom[0], tanda + 18, { rata: 'tengah' });
+  h.tulis('Yang menerima,', kolom[2], tanda + 18, { rata: 'tengah' });
+  h.tulis('Bendahara', b.m ? kolom[2] : kolom[0], tanda + 30, { rata: 'tengah' });
+  nama(serah, kolom[0], tanda + 82);
+  nama(terima, kolom[2], tanda + 82);
+  h.tulis('Mengetahui,', kolom[1], tanda + 48, { rata: 'tengah' });
+  h.tulis('Ketua', kolom[1], tanda + 60, { rata: 'tengah' });
+  nama(d.pejabat.ketua, kolom[1], tanda + 112);
+  const arsip = 'arsip ' + (d.pejabat.bendahara2 ? 'Bendahara II' : 'bendahara');
+  h.tulis('Lembar ' + (lembar + 1) + ' untuk ' + (b.m ? ['yang menyerahkan', arsip] : [arsip, 'yang menerima'])[lembar], kiri, atas + KERTAS.t / 2 - 22, { u: 8 });
+}
+
+/** Buku Kas Umum sebulan. Jumlah penerimaan dan jumlah pengeluaran ditambah saldo harus sama di baris terakhir. */
+function pdfBukuKas(d, bulan) {
+  const k = kasBulan(d, bulan), kolom = [40, 88, 318, 388, 434, 494.5, 555], hal = [];
+  const angka = function (n) { return n ? angkaRibuan(n) : ''; };
+  let h, y;
+  const tegak = function (dari) { kolom.forEach(function (x, i) { h.garis(x, dari + (i === 3 ? 15 : 0), x, y); }); };   // kolom nomor dan kode berbagi satu judul
+  let mulai = 0;
+  const kepala = function () {
+    hal.push(h = halamanPdf());
+    y = 46;
+    if (hal.length === 1) {
+      ['BUKU KAS UMUM', kepalaPengurus(d) + ' AMGPM', 'Bulan ' + namaBulan(bulan)].forEach(function (t, i) { h.tulis(t, KERTAS.l / 2, y, { u: i ? 11 : 13, tebal: i < 2, rata: 'tengah' }); y += 16; });
+      y += 6;
+    }
+    mulai = y;
+    h.garis(kolom[0], y, kolom[6], y);
+    [['Tgl/Bln', 0, 1], ['Uraian', 1, 2], ['Penerimaan', 4, 5], ['Pengeluaran', 5, 6]].forEach(function (x) { h.tulis(x[0], (kolom[x[1]] + kolom[x[2]]) / 2, y + 19, { u: 8.5, tebal: true, rata: 'tengah' }); });
+    h.tulis('Bukti pembukuan', (kolom[2] + kolom[4]) / 2, y + 11, { u: 8.5, tebal: true, rata: 'tengah' });
+    h.garis(kolom[2], y + 15, kolom[4], y + 15);
+    h.tulis('Nomor', (kolom[2] + kolom[3]) / 2, y + 25, { u: 8.5, tebal: true, rata: 'tengah' });
+    h.tulis('Kode MA', (kolom[3] + kolom[4]) / 2, y + 25, { u: 8.5, tebal: true, rata: 'tengah' });
+    y += 30;
+    h.garis(kolom[0], y, kolom[6], y);
+  };
+  const baris = function (tanggal, uraian, nomor, kode, masuk, keluar, tebal) {
+    const teks = barisTeks(uraian, kolom[2] - kolom[1] - 10, 9, tebal), tinggi = teks.length * 11 + 6;
+    if (y + tinggi > KERTAS.t - 50) { tegak(mulai); kepala(); }
+    const o = { u: 9, tebal: tebal }, kanan = { u: 9, tebal: tebal, rata: 'kanan' };
+    h.tulis(tanggal, kolom[0] + 5, y + 12, o);
+    teks.forEach(function (t, i) { h.tulis(t, kolom[1] + 5, y + 12 + i * 11, o); });
+    h.tulis(nomor, kolom[2] + 5, y + 12, o);
+    h.tulis(kode, kolom[3] + 5, y + 12, o);
+    h.tulis(masuk, kolom[5] - 5, y + 12, kanan);
+    h.tulis(keluar, kolom[6] - 5, y + 12, kanan);
+    y += tinggi;
+    h.garis(kolom[0], y, kolom[6], y, 0.4);
+  };
+  kepala();
+  const lalu = dariIso(bulan + '-01');
+  lalu.setDate(0);
+  baris('', 'Saldo ' + (bulan.slice(5) === '01' ? 'tahun lalu' : 'bulan ' + BULAN[lalu.getMonth()] + ' ' + lalu.getFullYear()), '', '', k.awal >= 0 ? angkaRibuan(k.awal) : '', k.awal < 0 ? angka(-k.awal) : '');
+  k.baris.forEach(function (b) {
+    baris(b.t.slice(8) + '/' + b.t.slice(5, 7), [b.ket || b.kegiatan || b.mata || b.u, b.m ? b.dari && 'dari ' + b.dari : b.kepada && 'kepada ' + b.kepada].filter(Boolean).join(', '), b.no, b.kode, b.m ? angka(b.n) : '', b.m ? '' : angka(b.n));
+  });
+  const masuk = Math.max(k.awal, 0) + k.masuk, keluar = Math.max(-k.awal, 0) + k.keluar;
+  baris('', 'Jumlah', '', '', angkaRibuan(masuk), angkaRibuan(keluar), true);
+  baris('', 'Saldo akhir bulan', '', '', k.akhir < 0 ? angka(-k.akhir) : '', k.akhir >= 0 ? angkaRibuan(k.akhir) : '');
+  baris('', 'Jumlah semua', '', '', angkaRibuan(Math.max(masuk, keluar)), angkaRibuan(Math.max(masuk, keluar)), true);
+  tegak(mulai);
+  if (y > KERTAS.t - 160) { hal.push(h = halamanPdf()); y = 40; }
+  y += 30;
+  h.tulis('Mengetahui,', 150, y, { rata: 'tengah' });
+  h.tulis('Ketua', 150, y + 13, { rata: 'tengah' });
+  h.tulis('Bendahara', 445, y + 13, { rata: 'tengah' });
+  [[d.pejabat.ketua, 150], [d.pejabat.bendahara, 445]].forEach(function (x) {
+    const n = '(' + (x[0] || TITIK) + ')';
+    h.tulis(n, x[1], y + 75, { u: Math.min(10, 2200 / lebarTeks(n, 10)), rata: 'tengah' });
+  });
+  if (hal.length > 1) hal.forEach(function (x, i) { x.tulis('Halaman ' + (i + 1) + ' dari ' + hal.length, kolom[6], KERTAS.t - 26, { u: 8, rata: 'kanan' }); });
+  return susunPdf(hal, 'Buku Kas Umum ' + namaBulan(bulan) + ' ' + d.unit);
 }
 
 /* ---------- Halaman pengurus ---------- */
