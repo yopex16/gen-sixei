@@ -13,3 +13,7 @@ spreadsheet pengurus, dan aplikasi mengambilnya lewat Google Script setelah angg
 
 Setelah mengubah `Portal.html` atau isi `aplikasi/`, susun ulang dengan `node aplikasi/bangun.js docs`,
 lalu salin `Portal.html` ke proyek Google Script supaya portal dan aplikasi tetap sama.
+
+Setiap menerbitkan versi baru, tambahkan catatannya di awal daftar `RIWAYAT` dalam `Portal.html`. `bangun.js`
+menyalinnya ke `docs/versi.json`, lalu aplikasi yang sudah terpasang di HP memberi tahu anggota dan memperbarui
+dirinya setelah tombol **Perbarui aplikasi** ditekan. Data di HP tidak dihapus.

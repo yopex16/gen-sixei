@@ -2,7 +2,7 @@
  * Menyusun aplikasi HP dari Portal.html, jadi portal dan aplikasi selalu memakai halaman yang sama.
  * Pakai: node aplikasi/bangun.js <folder hasil> [alamat server untuk pengujian]
  */
-const fs = require('fs'), path = require('path'), crypto = require('crypto');
+const fs = require('fs'), path = require('path'), crypto = require('crypto'), vm = require('vm');
 const [, , tujuan, serverUji] = process.argv;
 if (!tujuan) throw new Error('Sebutkan folder hasilnya.');
 
@@ -31,13 +31,17 @@ ganti('<meta charset="utf-8">', `<meta charset="utf-8">
 <link rel="icon" href="ikon-192.png">
 <link rel="apple-touch-icon" href="ikon-apel.png">`);
 
+// Keterangan versi, dibaca aplikasi versi sebelumnya untuk memberi tahu apa yang baru.
+const terbaru = vm.runInNewContext(/const RIWAYAT = (\[[\s\S]*?\n\]);/.exec(skrip)[1])[0];
+
 const lain = ['manifest.webmanifest', 'ikon-192.png', 'ikon-512.png', 'ikon-apel.png'];
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const versi = lain.reduce((h, b) => h.update(fs.readFileSync(path.join(__dirname, b))), crypto.createHash('sha256').update(html).update(sw)).digest('hex').slice(0, 12);
 
 fs.mkdirSync(tujuan, { recursive: true });
 fs.writeFileSync(path.join(tujuan, 'index.html'), html);
+fs.writeFileSync(path.join(tujuan, 'versi.json'), JSON.stringify(terbaru));
 fs.writeFileSync(path.join(tujuan, '.nojekyll'), '');   // GitHub Pages menyajikan berkasnya apa adanya
 fs.writeFileSync(path.join(tujuan, 'sw.js'), sw.replace('__VERSI__', versi));
 lain.forEach(b => fs.copyFileSync(path.join(__dirname, b), path.join(tujuan, b)));
-console.log('versi ' + versi);
+console.log('versi ' + terbaru.versi + ', simpanan gen-sixei-' + versi);
