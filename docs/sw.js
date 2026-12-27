@@ -4,19 +4,33 @@
  * VERSI diisi bangun.js dan berganti setiap kali isi aplikasi berubah. Versi baru diunduh di belakang layar, lalu
  * menunggu sampai anggota menekan Perbarui, atau sampai aplikasinya ditutup dan dibuka lagi.
  */
-const VERSI = 'gen-sixei-212d5ff07c46';
-const BERKAS = ['./', 'versi.json', 'manifest.webmanifest', 'ikon-192.png', 'ikon-512.png', 'ikon-apel.png', 'lencana.png'];
+const VERSI = 'gen-sixei-c95e07154e89';
+const SIDIK = '783b16f25769b68e5e73fa72bda57ce84f2396e97c57df63d36f82d1d99606f2';   // SHA-256 halamannya
+const BERKAS = ['versi.json', 'manifest.webmanifest', 'ikon-192.png', 'ikon-512.png', 'ikon-apel.png', 'lencana.png'];
 
 self.addEventListener('install', function (ev) {
   ev.waitUntil(caches.open(VERSI).then(function (c) {
-    return c.addAll(BERKAS.map(function (b) { return new Request(b, { cache: 'reload' }); }));
+    return Promise.all([ambilHalaman().then(function (r) { return c.put('./', r); }),
+      c.addAll(BERKAS.map(function (b) { return new Request(b, { cache: 'reload' }); }))]);
   }).then(function () { return caches.keys(); }).then(function (semua) {
-    // Versi 7 ke bawah tidak punya versi.json maupun tombol Perbarui, jadi langsung diganti.
+    // Langsung diganti: versi 7 ke bawah, yang tidak punya versi.json maupun tombol Perbarui, dan versi 22, yang layarnya
+    // kosong untuk pengurus cabang.
     return Promise.all(semua.filter(function (n) { return n.indexOf('gen-sixei-') === 0 && n !== VERSI; }).map(function (n) {
-      return caches.open(n).then(function (c) { return c.match('versi.json'); });
+      return caches.open(n).then(function (c) { return c.match('versi.json'); }).then(function (r) { return r ? r.json() : { versi: 0 }; });
     }));
-  }).then(function (ada) { if (ada.some(function (x) { return !x; })) return self.skipWaiting(); }));
+  }).then(function (lama) { if (lama.some(function (x) { return !x.versi || x.versi === 22; })) return self.skipWaiting(); }));
 });
+
+/** Halaman yang baru saja dibuka biasanya masih dipegang browser, jadi tidak diunduh dua kali. Kalau isinya lain, diunduh ulang. */
+function ambilHalaman() {
+  return fetch('./').then(function (r) {
+    return r.clone().arrayBuffer().then(function (b) { return crypto.subtle.digest('SHA-256', b); }).then(function (h) {
+      const sidik = Array.from(new Uint8Array(h)).map(function (x) { return x.toString(16).padStart(2, '0'); }).join('');
+      if (r.ok && sidik === SIDIK) return r;
+      return fetch('./', { cache: 'reload' }).then(function (b) { if (!b.ok) throw new Error('Halamannya belum bisa diunduh.'); return b; });
+    });
+  });
+}
 
 self.addEventListener('message', function (ev) {
   if (ev.data === 'perbarui') self.skipWaiting();
