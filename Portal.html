@@ -2564,12 +2564,11 @@ function panelKerja() {
   };
   const kelompok = function (judul, isi) { return el('div', { role: 'group', 'aria-label': judul }, el('h3', {}, judul), el('div', { kelas: 'kerja' }, isi)); };
   return el('div', { kelas: 'kerja-semua', role: 'group', 'aria-label': 'Untuk pengurus' },
-    kelompok('Kegiatan dan laporan', [
+    kelompok('Kegiatan', [
       pintu('isi-kegiatan', 'tambah', 'Tambah kegiatan', function () { dipilih.kegiatan = null; }),
       pintu('isi-pelaksanaan', 'rekap', 'Isi pelaksanaan', function () { dipilih.kegiatan = null; dipilih.pelaksanaan = null; }),
       pintu('daftar-hadir', 'hadir', 'Daftar hadir', function () { dipilih.kegiatan = null; dipilih.tanggal = ''; }),
-      pintu('rekap', 'daftar', data.pengurus.semua ? 'Rekap kehadiran' : 'Rekap anggota'),
-      pintu('lpj', 'naskah', 'Lembar LPJ', function () { dipilih.tahunLpj = dipilih.unitLpj = ''; dipilih.hasilLpj = null; })]),
+      pintu('rekap', 'daftar', data.pengurus.semua ? 'Rekap kehadiran' : 'Rekap anggota')]),
     kelompok('Anggota dan surat', [
       pintu('broadcast', 'pesan', 'Kirim broadcast'),
       pintu('surat', 'surat', 'Surat dan disposisi', function () { dipilih.hasilSurat = null; dipilih.bukaSurat = dipilih.cariSurat = ''; }),
@@ -2577,12 +2576,13 @@ function panelKerja() {
       pintu('peta-rumah', 'titik', 'Peta rumah anggota'),
       data.pengurus.semua ? '' : pintu('tambah-anggota', 'tambah-orang', 'Tambah anggota'),
       pintu('riwayat', 'riwayat', 'Riwayat perubahan')]),
-    kelompok('Keuangan dan barang', [
+    kelompok('Keuangan dan laporan', [
       data.pengurus.bendahara ? pintu('catat-iuran', 'iuran', 'Catat iuran', function () { dipilih.jenisIuran = ''; }) : '',
       data.pengurus.bendaharaCabang ? pintu('catat-iuran', 'iuran', 'Catat iuran PC', function () { dipilih.jenisIuran = 'pc'; }) : '',
       pintu('kas', 'kwitansi', 'Kas dan kwitansi', function () { dipilih.bulanKas = ''; dipilih.hasilKas = null; }),
       pintu('anggaran', 'anggaran', 'Anggaran', function () { dipilih.unit = ''; dipilih.hasilAnggaran = dipilih.hasilRencana = null; }),
-      pintu('inventaris', 'kotak', 'Inventaris', function () { dipilih.hasilInventaris = null; dipilih.unitInventaris = dipilih.cariBarang = dipilih.kelompokBarang = ''; })]));
+      pintu('inventaris', 'kotak', 'Inventaris', function () { dipilih.hasilInventaris = null; dipilih.unitInventaris = dipilih.cariBarang = dipilih.kelompokBarang = ''; }),
+      pintu('lpj', 'naskah', 'Lembar LPJ', function () { dipilih.tahunLpj = dipilih.unitLpj = ''; dipilih.hasilLpj = null; })]));
 }
 
 /** Iuran pemilik akun dalam satu baris, untuk yang sampul Berandanya dipakai pekerjaan atau ringkasan. */
