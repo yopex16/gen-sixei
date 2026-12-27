@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-P8lgmF9ntanpECzeYMs5PRULC6GCwQ1Hd9dUmqybLj8='; style-src 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5y4ITUtxarm7IEnrYkxlT4yhnlhWhcqTD/kL/Sk1ftE='; style-src 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -1398,7 +1398,8 @@ function panelDering(ajakan) {
 /** Versi yang sedang berjalan ada di atas. bangun.js menyalinnya ke versi.json, yang dibaca aplikasi versi sebelumnya. */
 const RIWAYAT = [
   { versi: 26, tanggal: '2026-12-28', ringkas: 'Pilihan topik di Belajar aturan terbaca lagi.', isi: [
-    'Perbaikan: sejak versi 22 tulisan pada pilihan "Menurut topik" di Belajar aturan berwarna putih di atas latar terang, jadi hampir tidak terlihat.'
+    'Perbaikan: sejak versi 22 tulisan pada pilihan "Menurut topik" di Belajar aturan berwarna putih di atas latar terang, jadi hampir tidak terlihat.',
+    'Untuk pengurus ranting: daftar "Yang terlihat dari akunmu" di Tentang aplikasi sudah menyebut alamat dan email anggota, yang terbuka di Ubah data sejak versi 25.'
   ] },
   { versi: 25, tanggal: '2026-12-28', ringkas: 'Semua yang bisa ditambahkan sekarang juga bisa diubah dan dihapus oleh yang berhak, dan setiap perubahan diberitahukan ke pengurus atau anggota yang bersangkutan.', isi: [
     'Untuk pengurus: tombol Ubah dan Hapus di kegiatan, pelaksanaan, daftar hadir, broadcast, iuran, kas, anggaran, surat, disposisi, panitia, dan inventaris. Yang dihapus tidak bisa dikembalikan, jadi selalu ditanya dulu.',
@@ -1625,7 +1626,7 @@ function panelAkses() {
   const sendiri = 'data, iuran, dan kehadiranmu sendiri, serta panitia atau tim yang memuat namamu', kegiatan = 'kegiatan cabang dan ' + r + ', dengan persentase pelaksanaannya';
   const isi = data.baru ? [['data milikmu sendiri', kegiatan, 'Belajar aturan'], ['profil pengurus dan pengumuman ranting, sampai kamu diterima']]
     : p && p.semua ? [['semua anggota: nama, foto, nomor HP, golongan darah, pendidikan, dan titik rumahnya di peta', 'kegiatan, rekap kehadiran, inventaris, dan anggaran cabang dan semua ranting', 'surat, kas, panitia, dan tim cabang, serta iuran PC'], ['alamat dan email anggota', 'panitia dan tim ranting, kecuali kamu ditunjuk di dalamnya', 'rekap iuran anggota ranting, karena itu urusan pengurus rantingnya']]
-      : p ? [['anggota ' + r + ': nama, foto, nomor HP, golongan darah, pendidikan, titik rumah, kehadiran, dan iurannya', 'kegiatan, kas, surat, panitia, inventaris, dan anggaran ' + r, 'kegiatan dan inventaris cabang'], ['alamat dan email anggota', 'data anggota ranting lain']]
+      : p ? [['anggota ' + r + ': nama, foto, nomor HP, golongan darah, pendidikan, titik rumah, kehadiran, dan iurannya', 'alamat dan email anggota ' + r + ', hanya waktu kamu membuka Ubah data', 'kegiatan, kas, surat, panitia, inventaris, dan anggaran ' + r, 'kegiatan, inventaris, dan realisasi anggaran cabang'], ['data anggota ranting lain', 'kas, surat, dan panitia cabang, kecuali yang ditujukan kepadamu']]
         : b ? [['pengurus ' + unit + ', dan nomor WhatsApp ketua, sekretaris, dan bendaharanya', 'ringkasan pelayanan ' + unit + ': jumlah anggota, pencapaian program, dan jumlah yang hadir', sendiri], ['uang ' + unit, 'data pribadi anggota, termasuk letak rumahnya']]
           : [['pengurus dari ' + r + ', dan nomor WhatsApp ketua, sekretaris, dan bendahara rantingnya', kegiatan, sendiri], ['data anggota lain, termasuk letak rumahnya', 'uang cabang dan ranting']];
   const daftar = function (judul, x) { return el('div', {}, el('h3', {}, judul), el('ul', {}, x.map(function (y) { return el('li', {}, y.charAt(0).toUpperCase() + y.slice(1)); }))); };
