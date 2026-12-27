@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1WpZzk1fSdqGHJqPpFxbgZgwuYy/SDAGn6njVGcufa8='; style-src 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KAxmbYVEL9qdmyTEbEsflSqY5ouyLfWg0jUVsuBJbfA='; style-src 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -346,6 +346,9 @@
   .kerja button { display: grid; justify-items: center; align-content: start; gap: .4rem; padding: 0; min-width: 0; background: none; border: 0; border-radius: 12px; color: #fff; font-size: .8125rem; font-weight: 550; line-height: 1.2; text-align: center; cursor: pointer; }
   .kerja .ikon { box-sizing: content-box; width: 1.6rem; height: 1.6rem; padding: .85rem; border-radius: 50%; background: var(--utama); border: 2px solid var(--jingga); }
   .kerja button:hover .ikon, .kerja button:active .ikon { background: var(--jingga); color: var(--malam); }
+  .topik { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
+  .topik button { min-height: 3.25rem; padding: .6rem .85rem; background: var(--kertas); border: 1px solid #a9b3d2; border-radius: 12px; color: var(--utama-gelap); font-weight: 600; line-height: 1.25; text-align: left; cursor: pointer; }
+  .topik button:hover { border-color: var(--utama); }
   @media (max-width: 47.99rem) { .kerja.tiga { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (min-width: 48rem) { .kerja { grid-template-columns: repeat(auto-fit, minmax(4.75rem, 1fr)); } }
 
@@ -582,6 +585,55 @@
   .muat::after { content: ""; display: block; height: 100%; width: 35%; background: var(--jingga); animation: geser 1.1s infinite ease-in-out; }
   @keyframes geser { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
   @media (prefers-reduced-motion: reduce) { .muat::after { animation: none; width: 100%; } }
+  /* Lembar LPJ */
+  .hanya-baca { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .isi-lpj .lengkap { color: var(--baik); font-weight: 600; }
+  .daftar.isi-lpj .isi > .tanda { color: var(--jingga-tua); }
+  .banding-uang { list-style: none; margin: 0; padding: 0; }
+  .banding-uang > li { display: grid; gap: .3rem; padding: .8rem 0; border-top: 1px solid var(--garis); }
+  .banding-uang .nama { display: flex; justify-content: space-between; gap: 1rem; }
+  .banding-uang small { color: var(--redup); font-size: .9375rem; }
+  .banding-uang small.lebih { color: var(--bahaya); font-weight: 600; }
+  .sebatang { display: flex; align-items: center; gap: .5rem; font-size: .9375rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .sebatang > span:first-child { flex: none; height: .95rem; border-radius: 0 4px 4px 0; }
+  .rancangan { background: #b9c5e6; }
+  .realisasi, .per-bagian .batang .capai { background: var(--utama); }
+  .legenda-uang { display: flex; align-items: center; gap: .45rem; color: var(--redup); font-size: .9375rem; }
+  .legenda-uang span { width: .9rem; height: .9rem; border-radius: 3px; }
+  .legenda-uang .realisasi { margin-left: .8rem; }
+  /* Di HP nama barisnya di atas dan keempat angkanya sejajar di bawahnya, supaya selisih dan persennya terlihat tanpa menggeser. */
+  @media (max-width: 40rem) {
+    .rekap-uang { font-size: clamp(.75rem, 3.6vw, .9375rem); }
+    .rekap-uang tr { display: grid; grid-template-columns: 1fr 1fr 1fr 2.9em; column-gap: clamp(.25rem, 2vw, 1rem); padding: .6rem 0; border-top: 1px solid var(--garis); }
+    .rekap-uang tr > * { border: 0; padding: 0; }
+    .rekap-uang tr > :first-child { grid-column: 1 / -1; padding-bottom: .2rem; font-size: .9375rem; }
+    .rekap-uang thead tr { border-top: 0; }
+    .rekap-uang .kelompok { border-top-color: #a9b3d2; }
+    .rekap-uang .kelompok > * { padding-top: 0; }
+    .rekap-uang thead tr > * { font-size: inherit; }
+    .rekap-uang tr > :nth-child(2) { text-align: left; }
+    .rekap-uang small { display: inline; margin-right: .45rem; }
+  }
+  .kalimat select { margin-bottom: .1rem; }
+  .kalimat .taut, .isian > .taut { justify-self: start; }
+  .lipat > .pecahan { margin-top: .75rem; }
+  .pecahan { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: .75rem; }
+  .presentasi { position: fixed; inset: 0; z-index: 50; display: grid; grid-template-rows: 1fr auto; background: #0f1732; color: #fff; }
+  .presentasi:focus { outline: none; }
+  .panggung { min-height: 0; min-width: 0; display: grid; place-items: center; touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; }
+  .panggung .lembar { display: block; width: 100%; height: 100%; background: transparent; font-family: Helvetica, Arial, "Liberation Sans", sans-serif; }
+  .kendali { display: flex; justify-content: center; align-items: center; gap: .25rem; padding: .3rem .5rem; }
+  .kendali button { background: none; border: 0; border-radius: 8px; color: #fff; font: inherit; font-weight: 600; min-height: 2.75rem; padding: .3rem .85rem; cursor: pointer; }
+  .kendali button:hover { background: rgba(255, 255, 255, .12); }
+  .kendali button:focus-visible { outline: 3px solid var(--jingga); outline-offset: -3px; }
+  .kendali button:disabled { opacity: .45; cursor: default; }
+  .kendali .angka { min-width: 4.5rem; text-align: center; }
+  .presentasi:fullscreen { grid-template-rows: 1fr; }
+  .presentasi:fullscreen .kendali { position: absolute; left: 50%; bottom: .75rem; transform: translateX(-50%); background: rgba(15, 23, 50, .92); border-radius: 12px; }
+  .presentasi.diam { cursor: none; }
+  .presentasi.diam .kendali { visibility: hidden; }
+  @media (orientation: portrait) and (max-width: 40rem) { .presentasi { inset: auto; top: 0; left: 100vw; width: 100vh; width: 100dvh; height: 100vw; transform-origin: 0 0; transform: rotate(90deg); } }
+  /* Akhir lembar LPJ */
 </style>
 <script>
 'use strict';
@@ -642,6 +694,7 @@ const IKON = {
   riwayat: 'M4.2 9.5A8.5 8.5 0 1 1 3.5 13M3.5 5v4.7h4.8M12 8v4.6l3.2 1.9',
   'tambah-orang': 'M10 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3.5 20c0-3.6 2.9-6 6.5-6 1.3 0 2.5.3 3.5.8M18 14.5v6M15 17.5h6',
   kotak: 'M12 3.5l8 4v9l-8 4-8-4v-9zM4.3 7.6L12 11.5l7.7-3.9M12 11.5v8.8M8 5.6l8 4',
+  naskah: 'M7 3.5h7.5L19 8v12.5H7zM14 3.5V8.5h5M10 17.5v-2.5M13 17.5v-5M16 17.5v-3.5',
   buku: 'M12 6.8C10 5.3 7 4.7 3.5 5v13.2c3.5-.3 6.5.3 8.5 1.8 2-1.5 5-2.1 8.5-1.8V5C17 4.7 14 5.3 12 6.8zM12 6.8V20'
 };
 function ikon(nama) {
@@ -1394,6 +1447,19 @@ function panelDering(ajakan) {
 
 /** Versi yang sedang berjalan ada di atas. bangun.js menyalinnya ke versi.json, yang dibaca aplikasi versi sebelumnya. */
 const RIWAYAT = [
+  { versi: 27, tanggal: '2026-12-28', ringkas: 'Alat kerja pengurus bertambah.', isi: [
+    'Alat kerja pengurus bertambah. Tampilan untuk anggota dan pembina tidak berubah.'
+  ], pengurus: [
+    'Lembar LPJ di Beranda, untuk menyusun laporan pertanggungjawaban cabang dan ranting: program, kegiatan, dan anggarannya sudah terisi dari catatan di aplikasi.',
+    'Sisanya diisi bertahap lewat pilihan dan kalimat siap pakai: kendala dan tindak lanjut kegiatan, analisa bidang, rekomendasi, isu pelayanan, kas, dan arah kebijakan.',
+    'Rancangan dan realisasi anggaran tampil berdampingan, lengkap dengan persentase, selisih, dan rekapitulasinya.',
+    'LPJ bisa langsung dipresentasikan dari HP atau laptop, dan diunduh sebagai slide, naskah lengkap, serta laporan keuangan menurut PO III.',
+    'Setiap jenjang mengisi LPJ-nya sendiri. LPJ cabang baru bisa dibuka pengurus ranting setelah ditandai siap dibaca. Anggota dan pembina tidak melihat halaman ini.'
+  ] },
+  { versi: 26, tanggal: '2026-12-28', ringkas: 'Pilihan topik di Belajar aturan terbaca lagi.', isi: [
+    'Perbaikan: sejak versi 22 tulisan pada pilihan "Menurut topik" di Belajar aturan berwarna putih di atas latar terang, jadi hampir tidak terlihat.',
+    'Untuk pengurus ranting: daftar "Yang terlihat dari akunmu" di Tentang aplikasi sudah menyebut alamat dan email anggota, yang terbuka di Ubah data sejak versi 25.'
+  ] },
   { versi: 25, tanggal: '2026-12-28', ringkas: 'Semua yang bisa ditambahkan sekarang juga bisa diubah dan dihapus oleh yang berhak, dan setiap perubahan diberitahukan ke pengurus atau anggota yang bersangkutan.', isi: [
     'Untuk pengurus: tombol Ubah dan Hapus di kegiatan, pelaksanaan, daftar hadir, broadcast, iuran, kas, anggaran, surat, disposisi, panitia, dan inventaris. Yang dihapus tidak bisa dikembalikan, jadi selalu ditanya dulu.',
     'Kegiatan dan anggaran hanya diubah atau dihapus oleh yang menambahkannya, bidang yang membawahinya, ketua, atau sekretaris. Untuk yang menyangkut uang, juga oleh ketiga bendahara.',
@@ -1583,7 +1649,7 @@ function perbarui() {
 function tanggalVersi(r) { const t = r.tanggal.split('-'); return tanggalPanjang(new Date(+t[0], t[1] - 1, +t[2]), true); }
 
 function tabTentang() {
-  const isi = function (r) { return el('ul', { kelas: 'riwayat' }, r.isi.map(function (x) { return el('li', {}, x); })); };
+  const isi = function (r) { return el('ul', { kelas: 'riwayat' }, (data && data.pengurus && r.pengurus || r.isi).map(function (x) { return el('li', {}, x); })); };
   const hasil = el('p', { role: 'status', hidden: true });
   const cek = el('button', {
     kelas: 'tombol polos', type: 'button', klik: function () {
@@ -1618,8 +1684,8 @@ function panelAkses() {
   const p = data.pengurus, b = data.pembina, r = data.saya.ranting, unit = b && sebutUnit(b);
   const sendiri = 'data, iuran, dan kehadiranmu sendiri, serta panitia atau tim yang memuat namamu', kegiatan = 'kegiatan cabang dan ' + r + ', dengan persentase pelaksanaannya';
   const isi = data.baru ? [['data milikmu sendiri', kegiatan, 'Belajar aturan'], ['profil pengurus dan pengumuman ranting, sampai kamu diterima']]
-    : p && p.semua ? [['semua anggota: nama, foto, nomor HP, golongan darah, pendidikan, dan titik rumahnya di peta', 'kegiatan, rekap kehadiran, inventaris, dan anggaran cabang dan semua ranting', 'surat, kas, panitia, dan tim cabang, serta iuran PC'], ['alamat dan email anggota', 'panitia dan tim ranting, kecuali kamu ditunjuk di dalamnya', 'rekap iuran anggota ranting, karena itu urusan pengurus rantingnya']]
-      : p ? [['anggota ' + r + ': nama, foto, nomor HP, golongan darah, pendidikan, titik rumah, kehadiran, dan iurannya', 'kegiatan, kas, surat, panitia, inventaris, dan anggaran ' + r, 'kegiatan dan inventaris cabang'], ['alamat dan email anggota', 'data anggota ranting lain']]
+    : p && p.semua ? [['semua anggota: nama, foto, nomor HP, golongan darah, pendidikan, dan titik rumahnya di peta', 'kegiatan, rekap kehadiran, inventaris, dan anggaran cabang dan semua ranting', 'surat, kas, panitia, dan tim cabang, serta iuran PC', 'lembar LPJ cabang dan semua ranting'], ['alamat dan email anggota', 'panitia dan tim ranting, kecuali kamu ditunjuk di dalamnya', 'rekap iuran anggota ranting, karena itu urusan pengurus rantingnya']]
+      : p ? [['anggota ' + r + ': nama, foto, nomor HP, golongan darah, pendidikan, titik rumah, kehadiran, dan iurannya', 'alamat dan email anggota ' + r + ', hanya waktu kamu membuka Ubah data', 'kegiatan, kas, surat, panitia, inventaris, dan anggaran ' + r, 'kegiatan, inventaris, dan realisasi anggaran cabang', 'lembar LPJ ' + r + ', dan LPJ cabang setelah ditandai siap dibaca'], ['data anggota ranting lain', 'kas, surat, dan panitia cabang, kecuali yang ditujukan kepadamu']]
         : b ? [['pengurus ' + unit + ', dan nomor WhatsApp ketua, sekretaris, dan bendaharanya', 'ringkasan pelayanan ' + unit + ': jumlah anggota, pencapaian program, dan jumlah yang hadir', sendiri], ['uang ' + unit, 'data pribadi anggota, termasuk letak rumahnya']]
           : [['pengurus dari ' + r + ', dan nomor WhatsApp ketua, sekretaris, dan bendahara rantingnya', kegiatan, sendiri], ['data anggota lain, termasuk letak rumahnya', 'uang cabang dan ranting']];
   const daftar = function (judul, x) { return el('div', {}, el('h3', {}, judul), el('ul', {}, x.map(function (y) { return el('li', {}, y.charAt(0).toUpperCase() + y.slice(1)); }))); };
@@ -2315,7 +2381,7 @@ const TAB = [['beranda', 'Beranda', tabBeranda], ['kegiatan', 'Kegiatan', tabKeg
   ['anggota', 'Anggota', tabAnggota], ['saya', 'Data saya', tabSaya]];
 
 /** Uangnya baru berubah, jadi halaman kas dan anggaran yang sudah dibuka diambil ulang waktu kembali ke sana. */
-function lupakanUang() { lupakanHalaman(['kas', 'anggaran']); }
+function lupakanUang() { lupakanHalaman(['kas', 'anggaran', 'lpj']); }
 function lupakanHalaman(nama) { jejak.forEach(function (h) { if (nama.indexOf(h.tab) >= 0) delete h.isi; }); }
 
 /** Halaman yang tidak ada di menu. induk: menu yang tetap menyala. kerja: hanya untuk pengurus, dan tidak digambar ulang selama dibuka.
@@ -2352,6 +2418,8 @@ const HALAMAN_LAIN = {
   'isi-disposisi': { isi: tabIsiDisposisi, induk: 'beranda', kerja: true },
   inventaris: { isi: tabInventaris, induk: 'beranda', kerja: true },
   'isi-barang': { isi: tabIsiBarang, induk: 'beranda', kerja: true },
+  lpj: { isi: tabLpj, induk: 'beranda', kerja: true },
+  'isi-lpj': { isi: tabIsiLpj, induk: 'beranda', kerja: true },
   'baca-surat': { isi: tabBacaSurat, induk: 'beranda', diam: true },
   aturan: { isi: tabAturan, induk: 'beranda', diam: true },
   'baca-aturan': { isi: tabBacaAturan, induk: 'beranda', diam: true }
@@ -2518,12 +2586,13 @@ function panelKerja() {
       pintu('peta-rumah', 'titik', 'Peta rumah anggota'),
       data.pengurus.semua ? '' : pintu('tambah-anggota', 'tambah-orang', 'Tambah anggota'),
       pintu('riwayat', 'riwayat', 'Riwayat perubahan')]),
-    kelompok('Keuangan dan barang', [
+    kelompok('Keuangan dan laporan', [
       data.pengurus.bendahara ? pintu('catat-iuran', 'iuran', 'Catat iuran', function () { dipilih.jenisIuran = ''; }) : '',
       data.pengurus.bendaharaCabang ? pintu('catat-iuran', 'iuran', 'Catat iuran PC', function () { dipilih.jenisIuran = 'pc'; }) : '',
       pintu('kas', 'kwitansi', 'Kas dan kwitansi', function () { dipilih.bulanKas = ''; dipilih.hasilKas = null; }),
       pintu('anggaran', 'anggaran', 'Anggaran', function () { dipilih.unit = ''; dipilih.hasilAnggaran = dipilih.hasilRencana = null; }),
-      pintu('inventaris', 'kotak', 'Inventaris', function () { dipilih.hasilInventaris = null; dipilih.unitInventaris = dipilih.cariBarang = dipilih.kelompokBarang = ''; })]));
+      pintu('inventaris', 'kotak', 'Inventaris', function () { dipilih.hasilInventaris = null; dipilih.unitInventaris = dipilih.cariBarang = dipilih.kelompokBarang = ''; }),
+      pintu('lpj', 'naskah', 'Lembar LPJ', function () { dipilih.tahunLpj = dipilih.unitLpj = ''; dipilih.hasilLpj = null; })]));
 }
 
 /** Iuran pemilik akun dalam satu baris, untuk yang sampul Berandanya dipakai pekerjaan atau ringkasan. */
@@ -2991,7 +3060,7 @@ function daftarNotifikasi() {
   }
   const v = RIWAYAT[0];
   if (cap(new Date(tahun, kini.getMonth(), kini.getDate() - 30)) < v.tanggal) {
-    hasil.push({ id: 'versi-' + v.versi, ikon: 'unduh', judul: 'Yang baru di versi ' + v.versi, isi: v.ringkas, ket: 'Aplikasi Gen-Sixei', urut: v.tanggal, tab: 'tentang', tombol: 'Lihat semuanya' });
+    hasil.push({ id: 'versi-' + v.versi, ikon: 'unduh', judul: 'Yang baru di versi ' + v.versi, isi: data.pengurus && v.pengurus ? v.pengurus[0] : v.ringkas, ket: 'Aplikasi Gen-Sixei', urut: v.tanggal, tab: 'tentang', tombol: 'Lihat semuanya' });
   }
   if (pembaruan) {
     hasil.push({ id: 'perbarui-' + pembaruan.versi, ikon: 'unduh', judul: namaVersiBaru() + ' tersedia', isi: pembaruan.ringkas,
@@ -4607,7 +4676,7 @@ function kirimHadir(j) {
 
 /* ---------- Pekerjaan pengurus ---------- */
 
-const dipilih = { anggota: null, hasilPanitia: null, panitia: null, tim: '', pesanTim: null, kegiatan: null, pelaksanaan: null, tanggal: '', masa: '', susun: '', kelompok: '', ranting: '', tahun: '', cari: '', unit: '', tahunAnggaran: '', anggaran: null, hasilAnggaran: null, bagianAnggaran: '', tahunRencana: '', rencana: null, hasilRencana: null, bukaKode: '', rak: '', aturan: '', cariAturan: '' };   // kegiatan dan tanggal yang tombolnya ditekan, dan pilihan terakhir di halaman Rekap
+const dipilih = { anggota: null, hasilPanitia: null, panitia: null, tim: '', pesanTim: null, kegiatan: null, pelaksanaan: null, tanggal: '', masa: '', susun: '', kelompok: '', ranting: '', tahun: '', cari: '', unit: '', tahunAnggaran: '', anggaran: null, hasilAnggaran: null, bagianAnggaran: '', tahunRencana: '', rencana: null, hasilRencana: null, bukaKode: '', tahunLpj: '', unitLpj: '', lpj: null, hasilLpj: null, rak: '', aturan: '', cariAturan: '' };   // kegiatan dan tanggal yang tombolnya ditekan, dan pilihan terakhir di halaman Rekap
 
 function ganti(wadah, isi) { wadah.replaceChildren.apply(wadah, isi.flat(Infinity).filter(Boolean)); }
 
@@ -6926,18 +6995,53 @@ function barisTeks(s, lebar, ukuran, tebal) {
   return b || !h.length ? h.concat(b) : h;
 }
 
-/** Satu halaman yang sedang digambar, A4 tegak kecuali kertasnya disebut. opsi tulis: { u: ukuran, tebal, rata: 'kanan' | 'tengah' } dihitung dari x. */
+/**
+ * Satu halaman yang sedang digambar, A4 tegak kecuali kertasnya disebut. opsi tulis: { u: ukuran, tebal, rata: 'kanan' | 'tengah' dihitung dari x,
+ * warna: '#rrggbb', regang: lebar yang harus dipenuhi barisnya }. bentuk: gambar yang sama untuk layar, lihat gambarHalaman.
+ */
 function halamanPdf(kertas) {
-  const k = kertas || KERTAS, isi = [], n = function (x) { return (Math.round(x * 100) / 100).toString(); };
+  const k = kertas || KERTAS, isi = [], bentuk = [], n = function (x) { return (Math.round(x * 100) / 100).toString(); };
+  const rgb = function (w) { return [1, 3, 5].map(function (i) { return n(parseInt(w.slice(i, i + 2), 16) / 255); }).join(' '); };
+  // Lengkung seperempat lingkaran dari sebuah titik, untuk sudut kotak dan lingkaran.
+  const lengkung = function (x, y, dx, dy, dulu) { const c = 0.5523; return [n(x + (dulu ? dx * c : 0)), n(k.t - y - (dulu ? 0 : dy * c)), n(x + (dulu ? dx : dx * (1 - c))), n(k.t - y - (dulu ? dy * (1 - c) : dy)), n(x + dx), n(k.t - y - dy), 'c'].join(' '); };
   return {
-    isi: isi, kertas: k,
+    isi: isi, kertas: k, bentuk: bentuk,
     tulis: function (s, x, y, o) {
       o = o || {};
-      const u = o.u || 10, t = hurufPdf(s), w = o.rata ? lebarTeks(t, u, o.tebal) : 0;
-      if (t) isi.push('BT /' + (o.tebal ? 'F2' : 'F1') + ' ' + u + ' Tf ' + n(x - (o.rata === 'kanan' ? w : o.rata ? w / 2 : 0)) + ' ' + n(k.t - y) + ' Td (' + t.replace(/([\\()])/g, '\\$1') + ') Tj ET');
+      const u = o.u || 10, t = hurufPdf(s), w = o.rata || o.regang ? lebarTeks(t, u, o.tebal) : 0, spasi = t.split(' ').length - 1;
+      if (!t) return;
+      const renggang = o.regang && spasi ? n((o.regang - w) / spasi) + ' Tw ' : '';
+      isi.push((o.warna ? 'q ' + rgb(o.warna) + ' rg ' : '') + 'BT /' + (o.tebal ? 'F2' : 'F1') + ' ' + u + ' Tf ' + renggang + n(x - (o.rata === 'kanan' ? w : o.rata ? w / 2 : 0)) + ' ' + n(k.t - y) + ' Td (' + t.replace(/([\\()])/g, '\\$1') + ') Tj' + (renggang ? ' 0 Tw' : '') + ' ET' + (o.warna ? ' Q' : ''));
+      bentuk.push(['tulis', t, x, y, o]);
     },
-    garis: function (x1, y1, x2, y2, tebal, putus) { isi.push((putus ? '[' + putus + '] 0 d ' : '') + (tebal || 0.6) + ' w ' + [n(x1), n(k.t - y1), 'm', n(x2), n(k.t - y2), 'l S'].join(' ') + (putus ? ' [] 0 d' : '')); }
+    garis: function (x1, y1, x2, y2, tebal, putus, warna) {
+      isi.push((warna ? 'q ' + rgb(warna) + ' RG ' : '') + (putus ? '[' + putus + '] 0 d ' : '') + (tebal || 0.6) + ' w ' + [n(x1), n(k.t - y1), 'm', n(x2), n(k.t - y2), 'l S'].join(' ') + (putus ? ' [] 0 d' : '') + (warna ? ' Q' : ''));
+      bentuk.push(['garis', x1, y1, x2, y2, tebal || 0.6, putus, warna]);
+    },
+    /** Kotak berisi warna. bulat: jari-jari sudut di ujung kanannya. */
+    kotak: function (x, y, l, t, warna, bulat) {
+      const r = Math.min(bulat || 0, l, t / 2);
+      isi.push('q ' + rgb(warna) + ' rg ' + (r ? [n(x), n(k.t - y), 'm', n(x + l - r), n(k.t - y), 'l', lengkung(x + l - r, y, r, r, true), n(x + l), n(k.t - y - t + r), 'l', lengkung(x + l, y + t - r, -r, r, false), n(x), n(k.t - y - t), 'l h f'].join(' ')
+        : [n(x), n(k.t - y - t), n(l), n(t), 're f'].join(' ')) + ' Q');
+      bentuk.push(['kotak', x, y, l, t, warna, r]);
+    },
+    /** Lingkaran. tebal: hanya garisnya. */
+    bulat: function (x, y, r, warna, tebal) {
+      isi.push('q ' + rgb(warna) + (tebal ? ' RG ' + tebal + ' w ' : ' rg ') + [n(x), n(k.t - y + r), 'm', lengkung(x, y - r, r, r, true), lengkung(x + r, y, -r, r, false), lengkung(x, y + r, -r, -r, true), lengkung(x - r, y, r, -r, false), tebal ? 'h S' : 'h f'].join(' ') + ' Q');
+      bentuk.push(['bulat', x, y, r, warna, tebal]);
+    }
   };
+}
+
+/** Halaman yang sama sebagai gambar di layar. Lebar hurufnya dipaksa sama dengan di PDF, supaya letaknya tidak bergeser di HP mana pun. */
+function gambarHalaman(h, label) {
+  return gambar('svg', { 'class': 'lembar', viewBox: '0 0 ' + h.kertas.l + ' ' + h.kertas.t, role: 'img', 'aria-label': label || '' }, gambar('svg', { width: h.kertas.l, height: h.kertas.t }, [gambar('path', { d: 'M0 0h' + h.kertas.l + 'v' + h.kertas.t + 'H0z', fill: '#fff' })].concat(h.bentuk.map(function (b) {
+    if (b[0] === 'garis') return gambar('line', Object.assign({ x1: b[1], y1: b[2], x2: b[3], y2: b[4], stroke: b[7] || '#000', 'stroke-width': b[5] }, b[6] ? { 'stroke-dasharray': b[6] } : {}));
+    if (b[0] === 'bulat') return gambar('circle', Object.assign({ cx: b[1], cy: b[2], r: b[3] }, b[5] ? { fill: 'none', stroke: b[4], 'stroke-width': b[5] } : { fill: b[4] }));
+    if (b[0] === 'kotak') { const x = b[1], y = b[2], l = b[3], t = b[4], r = b[6]; return gambar('path', { d: 'M' + x + ' ' + y + 'h' + (l - r) + (r ? 'a' + r + ' ' + r + ' 0 0 1 ' + r + ' ' + r : '') + 'v' + (t - r * 2) + (r ? 'a' + r + ' ' + r + ' 0 0 1 ' + -r + ' ' + r : '') + 'H' + x + 'z', fill: b[5] }); }
+    const o = b[4], u = o.u || 10;
+    return gambar('text', { x: b[2], y: b[3], 'font-size': u, 'font-weight': o.tebal ? 700 : 400, fill: o.warna || '#000', 'text-anchor': o.rata === 'kanan' ? 'end' : o.rata ? 'middle' : 'start', textLength: Math.round(lebarTeks(b[1], u, o.tebal) * 100) / 100, lengthAdjust: 'spacingAndGlyphs' }, b[1]);
+  }))));
 }
 
 /** Menyusun halaman menjadi satu file PDF, sebagai teks biner. Halaman dengan foto: { isi: [], kertas, foto: { isi: JPEG biner, l, t } }. */
@@ -6968,6 +7072,8 @@ function susunPdf(halaman, judul) {
  * Tabel yang berlanjut ke halaman berikutnya dengan kepala tabelnya diulang. o: { hal: [halaman] yang ditambahi, kertas, kolom: [batas dari kiri
  * sampai kanan], judul: [kepala kolom], rata: ['kanan' atau kosong], u: ukuran huruf, rapat: baris yang lebih rendah, atas: function (h) menggambar judul halaman pertama dan
  * mengembalikan letak tabelnya }. .baris([sel], { tebal, tinggi: paling sedikit }) menambah satu baris, .tutup() menggambar garis tegaknya.
+ * o.di: { h, y } kalau tabelnya mulai di halaman yang sudah ada, bukan di halaman baru. o.utuh: sel yang panjang tidak dipotong, tetapi berlanjut ke halaman
+ * berikutnya, dan baris barunya dipertahankan.
  */
 function tabelPdf(o) {
   const u = o.u || 8.5, jarak = u + 2, sela = o.rapat ? 4 : 6, K = o.kertas || KERTAS, kanan = o.kolom.length - 1, bawah = K.t - 44;
@@ -6980,11 +7086,18 @@ function tabelPdf(o) {
     });
     y += tinggi;
   };
-  const pecah = function (isi, tebal, batas) { return isi.map(function (t, i) { return barisTeks(t, o.kolom[i + 1] - o.kolom[i] - 8, u, tebal).slice(0, batas); }); };
+  const pecah = function (isi, tebal, batas) {
+    return isi.map(function (t, i) {
+      const lebar = o.kolom[i + 1] - o.kolom[i] - 8;
+      return o.utuh ? [].concat.apply([], String(t || '').split('\n').map(function (b) { return barisTeks(b, lebar, u, tebal); })) : barisTeks(t, lebar, u, tebal).slice(0, batas);
+    });
+  };
   const tinggiSel = function (sel) { return Math.max.apply(null, sel.map(function (x) { return x.length; })) * jarak + sela; };
   const halamanBaru = function () {
-    o.hal.push(h = halamanPdf(K));
-    y = mulai = pertama ? o.atas(h) : 40;
+    if (pertama && o.di) { h = o.di.h; y = mulai = o.di.y; } else {
+      o.hal.push(h = halamanPdf(K));
+      y = mulai = pertama ? o.atas(h) : 40;
+    }
     pertama = false;
     garis();
     const j = pecah(o.judul, true, 3);
@@ -6996,11 +7109,22 @@ function tabelPdf(o) {
   return {
     baris: function (isi, b) {
       b = b || {};
-      const sel = pecah(isi, b.tebal, 24), tinggi = Math.max(b.tinggi || 0, tinggiSel(sel));
-      if (y + tinggi > bawah) { tegak(); halamanBaru(); }
-      tulis(sel, b.tebal, tinggi);
+      let sel = pecah(isi, b.tebal, 24);
+      const tinggi = Math.max(b.tinggi || 0, tinggiSel(sel)), penuh = bawah - 40 - 60;
+      while (o.utuh && tinggiSel(sel) > penuh) {   // lebih tinggi dari satu halaman
+        const muat = Math.floor((bawah - y - sela) / jarak);
+        if (muat > 3) { tulis(sel.map(function (x) { return x.slice(0, muat); }), b.tebal, muat * jarak + sela); sel = sel.map(function (x) { return x.slice(muat); }); }
+        garis(0.4);
+        tegak();
+        halamanBaru();
+      }
+      const akhir = o.utuh ? tinggiSel(sel) : tinggi;
+      if (y + akhir > bawah) { tegak(); halamanBaru(); }
+      if (b.latar) h.kotak(o.kolom[0], y, o.kolom[kanan] - o.kolom[0], akhir, b.latar);
+      tulis(sel, b.tebal, akhir);
       garis(0.4);
     },
+    letak: function () { return { h: h, y: y }; },
     muat: function (tinggi) { return y + tinggi <= bawah; },
     tutup: tegak,
     /** Tempat di bawah tabel setinggi itu, di halaman baru kalau tidak cukup. */
@@ -7956,6 +8080,1169 @@ function pdfLabel(u, daftar) {
   return susunPdf(hal, 'Label inventaris ' + u.unit);
 }
 
+/* ---------- Lembar LPJ ---------- */
+
+/*
+ * Laporan pertanggungjawaban cabang dan ranting, hanya untuk pengurus. Yang sudah tercatat di aplikasi diambil sendiri; pengurus mengisi
+ * sisanya sebagian demi sebagian (tabIsiLpj). Hasilnya tiga: ringkasan di halaman ini, presentasi, dan PDF siap cetak.
+ * d: balasan lpj_ di Laporan.gs. H: hitunganLpj(d).
+ */
+const LPJ_SIAP = 'Siap dibaca', TERLAKSANA = 'Terlaksana', SEBAGIAN = 'Sebagian terlaksana', KEBIJAKAN = 'Kebijakan di luar rencana';   // sama dengan Laporan.gs
+const MOTTO = 'KAMU ADALAH GARAM DAN TERANG DUNIA';
+
+/** Kalimat yang sering dipakai, supaya tidak semuanya harus diketik. Setelah dipilih masih bisa diubah. */
+const KALIMAT_LPJ = {
+  kendala: ['Jadwal berbenturan dengan kegiatan jemaat.', 'Anggaran belum mencukupi.', 'Kehadiran anggota sedikit.', 'Cuaca tidak mendukung.', 'Tempat tidak tersedia.', 'Pelaksana berhalangan atau pindah tugas.', 'Menunggu koordinasi dengan jenjang di atas atau jemaat.', 'Persiapan terlalu singkat.'],
+  lanjut: ['Dijadwalkan ulang di tahun berikutnya.', 'Diusulkan lagi dengan sasaran yang lebih jelas.', 'Dilanjutkan tanpa perubahan.', 'Dilanjutkan dengan jadwal yang disepakati sejak awal tahun.', 'Digabung dengan kegiatan lain yang sejenis.', 'Tidak dilanjutkan.'],
+  bidang: ['Sebagian besar kegiatan berjalan sesuai rencana.', 'Kegiatan rutin berjalan, kegiatan berskala besar tertunda.', 'Keikutsertaan anggota meningkat dibanding tahun sebelumnya.', 'Pembagian tugas pengurus bidang belum merata.', 'Pencatatan pelaksanaan belum lengkap.'],
+  kekuatan: ['Pengurus kompak dan rutin berkoordinasi.', 'Anggota setia hadir dalam ibadah.', 'Jemaat dan majelis mendukung kegiatan pemuda.', 'Data anggota dan kas tercatat rapi.', 'Banyak anggota yang terampil di bidangnya.'],
+  kelemahan: ['Sebagian pengurus sulit membagi waktu.', 'Iuran anggota belum tertib.', 'Administrasi belum lengkap.', 'Kaderisasi belum berjalan terencana.', 'Anggota yang aktif itu-itu saja.'],
+  peluang: ['Anggota baru setiap tahun dari katekisasi.', 'Media sosial mempermudah undangan dan informasi.', 'Kerja sama dengan jemaat, sekolah, dan pemerintah setempat.', 'Usaha dana yang bisa dikembangkan bersama.'],
+  tantangan: ['Banyak anggota kuliah atau bekerja di luar daerah.', 'Kesibukan kerja mengurangi kehadiran.', 'Pergaulan dan gawai menyita waktu pemuda.', 'Biaya kegiatan terus naik.'],
+  arah: ['Menertibkan administrasi, data anggota, dan dokumentasi pelayanan.', 'Merencanakan pembinaan dan kaderisasi menurut kebutuhan pemuda.', 'Menambah keikutsertaan anggota dalam ibadah, rapat, dan pelayanan.', 'Mengelola keuangan dan inventaris dengan tertib dan terbuka.', 'Mempererat kerja sama dengan jemaat dan lembaga pelayanan lain.', 'Menyusun program yang menjawab keadaan pemuda di lingkungannya.'],
+  organisasi: ['Kepengurusan lengkap dan rapat pengurus berjalan rutin.', 'Beberapa jabatan belum terisi.', 'Buku agenda surat, kas, dan inventaris sudah tercatat di aplikasi.', 'Pendataan anggota masih dilengkapi.'],
+  pesan: ['Mengajak semua anggota setia beribadah dan melayani.', 'Mengajak orang tua dan jemaat menopang pelayanan pemuda.', 'Mengajak pengurus baru melanjutkan program yang sudah dimulai.'],
+  terima: ['Majelis jemaat dan para pelayan.', 'Pengurus di setiap jenjang.', 'Orang tua dan keluarga yang menjadi tuan rumah.', 'Para donatur dan pendukung kegiatan.'],
+  temuan: ['Semua uang masuk dan keluar punya bukti.', 'Beberapa pengeluaran belum disertai kwitansi.', 'Pencatatan sesuai dengan uang yang ada.', 'Ada selisih yang sudah dijelaskan bendahara.'],
+  saran: ['Lengkapi bukti setiap pengeluaran.', 'Tutup buku kas setiap akhir bulan.', 'Pisahkan uang kegiatan dari uang rutin.', 'Pertahankan ketertiban yang sudah ada.'],
+  selisih: ['Pembulatan uang kecil.', 'Uang muka kegiatan belum dipertanggungjawabkan.', 'Ada uang masuk yang belum dicatat.', 'Biaya administrasi dan bunga bank.']
+};
+
+/** Judul dan keterangan setiap bagian lembarnya, menurut urutan mengisinya. boleh kosong: laporannya tetap lengkap tanpa bagian itu. */
+const BAGIAN_LPJ = [
+  ['Forum', 'Forum dan penanda tangan'], ['Kegiatan', 'Pelaksanaan kegiatan'], ['Bidang', 'Analisa setiap bidang'], ['Kebijakan', 'Kebijakan di luar rencana', true], ['Rekomendasi', 'Rekomendasi forum sebelumnya'],
+  ['Kas', 'Kas dan penutupannya'], ['Verifikasi', 'Hasil Tim Verifikasi'], ['Isu', 'Isu pelayanan'], ['Analisa', 'Kekuatan, kelemahan, peluang, tantangan'], ['Arah', 'Arah kebijakan tahun depan'], ['Usulan', 'Rancangan rekomendasi dan pesan', true], ['Pengantar', 'Kata pengantar dan latar belakang', true]
+];
+
+function barisLpj(d, bagian, kunci) { return d.baris.filter(function (b) { return b.bagian === bagian && (!kunci || b.kunci === kunci); }); }
+function isiLpj(d, bagian, kunci) { return (barisLpj(d, bagian, kunci)[0] || { isi: '' }).isi; }
+function angkaLpj(d, bagian, kunci) { return +isiLpj(d, bagian, kunci).replace(/\D/g, '') || 0; }
+
+/** Tanggal di sheet, "16-01-2027" atau "16/01/2027", menjadi "2027-01-16". */
+function isoLpj(v) { const m = /^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/.exec(v || ''); return m ? m[3] + '-' + dua(m[2]) + '-' + dua(m[1]) : /^\d{4}-\d\d-\d\d$/.test(v) ? v : ''; }
+function tanggalResmi(isoNya) { return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(dariIso(isoNya)); }
+
+function romawi(n) {
+  return [[50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']].reduce(function (h, r) { while (n >= r[0]) { h += r[1]; n -= r[0]; } return h; }, '');
+}
+
+/** "Rapat Kerja Ranting III". Sebelum dipilih: nama umum forumnya. */
+function namaForum(d) {
+  const jenis = isiLpj(d, 'Forum', 'jenis').replace(/ \(.*\)$/, ''), ke = +isiLpj(d, 'Forum', 'ke');
+  return jenis ? jenis + (ke ? ' ' + romawi(ke) : '') : d.cabang ? 'Forum Cabang' : 'Forum Ranting';
+}
+
+/** Yang menandatangani: tulisan di lembarnya, atau yang menjabat menurut data anggota. */
+function pejabatLpj(d, jabatan) { return isiLpj(d, 'Forum', jabatan) || d.pejabat[jabatan] || ''; }
+
+/** "16 sampai 17 Januari 2027" */
+function tanggalForum(d) {
+  const a = isoLpj(isiLpj(d, 'Forum', 'mulai')), b = isoLpj(isiLpj(d, 'Forum', 'selesai'));
+  if (!a) return '';
+  return b && b !== a ? (a.slice(0, 7) === b.slice(0, 7) ? +a.slice(8) : tanggalResmi(a)) + ' sampai ' + tanggalResmi(b) : tanggalResmi(a);
+}
+
+/** Kegiatan menurut catatannya, dengan koreksi dan keterangan yang diisi di lembar LPJ. */
+function kegiatanLpj(d) {
+  return d.kegiatan.map(function (k) {
+    const b = barisLpj(d, 'Kegiatan', k.kode)[0] || {}, status = b.status || k.status;
+    const capaian = status === TERLAKSANA ? 100 : status !== SEBAGIAN ? 0 : +b.capaian || (k.capaian > 0 && k.capaian < 100 ? k.capaian : 50);
+    return { k: k, b: b, nama: k.nama, program: k.program, bidang: k.bidang, status: status, capaian: capaian, mutu: b.mutu || '', uraian: b.isi || '', kendala: b.kendala || k.kendala, lanjut: b.lanjut || '', kebijakan: b.jenis ? b.jenis === KEBIJAKAN : k.kebijakan };
+  });
+}
+
+/** Kapan terlaksananya. Banyak tanggal diringkas menjadi rentangnya; yang belum terlaksana memakai rencananya. */
+function waktuLpj(k) {
+  const t = k.tanggal, pendek = function (x) { return tanggalIsoTertulis(x); };
+  return !t.length ? k.waktu : t.length <= 2 ? t.map(pendek).join(' dan ') : t.length + ' kali, ' + pendek(t[0]) + ' sampai ' + pendek(t[t.length - 1]);
+}
+
+/** Jumlah rancangan dan realisasi sebuah kode atau bagian. */
+function uangKode(a, kode, nama) { return { kode: kode, nama: nama, a: jumlahKode(a.anggaran, kode), r: jumlahKode(a.realisasi, kode), masuk: kode.split('.')[0] === 'I' }; }
+
+/** Selisih dalam angka dan kata. Pendapatan yang kurang dan belanja yang melebihi rancangan perlu dijelaskan. */
+function selisihUang(u) {
+  const n = u.r - u.a;
+  return { n: n, buruk: !!u.a && (u.masuk ? n < 0 : n > 0), kata: !u.a ? (u.r ? 'Tidak dirancangkan' : '-') : !n ? 'Sesuai rancangan' : (u.masuk ? n > 0 ? 'Lebih ' : 'Kurang ' : n > 0 ? 'Melebihi ' : 'Sisa ') + rupiah(Math.abs(n)) };
+}
+function bertanda(n) { return (n > 0 ? '+' : n < 0 ? '-' : '') + angkaRibuan(Math.abs(n)); }
+
+/** Semua hitungan yang dipakai halaman, presentasi, dan PDF, supaya angkanya selalu sama. */
+function hitunganLpj(d) {
+  const semua = kegiatanLpj(d), tetap = semua.filter(function (x) { return !x.kebijakan; }), rata = function (s) { return s.length ? s.reduce(function (n, x) { return n + x.capaian; }, 0) / s.length : 0; };
+  const rekap = function (s, no, nama) {
+    const banyak = function (status) { return s.filter(function (x) { return x.status === status; }).length; }, program = {};
+    s.forEach(function (x) { program[x.program || x.nama] = true; });
+    const a = banyak(TERLAKSANA), b = banyak(SEBAGIAN);
+    return { no: no, nama: nama, isi: s, program: Object.keys(program).length, terlaksana: a, sebagian: b, belum: s.length - a - b, capaian: rata(s), pagu: s.reduce(function (n, x) { return n + x.k.biaya; }, 0), belanja: s.reduce(function (n, x) { return n + x.k.belanja; }, 0) };
+  };
+  const bidang = [1, 2, 3, 4, 5].concat(tetap.some(function (x) { return !x.bidang; }) ? 0 : []).map(function (i) { return rekap(tetap.filter(function (x) { return x.bidang === i; }), i, i ? NAMA_BIDANG[i - 1] : 'Tanpa bidang'); });
+  const uang = d.apb.map(function (a) {
+    const kode = function (awalan, dalam) {
+      const h = d.mata.filter(function (m) { return dalam ? m[0].indexOf(dalam + '.') === 0 : bagianKode(m[0]) === m[0] && m[0].split('.')[0] === awalan; }).map(function (m) { return uangKode(a, m[0], m[1]); });
+      const sisa = a.realisasi[dalam || awalan];
+      return h.concat(sisa ? { kode: '', nama: dalam ? 'Belum dirinci per bidang' : 'Belum berkode', a: 0, r: sisa, masuk: awalan === 'I' } : []).filter(function (x) { return x.a || x.r; });
+    };
+    return { a: a, tahun: a.tahun, sampai: a.sampai, masuk: uangKode(a, 'I', 'Pendapatan'), keluar: uangKode(a, 'II', 'Belanja'), bagianMasuk: kode('I'), bagianKeluar: kode('II'), bidang: kode('II', 'II.7') };
+  });
+  const akhir = uang[uang.length - 1], tunai = angkaLpj(d, 'Kas', 'tunai'), bank = angkaLpj(d, 'Kas', 'bank'), buku = akhir.masuk.r - akhir.keluar.r;
+  return {
+    kegiatan: semua, tetap: rekap(tetap, 0, 'Semua bidang'), kebijakan: semua.filter(function (x) { return x.kebijakan; }), bidang: bidang, uang: uang, ada: !!(uang[0].masuk.a || uang[0].keluar.a || uang[0].masuk.r || uang[0].keluar.r),
+    saldo: { sampai: akhir.sampai, buku: buku, tunai: tunai, bank: bank, kas: tunai + bank, selisih: tunai + bank - buku, terisi: !!(isiLpj(d, 'Kas', 'tunai') || isiLpj(d, 'Kas', 'bank')) }
+  };
+}
+
+function persenLpj(n) { return Math.round(n) + '%'; }
+function butirTeks(v) { return (v || '').split('\n').map(function (t) { return t.replace(/^\s*[-•*]\s*/, '').trim(); }).filter(Boolean); }
+
+/** Teks baku untuk bagian yang dikosongkan. */
+function bakuLpj(d, kunci) {
+  const pengurus = 'Pengurus ' + d.unit, forum = namaForum(d);
+  return {
+    pengantar: 'Puji syukur kepada Tuhan Yesus Kristus, Kepala Gereja dan Kepala AMGPM. Oleh penyertaan-Nya ' + pengurus + ' dapat melayani sepanjang tahun ' + d.tahun + ' dan menyusun laporan ini.\n' +
+      'Laporan ini kami sampaikan kepada ' + forum + ' sebagai pertanggungjawaban atas program, kegiatan, dan anggaran yang dipercayakan kepada kami. Kami menuliskan apa yang sudah terlaksana, apa yang belum, dan sebabnya, supaya forum dapat menilai dan menetapkan langkah berikutnya.\n' +
+      'Terima kasih kepada semua anggota, majelis jemaat, pengurus di setiap jenjang, dan semua yang menopang pelayanan ini. Masukan forum akan menolong kami melayani dengan lebih baik.',
+    latar: pengurus + ' menerima tanggung jawab untuk menjalankan program pelayanan dan anggaran tahun ' + d.tahun + '. Tanggung jawab itu berakhir dengan laporan kepada forum yang memberikannya. Karena itu laporan ini menyandingkan yang dirancang dengan yang terlaksana, baik kegiatan maupun uangnya, lalu menilai hasilnya sebagai dasar rancangan tahun ' + (d.tahun + 1) + '.'
+  }[kunci] || '';
+}
+
+/* ---------- LPJ: gambar yang dipakai di presentasi dan PDF ---------- */
+
+const KERTAS_SLIDE = { l: 842, t: 474 };
+const CAT = { malam: '#1c2a5a', tinta: '#1b2238', redup: '#545d78', garis: '#d3d9e8', rancangan: '#b9c5e6', realisasi: '#2f4590', jingga: '#f2a541', baik: '#1c6b45', bahaya: '#a3271f', latar: '#eef1f8', putih: '#ffffff' };
+
+/** Lingkaran logo Gen-Sixei di atas latar gelap. */
+function logoPdf(h, x, y, skala) {
+  h.bulat(x, y, 10.5 * skala, CAT.putih, 2.6 * skala);
+  for (let i = 0; i < 8; i++) {
+    const s = i * Math.PI / 4;
+    h.bulat(x + 34 * skala * Math.sin(s), y - 34 * skala * Math.cos(s), 10.5 * skala, i % 2 ? CAT.putih : CAT.jingga, i % 2 ? 2.6 * skala : 0);
+  }
+}
+
+/** Teks beberapa baris mulai dari y. Mengembalikan y di bawahnya. */
+function paragrafPdf(h, s, x, y, lebar, o, batas) {
+  const baris = barisTeks(s, lebar, o.u, o.tebal).slice(0, batas || 99), jarak = o.jarak || o.u * 1.35;
+  baris.forEach(function (b, i) { h.tulis(b, x, y + i * jarak, o); });
+  return y + baris.length * jarak;
+}
+
+function legendaUang(h, x, y, u) {
+  [['Rancangan', CAT.rancangan], ['Realisasi', CAT.realisasi]].forEach(function (l) {
+    h.kotak(x, y - u * 0.75, u, u * 0.8, l[1]);
+    h.tulis(l[0], x + u * 1.5, y, { u: u, warna: CAT.redup });
+    x += lebarTeks(l[0], u) + u * 3.6;
+  });
+}
+
+/**
+ * Rancangan di atas realisasi untuk setiap baris, dengan skala yang sama, lalu persentase dan selisihnya di kanan. baris: hasil uangKode.
+ * o: { u: ukuran huruf, tinggi: tinggi satu baris, skala: angka terbesar kalau harus sama dengan gambar lain }. Mengembalikan y di bawahnya.
+ */
+function gambarUang(h, x, y, l, baris, o) {
+  const u = o.u, tinggi = o.tinggi, tebal = Math.min(o.batang || 13, tinggi * 0.29), namaL = l * 0.24, kananL = l * 0.2, angkaL = lebarTeks('Rp 99.999.999', u) + 6;
+  const besar = o.skala || Math.max.apply(null, baris.map(function (b) { return Math.max(b.a, b.r); }).concat(1)), ruang = l - namaL - kananL - angkaL - 8;
+  baris.forEach(function (b) {
+    const s = selisihUang(b), tengah = y + tinggi / 2, atas = tengah - tebal - 1, nama = barisTeks(b.nama, namaL - 12, u, true).slice(0, 2);
+    nama.forEach(function (t, i) { h.tulis(t, x, tengah + u * 0.35 + (i - (nama.length - 1) / 2) * u * 1.2, { u: u, tebal: true, warna: CAT.tinta }); });
+    (b.a ? [[b.a, CAT.rancangan, atas], [b.r, CAT.realisasi, atas + tebal + 2]] : [[b.r, CAT.realisasi, tengah - tebal / 2]]).forEach(function (g) {
+      const p = Math.max(0, g[0] / besar * ruang);
+      if (g[0]) h.kotak(x + namaL, g[2], Math.max(1.5, p), tebal, g[1], 3);
+      h.tulis(rupiah(g[0]), x + namaL + (g[0] ? p + 6 : 0), g[2] + tebal / 2 + u * 0.35, { u: u * 0.92, warna: CAT.tinta });
+    });
+    if (b.a) h.tulis(persenDari(b.r, b.a), x + l, tengah - 1, { u: u * 1.45, tebal: true, rata: 'kanan', warna: CAT.tinta });
+    h.tulis(s.kata, x + l, tengah + u * (b.a ? 1.05 : 0.35), { u: u * 0.88, rata: 'kanan', warna: s.buruk ? CAT.bahaya : CAT.redup });
+    y += tinggi;
+    h.garis(x, y, x + l, y, 0.5, '', CAT.garis);
+  });
+  return y;
+}
+
+/** Persentase capaian setiap bidang, dengan jumlah kegiatan menurut keadaannya. */
+function gambarCapaian(h, x, y, l, rekap, o) {
+  const u = o.u, tinggi = o.tinggi, namaL = l * 0.33, kolom = [0.68, 0.79, 0.9, 1].map(function (k) { return x + l * k; }), ruang = l * 0.22, tebal = Math.min(12, tinggi * 0.36);
+  ['Kegiatan', 'Terlaksana', 'Sebagian', 'Belum'].forEach(function (t, i) { h.tulis(t, kolom[i], y + u, { u: u * 0.9, rata: 'kanan', warna: CAT.redup }); });
+  h.tulis('Capaian', x + namaL, y + u, { u: u * 0.9, warna: CAT.redup });
+  y += u * 1.7;
+  h.garis(x, y, x + l, y, 0.5, '', CAT.garis);
+  rekap.forEach(function (b) {
+    const tengah = y + tinggi / 2 + u * 0.35, jumlah = !b.no, nama = barisTeks(b.nama, namaL - 14, u, true).slice(0, 2);
+    nama.forEach(function (t, i) { h.tulis(t, x, tengah + (i - (nama.length - 1) / 2) * u * 1.2, { u: u, tebal: true, warna: CAT.tinta }); });
+    if (b.isi.length) {
+      h.kotak(x + namaL, y + (tinggi - tebal) / 2, ruang, tebal, CAT.latar, 3);
+      if (b.capaian) h.kotak(x + namaL, y + (tinggi - tebal) / 2, Math.max(1.5, ruang * b.capaian / 100), tebal, CAT.realisasi, 3);
+      h.tulis(persenLpj(b.capaian), x + namaL + ruang + 8, tengah, { u: u * 1.1, tebal: true, warna: CAT.tinta });
+    } else h.tulis('Tidak ada kegiatan', x + namaL, tengah, { u: u * 0.95, warna: CAT.redup });
+    [b.isi.length, b.terlaksana, b.sebagian, b.belum].forEach(function (n, i) { h.tulis(String(n), kolom[i], tengah, { u: u * 1.1, tebal: jumlah, rata: 'kanan', warna: CAT.tinta }); });
+    y += tinggi;
+    h.garis(x, y, x + l, y, 0.5, '', CAT.garis);
+  });
+  return y;
+}
+
+/** Baris rekapitulasi anggaran: setiap bagian, lalu jumlahnya. [kode, uraian, rancangan, realisasi, selisih, persen], baris jumlah ditandai. */
+function rekapUang(U) {
+  const isi = [];
+  [['PENDAPATAN', U.bagianMasuk, U.masuk], ['BELANJA', U.bagianKeluar, U.keluar]].forEach(function (x) {
+    isi.push({ judul: true, isi: ['', x[0], '', '', '', ''] });
+    x[1].forEach(function (b) { isi.push({ isi: [b.kode, b.nama, angkaRibuan(b.a), angkaRibuan(b.r), bertanda(b.r - b.a), b.a ? persenDari(b.r, b.a) : '-'] }); });
+    isi.push({ jumlah: true, isi: ['', 'JUMLAH ' + x[0], angkaRibuan(x[2].a), angkaRibuan(x[2].r), bertanda(x[2].r - x[2].a), x[2].a ? persenDari(x[2].r, x[2].a) : '-'] });
+  });
+  const a = U.masuk.a - U.keluar.a, r = U.masuk.r - U.keluar.r;
+  isi.push({ jumlah: true, isi: ['', 'PENDAPATAN DIKURANGI BELANJA', angkaRibuan(a), angkaRibuan(r), bertanda(r - a), ''] });
+  return isi;
+}
+
+/* ---------- LPJ: presentasi ---------- */
+
+/** Semua slide, siap ditampilkan (bukaPresentasi) atau diunduh sebagai PDF. */
+function slideLpj(d, H) {
+  const slide = [], X = 44, L = KERTAS_SLIDE.l - X * 2, U = H.uang[0], S = H.saldo, forum = namaForum(d), kaki = 'LPJ ' + d.unit + ' ' + d.tahun;
+  const gelap = function () { const h = halamanPdf(KERTAS_SLIDE); slide.push(h); h.kotak(0, 0, KERTAS_SLIDE.l, KERTAS_SLIDE.t, CAT.malam); return h; };
+  // Slide biasa: judulnya kalimat yang sudah menyimpulkan isinya. Mengembalikan { h, y }.
+  const buat = function (judul, sub) {
+    const h = halamanPdf(KERTAS_SLIDE);
+    slide.push(h);
+    let y = paragrafPdf(h, judul, X, 56, L, { u: 23, tebal: true, warna: CAT.malam, jarak: 28 }, 2);
+    if (sub) y = paragrafPdf(h, sub, X, y - 4, L, { u: 12, warna: CAT.redup }, 2);
+    h.tulis(kaki, X, KERTAS_SLIDE.t - 18, { u: 9, warna: CAT.redup });
+    h.nomor = true;
+    return { h: h, y: y + 4 };
+  };
+  const dasar = KERTAS_SLIDE.t - 40;
+  /** Tabel dengan huruf sebesar yang muat, paling kecil 11; selebihnya berlanjut di slide berikutnya. kolom: [[judul, lebar bagian dari 1, rata]], baris: [[teks]] atau { isi, tebal }. */
+  const tabel = function (judul, sub, kolom, baris, besar) {
+    const batas = kolom.reduce(function (s, k) { return s.concat(s[s.length - 1] + k[1] * L); }, [X]);
+    const rinci = function (u) {
+      return baris.map(function (b) {
+        const sel = (b.isi || b).map(function (t, i) {
+          const semua = [].concat.apply([], String(t === undefined ? '' : t).split('\n').map(function (z) { return barisTeks(z, batas[i + 1] - batas[i] - 12, u, b.tebal || !i); }));
+          return semua.length > 8 ? semua.slice(0, 7).concat(semua[7] + ' ...') : semua;
+        });
+        return { sel: sel, tebal: b.tebal, tinggi: Math.max.apply(null, sel.map(function (x) { return x.length; })) * u * 1.28 + u * 0.8 };
+      });
+    };
+    let di = null, y = 0, u = besar || 16, isi = [];
+    const kepala = function () {
+      di = buat(judul + (di ? ' (lanjutan)' : ''), di ? '' : sub);
+      y = di.y;
+      if (!isi.length) for (isi = rinci(u); u > 11 && y + 15 + isi.reduce(function (n, b) { return n + b.tinggi; }, 0) > dasar; isi = rinci(u)) u--;
+      kolom.forEach(function (k, i) { di.h.tulis(k[0], k[2] ? batas[i + 1] - 4 : batas[i], y + 8, { u: Math.min(12, u * 0.92), rata: k[2] || '', warna: CAT.redup }); });
+      y += 15;
+      di.h.garis(X, y, X + L, y, 0.8, '', CAT.redup);
+    };
+    kepala();
+    isi.forEach(function (b) {
+      if (y + b.tinggi > dasar) kepala();
+      if (b.tebal) di.h.kotak(X, y, L, b.tinggi, CAT.latar);
+      b.sel.forEach(function (x, i) { x.forEach(function (t, j) { di.h.tulis(t, kolom[i][2] ? batas[i + 1] - 4 : batas[i] + (b.tebal ? 4 : 0), y + u * 1.18 + j * u * 1.28, { u: u, tebal: b.tebal || !i, rata: kolom[i][2] || '', warna: CAT.tinta }); }); });
+      y += b.tinggi;
+      di.h.garis(X, y, X + L, y, 0.5, '', CAT.garis);
+    });
+  };
+  /** Butir-butir besar, untuk yang dibacakan satu per satu. */
+  const butir = function (judul, sub, isi) {
+    const tinggi = function (t, u) { return barisTeks(t, L - 28, u).length * u * 1.35 + u * 0.7; };
+    let di = buat(judul, sub), u = 21, y = di.y + 22;
+    while (u > 15 && y + isi.reduce(function (n, t) { return n + tinggi(t, u); }, 0) > dasar + u) u--;
+    isi.forEach(function (t) {
+      if (y + tinggi(t, u) > dasar + u) { di = buat(judul + ' (lanjutan)'); y = di.y + 22; }
+      di.h.bulat(X + 5, y - u * 0.35, 4, CAT.jingga);
+      y = paragrafPdf(di.h, t, X + 28, y, L - 28, { u: u, warna: CAT.tinta, jarak: u * 1.35 }) + u * 0.7;
+    });
+  };
+  const uangPer = function (judul, sub, baris) {
+    for (let i = 0; i < baris.length; i += 6) {
+      const bagian = baris.slice(i, i + 6), di = buat(judul + (i ? ' (lanjutan)' : ''), i ? '' : sub);
+      legendaUang(di.h, X, di.y + 6, 10.5);
+      gambarUang(di.h, X, di.y + 14, L, bagian, { u: 11, tinggi: Math.min(56, (dasar - di.y - 14) / Math.max(4, bagian.length)), skala: Math.max.apply(null, baris.map(function (b) { return Math.max(b.a, b.r); })) });
+    }
+  };
+
+  // Sampul
+  const s = gelap(), tema = isiLpj(d, 'Forum', 'tema'), di = [isiLpj(d, 'Forum', 'tempat'), tanggalForum(d)].filter(Boolean).join(', ');
+  logoPdf(s, 700, 237, 5.4);
+  let y = paragrafPdf(s, 'Laporan Pertanggungjawaban', X, 128, 430, { u: 38, tebal: true, warna: CAT.putih, jarak: 44 });
+  y = paragrafPdf(s, 'Pengurus ' + d.unit, X, y + 2, 420, { u: 19, warna: CAT.putih, jarak: 25 });
+  y = paragrafPdf(s, 'Tahun pelayanan ' + d.tahun, X, y, 420, { u: 19, warna: CAT.putih, jarak: 25 });
+  if (tema) y = paragrafPdf(s, tema, X, y + 14, 400, { u: 14, tebal: true, warna: CAT.jingga, jarak: 19 }, 4);
+  paragrafPdf(s, [forum, di].filter(Boolean).join('. '), X, Math.max(y + 14, 410), 420, { u: 12, warna: CAT.putih, jarak: 16 }, 2);
+
+  // Tiga ukuran dalam satu slide
+  const T = H.tetap, ukuran = [];
+  if (T.isi.length) ukuran.push(['Capaian kegiatan', T.capaian / 100, T.terlaksana + ' terlaksana, ' + T.sebagian + ' sebagian, ' + T.belum + ' belum, dari ' + T.isi.length + ' kegiatan']);
+  if (U.masuk.a) ukuran.push(['Pendapatan masuk', U.masuk.r / U.masuk.a, rupiah(U.masuk.r) + ' dari rancangan ' + rupiah(U.masuk.a)]);
+  if (U.keluar.a) ukuran.push(['Belanja terpakai', U.keluar.r / U.keluar.a, rupiah(U.keluar.r) + ' dari rancangan ' + rupiah(U.keluar.a)]);
+  if (ukuran.length) {
+    const r = buat('Ringkasan pelayanan tahun ' + d.tahun, 'Dibandingkan dengan yang ditetapkan forum sebelumnya. Garis tegak menandai 100%.'), puncak = Math.max.apply(null, ukuran.map(function (x) { return x[1]; }).concat(1));
+    const lebar = L - 110, jarak = (dasar - r.y - 40) / ukuran.length;
+    let a = r.y + 30;
+    ukuran.forEach(function (x) {
+      r.h.tulis(x[0], X, a, { u: 16, tebal: true, warna: CAT.tinta });
+      r.h.kotak(X, a + 9, lebar / puncak, 22, CAT.latar, 4);
+      if (x[1] > 0) r.h.kotak(X, a + 9, Math.max(2, lebar * x[1] / puncak), 22, CAT.realisasi, 4);
+      r.h.garis(X + lebar / puncak, a + 4, X + lebar / puncak, a + 36, 1.4, '', CAT.jingga);
+      r.h.tulis(persenDari(x[1], 1), X + L, a + 30, { u: 30, tebal: true, rata: 'kanan', warna: CAT.malam });
+      r.h.tulis(x[2], X, a + 48, { u: 12.5, warna: CAT.redup });
+      a += jarak;
+    });
+  }
+
+  // Program
+  if (T.isi.length) {
+    const p = buat('Capaian program ' + persenLpj(T.capaian) + ' dari ' + T.isi.length + ' kegiatan yang ditetapkan', 'Capaian adalah rata-rata persentase pelaksanaan setiap kegiatan.'), baris = H.bidang.concat(T);
+    gambarCapaian(p.h, X, p.y, L, baris, { u: 12, tinggi: Math.min(50, (dasar - p.y - 22) / baris.length) });
+    H.bidang.filter(function (b) { return b.isi.length; }).forEach(function (b) {
+      const catatan = barisLpj(d, 'Bidang', String(b.no))[0];
+      tabel((b.no ? 'Bidang ' + ROMAWI[b.no - 1] : 'Kegiatan tanpa bidang') + ' mencapai ' + persenLpj(b.capaian), (b.no ? b.nama + '. ' : '') + (catatan && catatan.isi ? butirTeks(catatan.isi).join(' ') : b.program + ' program, ' + b.isi.length + ' kegiatan.'),
+        [['Kegiatan', 0.3], ['Pelaksanaan', 0.22], ['Capaian', 0.17], ['Keterangan dan tindak lanjut', 0.31]],
+        b.isi.map(function (x) { return [x.nama, waktuLpj(x.k) || 'Belum ditentukan', x.status + (x.status === SEBAGIAN ? ' ' + x.capaian + '%' : ''), [x.kendala || x.uraian, x.lanjut].filter(Boolean).join('\n') || '-']; }));
+    });
+  }
+  const lain = H.kebijakan.map(function (x) { return [x.nama, waktuLpj(x.k), x.status, [x.uraian, x.lanjut].filter(Boolean).join('\n') || '-']; }).concat(barisLpj(d, 'Kebijakan').map(function (b) { return [b.judul, '', b.kendala || '-', [b.isi, b.lanjut].filter(Boolean).join('\n') || '-']; }));
+  if (lain.length) tabel('Kebijakan pengurus di luar rencana', lain.length + ' kebijakan diambil karena kebutuhan pelayanan.', [['Kebijakan', 0.27], ['Waktu', 0.16], ['Dasar dan keadaan', 0.24], ['Hasil dan tindak lanjut', 0.33]], lain);
+  const rekom = barisLpj(d, 'Rekomendasi');
+  if (rekom.length) {
+    const jadi = rekom.filter(function (b) { return b.status === TERLAKSANA; }).length;
+    tabel(jadi + ' dari ' + rekom.length + ' rekomendasi forum sebelumnya sudah terlaksana', '', [['Rekomendasi', 0.45], ['Status', 0.18], ['Tindak lanjut', 0.37]], rekom.map(function (b, i) { return [(i + 1) + '. ' + b.isi, b.status || 'Belum dinilai', b.lanjut || '-']; }));
+  }
+
+  // Anggaran
+  if (H.ada) {
+    const dua = [U.masuk, U.keluar], judul = U.masuk.a || U.keluar.a ? 'Pendapatan masuk ' + persenDari(U.masuk.r, U.masuk.a) + ', belanja terpakai ' + persenDari(U.keluar.r, U.keluar.a) + ' dari rancangan' : 'Pendapatan dan belanja tahun ' + U.tahun;
+    const g = buat(judul, 'Anggaran tahun ' + U.tahun + ', dihitung sampai ' + tanggalResmi(U.sampai) + '.');
+    legendaUang(g.h, X, g.y + 8, 12);
+    let bawah = gambarUang(g.h, X, g.y + 20, L, dua, { u: 14, tinggi: 96, batang: 24 });
+    const beda = U.masuk.r - U.keluar.r;
+    g.h.tulis('Pendapatan dikurangi belanja', X, bawah + 34, { u: 14, warna: CAT.redup });
+    g.h.tulis((beda < 0 ? 'kurang ' : '') + rupiah(Math.abs(beda)), X, bawah + 62, { u: 24, tebal: true, warna: beda < 0 ? CAT.bahaya : CAT.malam });
+    if (U.bagianMasuk.length) uangPer('Pendapatan per bagian', 'Rancangan dan realisasi tahun ' + U.tahun + '.', U.bagianMasuk);
+    if (U.bagianKeluar.length) uangPer('Belanja per bagian', 'Rancangan dan realisasi tahun ' + U.tahun + '.', U.bagianKeluar);
+    if (U.bidang.length) uangPer('Belanja per bidang', 'Bagian dari belanja bidang (II.7) tahun ' + U.tahun + '.', U.bidang);
+    H.uang.forEach(function (u) {
+      if (u !== U && !u.masuk.r && !u.keluar.r) return;
+      tabel(u === U ? 'Rekapitulasi anggaran ' + u.tahun : 'Kas berjalan tahun ' + u.tahun, 'Angka dalam rupiah, sampai ' + tanggalResmi(u.sampai) + '. Selisih adalah realisasi dikurangi rancangan.',
+        [['Kode', 0.07], ['Uraian', 0.33], ['Rancangan', 0.17, 'kanan'], ['Realisasi', 0.17, 'kanan'], ['Selisih', 0.17, 'kanan'], ['%', 0.09, 'kanan']], rekapUang(u).filter(function (b) { return !b.judul; }).map(function (b) { return { isi: b.isi, tebal: b.jumlah }; }), 14);
+    });
+    const k = buat(S.terisi ? 'Saldo kas ' + rupiah(S.kas) + (S.selisih ? ', selisih ' + rupiah(Math.abs(S.selisih)) + ' dari buku' : ', sama dengan saldo buku') : 'Saldo buku ' + (S.buku < 0 ? 'kurang ' : '') + rupiah(Math.abs(S.buku)), 'Keadaan pada ' + tanggalResmi(S.sampai) + '.');
+    const A = H.uang[H.uang.length - 1], kolom = function (x, judul, isi) {
+      let a = k.y + 30;
+      k.h.tulis(judul, x, a, { u: 17, tebal: true, warna: CAT.malam });
+      isi.forEach(function (z, i) {
+        a += 42;
+        if (i === isi.length - 1) k.h.garis(x, a - 26, x + L * 0.45, a - 26, 1, '', CAT.tinta);
+        k.h.tulis(z[0], x, a, { u: 16, tebal: i === isi.length - 1, warna: CAT.tinta });
+        k.h.tulis(z[1], x + L * 0.45, a, { u: 18, tebal: i === isi.length - 1, rata: 'kanan', warna: CAT.tinta });
+      });
+      return a;
+    };
+    const kiri = kolom(X, 'Menurut buku', [['Penerimaan', rupiah(A.masuk.r)], ['Pengeluaran', '- ' + rupiah(A.keluar.r)], ['Saldo buku', (S.buku < 0 ? '-' : '') + rupiah(Math.abs(S.buku))]]);
+    if (S.terisi) kolom(X + L * 0.55, 'Uang yang ada', [['Uang tunai', rupiah(S.tunai)], ['Uang di bank', rupiah(S.bank)], ['Saldo kas', rupiah(S.kas)]]);
+    const ket = isiLpj(d, 'Kas', 'selisih');
+    if (S.terisi) paragrafPdf(k.h, S.selisih ? 'Selisih ' + (S.selisih > 0 ? 'lebih ' : 'kurang ') + rupiah(Math.abs(S.selisih)) + (ket ? ': ' + butirTeks(ket).join(' ') : '. Penjelasannya belum diisi.') : 'Tidak ada selisih antara buku dan uang yang ada.', X, kiri + 52, L, { u: 15, warna: S.selisih ? CAT.bahaya : CAT.redup }, 4);
+  }
+  const opini = isiLpj(d, 'Verifikasi', 'opini');
+  if (opini) butir('Hasil Tim Verifikasi: ' + opini.toLowerCase(), [isiLpj(d, 'Verifikasi', 'sk'), isoLpj(isiLpj(d, 'Verifikasi', 'tanggal')) && 'diperiksa ' + tanggalResmi(isoLpj(isiLpj(d, 'Verifikasi', 'tanggal')))].filter(Boolean).join(', '), butirTeks(isiLpj(d, 'Verifikasi', 'temuan')).concat(butirTeks(isiLpj(d, 'Verifikasi', 'saran'))).concat(isiLpj(d, 'Verifikasi', 'temuan') || isiLpj(d, 'Verifikasi', 'saran') ? [] : 'Laporan keuangan sudah diperiksa.'));
+
+  // Keanggotaan
+  const o = d.anggota, baris = function (nama, a, pengurus) { return [nama, a.terdaftar, a.l, a.p, a.aktif, pengurus]; }, cabangnya = d.cabang ? 'Pengurus cabang ' + o[0].pengurus + ' orang.' : '';
+  tabel(o[0].terdaftar + ' anggota terdaftar di ' + d.unit, ['Menurut data anggota di aplikasi hari ini.', cabangnya, o[0].menunggu ? o[0].menunggu + ' pendaftar baru belum diterima.' : ''].filter(Boolean).join(' '), [['Ranting', 0.35], ['Terdaftar', 0.13, 'kanan'], ['Laki-laki', 0.13, 'kanan'], ['Perempuan', 0.13, 'kanan'], ['Aktif', 0.11, 'kanan'], ['Pengurus ranting', 0.15, 'kanan']],
+    d.cabang ? o.slice(1).map(function (a) { return baris(a.nama, a, a.pengurus); }).concat([{ tebal: true, isi: baris('Semua ranting', o[0], o.slice(1).reduce(function (n, a) { return n + a.pengurus; }, 0)) }]) : [baris(d.unit, o[0], o[0].pengurus)], 18);
+
+  // Analisa dan arah
+  const isu = d.aturan.isu.map(function (i) { return barisLpj(d, 'Isu', i[0])[0]; }).filter(function (b) { return b && b.status; });
+  if (isu.length) tabel('Isu pelayanan: ' + isu.filter(function (b) { return /^Sudah/.test(b.status); }).length + ' dari ' + isu.length + ' sudah teratasi', '', [['Isu', 0.36], ['Keadaan', 0.2], ['Keterangan', 0.44]], isu.map(function (b) { return [b.judul, b.status, b.isi || '-']; }));
+  const analisa = ['kekuatan', 'kelemahan', 'peluang', 'tantangan'].map(function (k) { return [k.charAt(0).toUpperCase() + k.slice(1), butirTeks(isiLpj(d, 'Analisa', k))]; });
+  if (analisa.some(function (a) { return a[1].length; })) {
+    const n = buat('Yang menopang dan yang menghambat pelayanan'), lebar = (L - 36) / 2, tinggi = (dasar - n.y) / 2, butuh = function (t, u) { return barisTeks(t, lebar - 14, u).length * u * 1.3 + u * 0.4; };
+    let u = 16;
+    while (u > 11 && analisa.some(function (a) { return a[1].reduce(function (j, t) { return j + butuh(t, u); }, 34) > tinggi - 6; })) u--;
+    analisa.forEach(function (a, i) {
+      const x = X + i % 2 * (lebar + 36), atas = n.y + Math.floor(i / 2) * tinggi;
+      let b = atas + 28 + u, muat = 0;
+      n.h.garis(x, atas + 2, x + lebar, atas + 2, 1.2, '', i % 2 ? CAT.jingga : CAT.realisasi);
+      n.h.tulis(a[0], x, atas + 21, { u: 15, tebal: true, warna: CAT.malam });
+      a[1].forEach(function (t) {
+        if (b - u + butuh(t, u) > atas + tinggi - 4) return;
+        muat++;
+        n.h.bulat(x + 3, b - u * 0.33, 2.2, CAT.redup);
+        b = paragrafPdf(n.h, t, x + 14, b, lebar - 14, { u: u, warna: CAT.tinta, jarak: u * 1.3 }) + u * 0.4;
+      });
+      if (muat < a[1].length) n.h.tulis('dan ' + (a[1].length - muat) + ' lagi di naskah LPJ', x + lebar, atas + 21, { u: 10, rata: 'kanan', warna: CAT.redup });
+    });
+  }
+  const arah = butirTeks(isiLpj(d, 'Arah', 'prioritas')), rancang = [];
+  if (arah.length) butir('Arah kebijakan tahun ' + (d.tahun + 1), 'Diusulkan pengurus untuk ditetapkan ' + forum + '.', arah);
+  if (d.depan.kegiatan.length) rancang.push(d.depan.kegiatan.length + ' kegiatan sudah dirancang untuk tahun ' + d.depan.tahun + '.');
+  [['I', 'Rancangan pendapatan '], ['II', 'Rancangan belanja ']].forEach(function (x) { const n = jumlahKode(d.depan.jumlah, x[0]); if (n) rancang.push(x[1] + d.depan.tahun + ' sebesar ' + rupiah(n) + '.'); });
+  butirTeks(isiLpj(d, 'Usulan', 'rekomendasi')).forEach(function (t) { rancang.push('Usulan rekomendasi: ' + t); });
+  if (rancang.length) butir('Yang diusulkan untuk dibahas forum', '', rancang);
+
+  const p = gelap();
+  logoPdf(p, 700, 237, 5.4);
+  y = paragrafPdf(p, 'Kamu adalah garam dan terang dunia', X, 200, 420, { u: 34, tebal: true, warna: CAT.putih, jarak: 41 });
+  paragrafPdf(p, 'Terima kasih. Pengurus ' + d.unit + ' menunggu tanggapan forum.', X, y + 10, 400, { u: 15, warna: CAT.putih, jarak: 21 });
+  slide.forEach(function (h, i) { if (h.nomor) h.tulis((i + 1) + ' dari ' + slide.length, X + L, KERTAS_SLIDE.t - 18, { u: 9, rata: 'kanan', warna: CAT.redup }); });
+  return slide;
+}
+
+/** Slide memenuhi layar. Digerakkan dengan tombol panah, sentuhan, atau tombolnya; di HP yang tegak gambarnya direbahkan. */
+function bukaPresentasi(slide, judul) {
+  const isi = document.getElementById('isi'), asal = document.activeElement, tegak = matchMedia('(orientation: portrait) and (max-width: 40rem)');
+  const panggung = el('div', { kelas: 'panggung' }), nomor = el('span', { kelas: 'angka', role: 'status' });
+  let i = 0, dari = null, jeda = 0;
+  const ke = function (n) {
+    i = Math.max(0, Math.min(slide.length - 1, n));
+    ganti(panggung, [gambarHalaman(slide[i], 'Slide ' + (i + 1) + ': ' + slide[i].bentuk.filter(function (b) { return b[0] === 'tulis'; }).map(function (b) { return b[1]; }).join(' '))]);
+    nomor.textContent = (i + 1) + ' / ' + slide.length;
+    // Tombol yang baru dimatikan melepaskan fokusnya, lalu panah di keyboard tidak sampai ke sini lagi.
+    if (document.activeElement === (i ? maju : mundur) && (!i || i === slide.length - 1)) layar.focus();
+    mundur.disabled = !i;
+    maju.disabled = i === slide.length - 1;
+  };
+  const tombol = function (label, klik) { return el('button', { type: 'button', klik: klik }, label); };
+  const mundur = tombol('Sebelumnya', function () { ke(i - 1); }), maju = tombol('Berikutnya', function () { ke(i + 1); });
+  const tutup = function () {
+    clearTimeout(jeda);
+    removeEventListener('popstate', tutup);
+    if (document.fullscreenElement) document.exitFullscreen().catch(function () { });
+    layar.remove();
+    isi.inert = false;
+    if (asal && asal.focus) asal.focus();
+  };
+  const penuh = tombol('Layar penuh', function () {
+    if (document.fullscreenElement) return document.exitFullscreen();
+    layar.requestFullscreen().then(function () { return screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); }).catch(function () { /* laptop dan iPhone tidak mengunci arah layarnya */ });
+  });
+  const layar = el('div', { kelas: 'presentasi', role: 'dialog', 'aria-modal': 'true', 'aria-label': judul, tabIndex: -1 }, panggung, el('div', { kelas: 'kendali' }, mundur, nomor, maju, document.fullscreenEnabled ? penuh : '', tombol('Tutup', tutup)));
+  // Di layar penuh tombolnya menghilang kalau tidak dipakai, supaya tidak menutupi slide waktu diproyeksikan.
+  const bangun = function () { layar.classList.remove('diam'); clearTimeout(jeda); if (document.fullscreenElement) jeda = setTimeout(function () { layar.classList.add('diam'); }, 2500); };
+  ['pointermove', 'pointerdown', 'focusin'].forEach(function (n) { layar.addEventListener(n, bangun); });
+  layar.addEventListener('fullscreenchange', function () { penuh.textContent = document.fullscreenElement ? 'Keluar layar penuh' : 'Layar penuh'; bangun(); });
+  layar.addEventListener('keydown', function (e) {
+    const n = { ArrowRight: i + 1, ArrowDown: i + 1, PageDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, PageUp: i - 1, Home: 0, End: slide.length - 1, ' ': e.target === layar ? i + 1 : undefined }[e.key];
+    if (e.key === 'Escape') return tutup();
+    if (n === undefined) return;
+    e.preventDefault();
+    ke(n);
+  });
+  panggung.addEventListener('pointerdown', function (e) { dari = [e.clientX, e.clientY]; });
+  panggung.addEventListener('pointerup', function (e) {
+    if (!dari) return;
+    const geser = tegak.matches ? e.clientY - dari[1] : e.clientX - dari[0], kotak = panggung.getBoundingClientRect(), letak = tegak.matches ? (e.clientY - kotak.top) / kotak.height : (e.clientX - kotak.left) / kotak.width;
+    dari = null;
+    ke(Math.abs(geser) > 40 ? i + (geser < 0 ? 1 : -1) : i + (letak < 0.3 ? -1 : 1));
+  });
+  addEventListener('popstate', tutup);
+  isi.inert = true;
+  document.body.append(layar);
+  ke(0);
+  layar.focus();
+}
+
+/* ---------- LPJ: halaman ringkasan ---------- */
+
+/** LPJ jenjang pemilik akun. Pengurus cabang juga membaca milik ranting; pengurus ranting membaca milik cabang setelah dinyatakan siap. */
+function tabLpj() {
+  const wadah = el('div', {}), hasil = dipilih.hasilLpj;
+  const muat = function (isi, d) { ganti(wadah, [d ? el('div', { kelas: 'tumpuk muatan' }, isiLembarLpj(d, muat)) : muatKe('lpj', isi, function (x) { return isiLembarLpj(x, muat); })]); };
+  dipilih.hasilLpj = null;
+  muat({ tahun: dipilih.tahunLpj, unit: dipilih.unitLpj }, hasil);
+  return [el('div', { kelas: 'bagian' }, el('h1', {}, 'Lembar LPJ'), kotakTeks('Laporan pertanggungjawaban untuk ' + (data.pengurus.semua ? 'Konferensi Cabang atau MPPC' : 'Rapat Ranting atau RKR') + '. Program, kegiatan, dan uangnya sudah terisi dari catatan di aplikasi. Hanya pengurus yang melihat halaman ini.')), wadah];
+}
+
+function isiLembarLpj(d, muat) {
+  dipilih.tahunLpj = String(d.tahun);
+  dipilih.unitLpj = d.unit;
+  const H = hitunganLpj(d), tahunnya = [];
+  for (let t = TAHUN_ANGGARAN_AWAL; t <= d.sampai; t++) tahunnya.push(String(t));
+  const tahun = isian('Tahun LPJ', { pilihan: tahunnya, value: String(d.tahun), required: true }), unit = isian('LPJ milik', { pilihan: d.daftar, value: d.unit, required: true });
+  [tahun, unit].forEach(function (x) { x.input.querySelector('option').remove(); x.input.addEventListener('change', function () { muat({ tahun: tahun.input.value, unit: unit.input.value }); }); });
+  return [el('div', { kelas: 'grid' }, d.daftar.length > 1 ? unit : '', tahun), hasilLpj(d, H), d.milik ? kesiapanLpj(d, H) : keadaanLpj(d), ringkasProgram(d, H), ringkasUang(d, H), ringkasSaldo(d, H)];
+}
+
+/** Presentasi dan file yang bisa diunduh. Semuanya dibuat di HP ini dari angka yang sama. */
+function hasilLpj(d, H) {
+  const galat = el('p', { kelas: 'galat', role: 'alert', hidden: true }), nama = d.unit + ' ' + d.tahun;
+  return el('section', { kelas: 'panel tumpuk hasil-lpj' },
+    el('div', {}, el('h2', {}, 'Untuk dibawa ke forum'), el('p', { kelas: 'redup' }, 'Bagian yang belum diisi dilewati di presentasi dan diberi titik-titik di naskahnya.')),
+    el('div', { kelas: 'baris' }, el('button', { kelas: 'tombol', type: 'button', klik: function () { bukaPresentasi(slideLpj(d, H), 'Presentasi LPJ ' + nama); } }, 'Mulai presentasi'),
+      tombolPdf('Unduh naskah LPJ', galat, function () { return { nama: 'LPJ ' + nama, isi: pdfLpj(d, H) }; }),
+      tombolPdf('Unduh laporan keuangan', galat, function () { return { nama: 'LPJ keuangan ' + nama, isi: pdfLpjKeuangan(d, H) }; }),
+      tombolPdf('Unduh slide', galat, function () { return { nama: 'Slide LPJ ' + nama, isi: susunPdf(slideLpj(d, H), 'Slide LPJ ' + nama) }; })), galat);
+}
+
+function keadaanLpj(d) {
+  return el('p', { kelas: 'redup' }, 'LPJ ini diisi pengurus ' + d.unit + '. ' + (isiLpj(d, 'Forum', 'keadaan') === LPJ_SIAP ? 'Sudah dinyatakan siap dibaca.' : 'Masih disusun, jadi isinya bisa berubah.'));
+}
+
+/** [bagian, judul, keterangan, lengkap, boleh diisi pemilik akun, boleh kosong] untuk setiap bagian. */
+function bagianLpj(d, H) {
+  const ada = function (bagian, kunci) { return kunci.filter(function (k) { return isiLpj(d, bagian, k); }).length; }, n = function (bagian) { return barisLpj(d, bagian).length; };
+  const kurang = H.kegiatan.filter(function (x) { return x.status !== TERLAKSANA && !x.kendala; }).length, bidang = H.bidang.filter(function (b) { return b.no && b.isi.length; }), nilai = bidang.filter(function (b) { const r = barisLpj(d, 'Bidang', String(b.no))[0]; return r && r.isi; }).length;
+  const isu = barisLpj(d, 'Isu').filter(function (b) { return b.status; }).length, banyakIsu = d.aturan.isu.length - 1, analisa = ada('Analisa', ['kekuatan', 'kelemahan', 'peluang', 'tantangan']), arah = butirTeks(isiLpj(d, 'Arah', 'prioritas')).length;
+  const ket = {
+    Forum: [namaForum(d) + (tanggalForum(d) ? ', ' + tanggalForum(d) : '. Tanggal, tempat, tema, dan nama yang menandatangani'), !!(isiLpj(d, 'Forum', 'jenis') && tanggalForum(d) && pejabatLpj(d, 'ketua') && pejabatLpj(d, 'sekretaris'))],
+    Kegiatan: [H.kegiatan.length ? H.kegiatan.length + ' kegiatan. ' + (kurang ? kurang + ' belum terlaksana penuh dan belum ada kendalanya' : 'Semua keterangannya lengkap') : 'Belum ada kegiatan tahun ' + d.tahun, !!H.kegiatan.length && !kurang],
+    Bidang: [bidang.length ? nilai + ' dari ' + bidang.length + ' bidang sudah dinilai' : 'Belum ada kegiatan yang dinilai', !!bidang.length && nilai >= bidang.length],
+    Kebijakan: [n('Kebijakan') ? n('Kebijakan') + ' kebijakan' : 'Tindakan pengurus yang tidak ada di program', !!n('Kebijakan')],
+    Rekomendasi: [n('Rekomendasi') ? n('Rekomendasi') + ' rekomendasi' : 'Rekomendasi forum lalu dan pelaksanaannya', !!n('Rekomendasi')],
+    Kas: [H.saldo.terisi ? 'Saldo kas ' + rupiah(H.saldo.kas) + (H.saldo.selisih ? ', selisih ' + rupiah(Math.abs(H.saldo.selisih)) : ', sesuai dengan buku') : 'Uang tunai, uang di bank, dan tanggal penutupannya', !!(H.saldo.terisi && isiLpj(d, 'Kas', 'tutup'))],
+    Verifikasi: [isiLpj(d, 'Verifikasi', 'opini') || 'Diisi setelah Tim Verifikasi selesai memeriksa', !!isiLpj(d, 'Verifikasi', 'opini')],
+    Isu: [isu ? isu + ' isu sudah dinilai' : 'Enam isu, pilih sudah atau belum teratasi', isu >= banyakIsu],
+    Analisa: [analisa ? analisa + ' dari 4 terisi' : 'Bacaan pengurus atas pelayanan tahun ini', analisa === 4],
+    Arah: [arah ? arah + ' prioritas' : 'Dua sampai empat prioritas untuk tahun ' + (d.tahun + 1), !!arah],
+    Usulan: [ada('Usulan', ['rekomendasi', 'pesan', 'terima']) ? 'Sudah diisi' : 'Bahan untuk komisi umum', !!ada('Usulan', ['rekomendasi', 'pesan', 'terima'])],
+    Pengantar: [ada('Pengantar', ['pengantar', 'latar']) ? 'Memakai tulisan pengurus' : 'Memakai teks baku kalau tidak diisi', !!ada('Pengantar', ['pengantar', 'latar', 'organisasi'])]
+  };
+  return BAGIAN_LPJ.map(function (b) {
+    const boleh = b[0] === 'Kegiatan' ? H.kegiatan.some(function (x) { return x.k.boleh; }) : b[0] === 'Bidang' ? !!d.boleh.bidang.length : b[0] === 'Kas' ? d.boleh.uang : d.boleh.umum;
+    return [b[0], b[1], ket[b[0]][0] + '.', ket[b[0]][1], boleh, !!b[2]];
+  });
+}
+
+function bukaIsiLpj(d, bagian) { dipilih.lpj = { d: d, bagian: bagian }; bukaTab('isi-lpj'); }
+
+/** Daftar bagian yang diisi, dengan yang belum lengkap ditandai. */
+function kesiapanLpj(d, H) {
+  const semua = bagianLpj(d, H), wajib = semua.filter(function (b) { return !b[5]; }), siap = wajib.filter(function (b) { return b[3]; }).length, lanjut = wajib.filter(function (b) { return !b[3] && b[4]; })[0];
+  return el('section', { kelas: 'bagian' },
+    el('div', {}, el('h2', {}, siap === wajib.length ? 'Semua bagian lengkap' : siap + ' dari ' + wajib.length + ' bagian lengkap'),
+      el('p', { kelas: 'redup' }, 'Boleh diisi bertahap, oleh beberapa pengurus, dan diubah lagi. Yang tersimpan langsung masuk ke presentasi dan naskahnya.')),
+    lanjut ? el('div', {}, el('button', { kelas: 'tombol', type: 'button', klik: function () { bukaIsiLpj(d, lanjut[0]); } }, 'Lanjut mengisi: ' + lanjut[1].toLowerCase())) : '',
+    el('ol', { kelas: 'daftar isi-lpj' }, semua.map(function (b) {
+      return el('li', {}, el('div', { kelas: 'isi' }, el('div', {}, b[1]), el('div', {}, b[2]), b[3] ? el('div', { kelas: 'lengkap' }, 'Lengkap') : el('div', { kelas: b[5] ? '' : 'tanda' }, b[5] ? 'Boleh kosong' : 'Belum lengkap')),
+        b[4] ? el('button', { kelas: 'tombol polos', type: 'button', 'aria-label': (b[3] ? 'Ubah ' : 'Isi ') + b[1], klik: function () { bukaIsiLpj(d, b[0]); } }, b[3] ? 'Ubah' : 'Isi') : '');
+    })),
+    semua.every(function (b) { return b[4]; }) ? '' : el('p', { kelas: 'redup' }, 'Bagian tanpa tombol diisi ketua atau sekretaris ' + d.unit + '. Kas juga diisi bendahara, dan kegiatan diisi pengurus bidangnya.'));
+}
+
+function ringkasProgram(d, H) {
+  const T = H.tetap;
+  if (!T.isi.length) return el('p', { kelas: 'redup' }, 'Belum ada kegiatan ' + d.unit + ' untuk tahun ' + d.tahun + '.');
+  return el('section', { kelas: 'panel tumpuk' }, el('div', {}, el('h2', {}, 'Capaian program ' + persenLpj(T.capaian)), el('p', { kelas: 'redup' }, 'Rata-rata pelaksanaan ' + T.isi.length + ' kegiatan yang ditetapkan forum' + (H.kebijakan.length ? '. ' + H.kebijakan.length + ' kegiatan di luar rencana dilaporkan sendiri.' : '.'))),
+    el('ul', { kelas: 'per-bagian lepas' }, H.bidang.filter(function (b) { return b.isi.length; }).map(function (b) {
+      return el('li', {}, el('span', {}, b.nama), el('strong', {}, persenLpj(b.capaian)), el('div', { kelas: 'batang', 'aria-hidden': 'true' }, el('span', { kelas: 'capai', style: 'width:' + b.capaian + '%' })),
+        el('small', {}, b.isi.length + ' kegiatan: ' + b.terlaksana + ' terlaksana, ' + b.sebagian + ' sebagian, ' + b.belum + ' belum'));
+    })));
+}
+
+/** Rancangan, realisasi, dan selisihnya sebagai batang berpasangan, lalu tabel rekapitulasinya. */
+function ringkasUang(d, H) {
+  const U = H.uang[0], keAnggaran = d.milik ? el('div', {}, el('button', { kelas: 'tombol polos', type: 'button', klik: function () { dipilih.unit = d.unit; dipilih.tahunAnggaran = String(d.tahun); dipilih.bagianAnggaran = 'realisasi'; dipilih.hasilAnggaran = null; bukaTab('anggaran'); } }, 'Buka Anggaran')) : '';
+  if (!H.ada) return el('section', { kelas: 'panel' }, el('h2', {}, 'Rancangan dan realisasi anggaran'), el('p', {}, 'Belum ada anggaran dan catatan kas ' + d.unit + ' di tahun ' + d.tahun + '.'),
+    keAnggaran);
+  const banding = function (baris) {
+    const besar = Math.max.apply(null, baris.map(function (b) { return Math.max(b.a, b.r); }).concat(1));
+    return el('ul', { kelas: 'banding-uang' }, baris.map(function (b) {
+      const s = selisihUang(b), batang = function (n, kelas, apa) { return el('div', { kelas: 'sebatang' }, el('span', { kelas: kelas, style: 'width:' + Math.max(n ? 0.6 : 0, n / besar * 62) + '%', 'aria-hidden': 'true' }), el('span', {}, el('span', { kelas: 'hanya-baca' }, apa + ' '), rupiah(n))); };
+      return el('li', {}, el('div', { kelas: 'nama' }, el('strong', {}, b.nama), b.a ? el('strong', { kelas: 'angka' }, persenDari(b.r, b.a)) : ''), b.a ? batang(b.a, 'rancangan', 'Rancangan') : '', batang(b.r, 'realisasi', 'Realisasi'),
+        el('small', { kelas: s.buruk ? 'lebih' : '' }, s.kata));
+    }));
+  };
+  const pilih = [['bagianMasuk', 'Pendapatan'], ['bagianKeluar', 'Belanja'], ['bidang', 'Belanja bidang']].filter(function (p) { return U[p[0]].length; }), rinci = el('div', {});
+  const ruas = pilih.map(function (p) { return el('button', { type: 'button', klik: function () { buka(p[0]); } }, p[1]); });
+  const buka = function (k) { pilih.forEach(function (p, i) { ruas[i].setAttribute('aria-pressed', String(p[0] === k)); }); ganti(rinci, [banding(U[k])]); };
+  if (pilih.length) buka(pilih[0][0]);
+  return el('section', { kelas: 'panel tumpuk' }, el('div', {}, el('h2', {}, 'Rancangan dan realisasi anggaran'), el('p', { kelas: 'redup' }, 'Tahun ' + U.tahun + ', dihitung sampai ' + tanggalResmi(U.sampai) + '.')),
+    U.masuk.a || U.keluar.a ? '' : el('div', { kelas: 'kabar tumpuk' }, el('p', {}, 'Rancangan anggaran ' + U.tahun + ' belum diisi, jadi persentase dan selisihnya belum bisa dihitung.' + (d.milik ? ' Bendahara, ketua, atau sekretaris mengisinya di halaman Anggaran.' : '')), keAnggaran),
+    el('div', { kelas: 'legenda-uang', 'aria-hidden': 'true' }, el('span', { kelas: 'rancangan' }), 'Rancangan', el('span', { kelas: 'realisasi' }), 'Realisasi'),
+    banding([U.masuk, U.keluar]), el('h3', {}, 'Per bagian'), el('div', { kelas: 'ruas', role: 'group', 'aria-label': 'Pilih bagian anggaran' }, ruas), rinci,
+    H.uang.filter(function (u) { return u === U || u.masuk.r || u.keluar.r; }).map(tabelRekapLpj));
+}
+
+function tabelRekapLpj(u) {
+  return el('details', { kelas: 'lipat', open: true }, el('summary', {}, 'Rekapitulasi ' + u.tahun), el('table', { kelas: 'anggaran rekap-uang', role: 'table' },
+    el('thead', {}, el('tr', { role: 'row' }, ['Uraian', 'Rancangan', 'Realisasi', 'Selisih', '%'].map(function (t) { return el('th', { scope: 'col', role: 'columnheader' }, t); }))),
+    el('tbody', {}, rekapUang(u).filter(function (b) { return !b.judul; }).map(function (b) {
+      return el('tr', { kelas: b.jumlah ? 'kelompok' : '', role: 'row' }, el('th', { scope: 'row', role: 'rowheader' }, b.isi[0] ? el('small', {}, b.isi[0]) : '', b.jumlah ? b.isi[1].charAt(0) + b.isi[1].slice(1).toLowerCase() : b.isi[1]), b.isi.slice(2).map(function (t) { return el('td', { role: 'cell' }, t); }));
+    }))), el('p', { kelas: 'redup' }, 'Angka dalam rupiah. Selisih adalah realisasi dikurangi rancangan.'));
+}
+
+function ringkasSaldo(d, H) {
+  const S = H.saldo;
+  if (!H.ada && !S.terisi) return '';
+  const uang = function (n) { return (n < 0 ? 'kurang ' : '') + rupiah(Math.abs(n)); };
+  return el('section', { kelas: 'panel tumpuk' }, el('h2', {}, 'Saldo per ' + tanggalResmi(S.sampai)),
+    el('dl', {}, [['Saldo menurut buku', uang(S.buku)]].concat(S.terisi ? [['Uang tunai', rupiah(S.tunai)], ['Uang di bank', rupiah(S.bank)], ['Saldo kas', rupiah(S.kas)], ['Selisih', S.selisih ? (S.selisih > 0 ? 'lebih ' : 'kurang ') + rupiah(Math.abs(S.selisih)) : 'Tidak ada']] : []).map(function (f) { return el('div', {}, el('dt', {}, f[0]), el('dd', { kelas: 'angka' }, f[1])); })),
+    S.terisi ? '' : el('p', { kelas: 'redup' }, 'Uang tunai dan bank belum diisi di bagian Kas, jadi belum bisa dibandingkan.'));
+}
+
+/* ---------- LPJ: mengisi ---------- */
+
+/** Kotak beberapa baris dengan pilihan kalimat di atasnya. Setiap kalimat yang dipilih menjadi satu baris. */
+function isianKalimat(label, nilai, contoh, bantuan, o) {
+  const tulis = isian(label, Object.assign({ rows: contoh ? 3 : 5, maxLength: 3000, value: nilai || '' }, o), bantuan);
+  if (!contoh) return tulis;
+  const pilih = isian('Pilih kalimat untuk ' + label.toLowerCase(), { pilihan: contoh, kosong: 'Pilih kalimat, atau tulis sendiri' });
+  pilih.input.addEventListener('change', function () {
+    const t = pilih.input.value, lama = tulis.input.value.replace(/\s+$/, '');
+    if (t && butirTeks(lama).indexOf(t) < 0) tulis.input.value = (lama ? lama + '\n' : '') + t;
+    pilih.input.value = '';
+    tulis.input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  pilih.querySelector('label').classList.add('hanya-baca');
+  tulis.insertBefore(pilih, tulis.input);
+  tulis.classList.add('kalimat');
+  return tulis;
+}
+
+function simpanLpj(d, isi) { return panggil('simpanLpj', Object.assign({ token: sesi.kini.token, tahun: String(d.tahun) }, isi)); }
+
+/** Setelah tersimpan, kembali ke lembarnya dengan angka yang baru. */
+function lpjTersimpan(h, pesan) { dipilih.hasilLpj = h; lupakanHalaman(['lpj']); bukaTab('lpj', pesan); }
+
+function tabIsiLpj() {
+  const d = dipilih.lpj.d, bagian = dipilih.lpj.bagian, judul = BAGIAN_LPJ.filter(function (b) { return b[0] === bagian; })[0][1];
+  const isi = d.aturan.isian[bagian] ? formulirLpj(d, bagian, judul) : barisIsianLpj(d, bagian);
+  return [el('div', { kelas: 'bagian' }, el('h1', {}, judul), kotakTeks(PENJELASAN_LPJ[bagian] + ' LPJ ' + d.unit + ' tahun ' + d.tahun + '.'))].concat(isi);
+}
+
+const PENJELASAN_LPJ = {
+  Forum: 'Tertulis di sampul, slide pertama, dan halaman tanda tangan.', Kegiatan: 'Status dan capaiannya sudah dihitung dari catatan pelaksanaan. Perbaiki yang keliru, dan tulis kendala kegiatan yang belum terlaksana.',
+  Bidang: 'Penilaian singkat atas kerja setiap bidang.', Kebijakan: 'Keputusan atau tindakan pengurus yang tidak ada di program tetapi perlu dipertanggungjawabkan. Kegiatan di luar rencana sudah masuk sendiri.',
+  Rekomendasi: 'Rekomendasi yang diberikan forum sebelumnya, dan sejauh mana dilaksanakan.', Kas: 'Uang yang benar-benar ada, untuk dibandingkan dengan saldo buku.', Verifikasi: 'Hasil pemeriksaan keuangan oleh Tim Verifikasi yang dibentuk forum.',
+  Isu: 'Keadaan pelayanan yang selalu ditanyakan forum.', Analisa: 'Satu hal satu baris. Pilih kalimatnya, lalu ubah supaya sesuai dengan keadaan di sini.', Arah: 'Yang diusulkan menjadi perhatian utama tahun berikutnya.',
+  Usulan: 'Bahan untuk komisi umum. Satu hal satu baris.', Pengantar: 'Kosongkan kalau teks bakunya sudah cukup.'
+};
+
+/** Formulir satu bagian yang isiannya tunggal. Jenis isiannya ditentukan server, lihat ISIAN_LPJ di Laporan.gs. */
+function formulirLpj(d, bagian, judul) {
+  const aturan = d.aturan.isian[bagian], kunci = kunciBaru(), medan = {}, H = hitunganLpj(d);
+  Object.keys(aturan).forEach(function (k) { medan[k] = medanLpj(d, bagian, k, aturan[k]); });
+  const hitungan = bagian === 'Kas' ? hitungKasLpj(d, H, medan) : '';
+  const isi = Object.keys(aturan).filter(function (k) { return medan[k]; }).map(function (k) { return medan[k]; });
+  return [formulir('Simpan', function () {
+    const kirim = {};
+    Object.keys(aturan).forEach(function (k) { if (medan[k]) kirim[k] = medan[k].nilai ? medan[k].nilai() : medan[k].input.value; });
+    return simpanLpj(d, { bagian: bagian, isi: kirim, versi: d.versi[bagian], kunci: kunci }).then(function (h) { lpjTersimpan(h, judul + ' sudah disimpan.'); });
+  }, isi.concat(hitungan), el('button', { kelas: 'tombol polos', type: 'button', klik: function () { balik('lpj'); } }, 'Batal'))];
+}
+
+/** Satu isian menurut jenisnya. Yang belum pernah diisi sudah memuat usulan dari data yang ada. */
+function medanLpj(d, bagian, k, a) {
+  const label = a[0], jenis = a[1], ada = isiLpj(d, bagian, k), tahun = d.tahun, lama = d.cabang ? 3 : 2;
+  if (bagian === 'Forum' && k === 'keadaan' && !d.cabang) return null;   // hanya LPJ cabang yang dibaca jenjang lain
+  if (jenis === 'pilihan') {
+    return isian(label, { pilihan: a[2], value: ada || (k === 'keadaan' ? a[2][0] : '') }, k === 'keadaan' ? 'Setelah "' + LPJ_SIAP + '", pengurus ranting bisa membuka LPJ ini. PO VI meminta laporan cabang diterima ranting dua minggu sebelum forumnya.' : undefined);
+  }
+  if (jenis === 'urutan') { const n = []; for (let i = 1; i <= 60; i++) n.push([String(i), romawi(i)]); return isian(label, { pilihan: n, value: ada, kosong: 'Tidak disebut' }); }
+  if (jenis === 'tanggal') return isian(label, { type: 'date', value: isoLpj(ada), min: (k === 'lalu' ? tahun - 3 : tahun) + '-01-01', max: k === 'tutup' || k === 'lalu' ? iso(new Date()) : (tahun + 2) + '-12-31' }, k === 'tutup' ? 'Uang dihitung sampai tanggal ini. Kosong berarti sampai hari ini.' : undefined);
+  if (jenis === 'rupiah') { const m = isianRupiah(label + ' (Rp)', ada ? +ada.replace(/\D/g, '') : undefined); m.nilai = m.angka; return m; }
+  if (jenis === 'pecahan') return pecahanLpj(d, label, ada);
+  if (jenis === 'nama') {
+    const tim = bagian === 'Verifikasi', calon = tim ? data.anggota.map(function (o) { return o.nama; }).sort() : d.calon.map(function (c) { return c[0]; });
+    return pilihTulis(label, calon.filter(function (n, i, s) { return s.indexOf(n) === i; }), ada || (tim ? '' : d.pejabat[k] || ''), { kosong: 'Belum ditentukan', maxLength: 100 });
+  }
+  if (jenis === 'panjang') {
+    const baku = bakuLpj(d, k), m = isianKalimat(label, ada, KALIMAT_LPJ[k === 'prioritas' ? 'arah' : bagian === 'Usulan' && k === 'rekomendasi' ? 'arah' : k], undefined, baku ? { rows: 8 } : undefined);
+    if (baku) {
+      m.input.placeholder = baku;
+      m.append(el('button', { kelas: 'taut', type: 'button', klik: function () { m.input.value = baku; m.input.focus(); m.input.setSelectionRange(0, 0); m.input.scrollTop = 0; } }, 'Pakai teks baku, lalu ubah'));
+    }
+    return m;
+  }
+  if (k === 'periode') { const p = []; for (let s = tahun - lama; s <= tahun; s++) p.push(s + ' sampai ' + (s + lama)); return pilihTulis(label, p, ada, { kosong: 'Belum ditentukan' }); }
+  if (k === 'kota') return pilihTulis(label, ['Ambon'], ada || 'Ambon', { maxLength: 60 });
+  return isian(label, { type: 'text', autocomplete: 'off', maxLength: 200, value: ada }, k === 'jemaat' ? 'Misalnya: Jemaat GPM Bethel, Sektor Zaitun.' : undefined);
+}
+
+/** Uang tunai dihitung dari banyaknya lembar dan keping, untuk register penutupan kas. */
+function pecahanLpj(d, label, ada) {
+  const punya = {};
+  ada.split(',').forEach(function (x) { const m = /(\d+)\s*x\s*(\d+)/.exec(x); if (m) punya[m[1]] = m[2]; });
+  const kotak = d.aturan.pecahan.map(function (p) { const m = isian(rupiah(p), { type: 'text', inputMode: 'numeric', autocomplete: 'off', maxLength: 5, value: punya[p] || '' }); m.pecahan = p; return m; });
+  const w = el('details', { kelas: 'lipat', open: !!ada }, el('summary', {}, 'Hitung dari lembar dan keping uangnya'), el('p', { kelas: 'redup' }, 'Tulis banyaknya. Jumlahnya langsung masuk ke Uang tunai, dan rinciannya tercetak di register penutupan kas.'), el('div', { kelas: 'pecahan' }, kotak));
+  w.jumlah = function () { return kotak.reduce(function (n, m) { return n + m.pecahan * (+m.input.value.replace(/\D/g, '') || 0); }, 0); };
+  w.nilai = function () { return kotak.map(function (m) { return [m.pecahan, +m.input.value.replace(/\D/g, '') || 0]; }).filter(function (x) { return x[1]; }).map(function (x) { return x[0] + ' x ' + x[1]; }).join(', '); };
+  w.ariaLabel = label;
+  return w;
+}
+
+/** Saldo kas dibandingkan dengan buku selama diketik. */
+function hitungKasLpj(d, H, m) {
+  const p = el('p', { kelas: 'kabar', role: 'status' });
+  const hitung = function () {
+    const tunai = +m.tunai.angka() || 0, bank = +m.bank.angka() || 0, beda = tunai + bank - H.saldo.buku;
+    p.textContent = 'Saldo buku per ' + tanggalResmi(H.saldo.sampai) + ' ' + (H.saldo.buku < 0 ? 'kurang ' : '') + rupiah(Math.abs(H.saldo.buku)) + '. ' + (m.tunai.angka() || m.bank.angka() ? 'Uang yang ada ' + rupiah(tunai + bank) + ', ' + (beda ? 'selisih ' + (beda > 0 ? 'lebih ' : 'kurang ') + rupiah(Math.abs(beda)) + '. Tulis penjelasannya.' : 'sama dengan buku.') : 'Isi uang tunai dan uang di bank untuk membandingkannya.')
+      + (m.tutup.input.value && m.tutup.input.value !== H.saldo.sampai ? ' Saldo bukunya dihitung ulang setelah tanggal penutupannya disimpan.' : '');
+  };
+  m.pecahan.addEventListener('input', function () { m.tunai.input.value = angkaRibuan(m.pecahan.jumlah()); hitung(); });
+  [m.tunai, m.bank, m.tutup].forEach(function (x) { x.addEventListener('input', hitung); });
+  hitung();
+  return p;
+}
+
+const KOLOM_ISI_LPJ = { Judul: 'judul', Jenis: 'jenis', Status: 'status', Capaian: 'capaian', Mutu: 'mutu', Isi: 'isi', Kendala: 'kendala', Tindak_Lanjut: 'lanjut' };
+
+/** Bagian yang terdiri dari banyak baris. Setiap baris dibuka, diisi, dan disimpan sendiri tanpa meninggalkan halamannya. */
+function barisIsianLpj(d, bagian) {
+  let kini = d;
+  const wadah = el('div', { kelas: 'tumpuk' }), kabar = el('p', { kelas: 'kabar', role: 'status', hidden: true });
+  const tersimpan = function (h, pesan) { kini = h; lupakanHalaman(['lpj']); dipilih.lpj.d = h; gambarkan(); kabar.textContent = pesan; kabar.hidden = false; };
+  const baris = function (o) {   // o: { kunci, judul, ringkas: [], fakta, medan: [[kolom, isian]], b: baris tersimpan }
+    return barisRinci(o.judul, o.ringkas, function () {
+      const medan = o.medan(), kunci = kunciBaru();
+      const f = formulir('Simpan', function () {
+        const isi = {};
+        medan.forEach(function (m) { isi[m[0]] = m[1].nilai ? m[1].nilai() : m[1].input.value; });
+        return simpanLpj(kini, { bagian: bagian, kunciBaris: o.kunci, isi: isi, w: o.b && o.b.w || '', kunci: kunci }).then(function (h) { tersimpan(h, '"' + o.judul + '" sudah disimpan.'); });
+      }, medan.map(function (m) { return m[1]; }));
+      return [o.fakta || '', f, o.hapus ? panelHapus(o.hapus) : ''];
+    });
+  };
+  const pilihannya = function (kolom, label, b, kosong) { return [kolom, isian(label, { pilihan: kini.aturan.pilihan[bagian][kolom], value: b[KOLOM_ISI_LPJ[kolom]] || '', kosong: kosong || 'Belum dinilai' })]; };
+  const kalimat = function (kolom, label, b, contoh, bantuan) { return [kolom, isianKalimat(label, b[KOLOM_ISI_LPJ[kolom]], contoh && KALIMAT_LPJ[contoh], bantuan)]; };
+  const bentuk = {
+    Kegiatan: function () {
+      const boleh = kegiatanLpj(kini).filter(function (x) { return x.k.boleh; });
+      return [1, 2, 3, 4, 5, 0].map(function (i) {
+        const isi = boleh.filter(function (x) { return x.bidang === i; });
+        return isi.length ? el('section', { kelas: 'bagian' }, el('h2', {}, i ? NAMA_BIDANG[i - 1] : 'Tanpa bidang'), el('ul', { kelas: 'daftar' }, isi.map(kegiatan))) : '';
+      }).concat(boleh.length ? [] : el('p', {}, 'Tidak ada kegiatan yang bisa kamu isi.'));
+    },
+    Bidang: function () {
+      return [el('ul', { kelas: 'daftar' }, kini.boleh.bidang.map(function (i) {
+        const b = barisLpj(kini, 'Bidang', String(i))[0] || {}, r = hitunganLpj(kini).bidang[i - 1];
+        return baris({ kunci: String(i), judul: NAMA_BIDANG[i - 1], b: b, ringkas: [r.isi.length ? r.isi.length + ' kegiatan, capaian ' + persenLpj(r.capaian) : 'Tidak ada kegiatan', b.isi ? butirTeks(b.isi)[0] : el('span', { kelas: r.isi.length ? 'tanda' : '' }, 'Belum dinilai')],
+          medan: function () { return [pilihannya('Mutu', 'Penilaian', b), kalimat('Isi', 'Analisa', b, 'bidang', 'Satu hal satu baris.'), kalimat('Tindak_Lanjut', 'Tindak lanjut', b, 'lanjut')]; } });
+      }))];
+    },
+    Isu: function () {
+      return [el('ul', { kelas: 'daftar' }, kini.aturan.isu.map(function (i) {
+        const b = barisLpj(kini, 'Isu', i[0])[0] || {}, khas = i[0] === 'khas', judul = khas && b.judul || i[1];
+        return baris({ kunci: i[0], judul: judul, b: b, ringkas: [b.status || el('span', { kelas: khas ? '' : 'tanda' }, khas ? 'Boleh kosong' : 'Belum dinilai'), b.isi && butirTeks(b.isi)[0]], medan: function () {
+          return (khas ? [['Judul', isian('Isunya', { type: 'text', autocomplete: 'off', maxLength: 200, value: b.judul || '', required: true })]] : []).concat([pilihannya('Status', 'Keadaan', b), kalimat('Isi', 'Keterangan', b)]);
+        } });
+      }))];
+    },
+    Rekomendasi: function () { return daftarBebas('rekomendasi', function (b) { return b.isi; }, function (b) { return [b.status || el('span', { kelas: 'tanda' }, 'Belum dinilai'), b.lanjut && butirTeks(b.lanjut)[0]]; }, function (b) { return [kalimat('Isi', 'Isi rekomendasi', b), pilihannya('Status', 'Status', b), kalimat('Tindak_Lanjut', 'Yang sudah atau akan dilakukan', b, 'lanjut')]; }); },
+    Kebijakan: function () { return daftarBebas('kebijakan', function (b) { return b.judul; }, function (b) { return [b.kendala && butirTeks(b.kendala)[0]]; }, function (b) { return [['Judul', isian('Kebijakannya', { type: 'text', autocomplete: 'off', maxLength: 200, value: b.judul || '', required: true })], kalimat('Kendala', 'Alasan atau dasarnya', b), kalimat('Isi', 'Hasilnya', b), kalimat('Tindak_Lanjut', 'Tindak lanjut', b, 'lanjut')]; }); }
+  };
+  /** Butir yang ditambah sendiri, bisa diubah dan dihapus. */
+  const daftarBebas = function (apa, judul, ringkas, medan) {
+    const ada = barisLpj(kini, bagian);
+    return [ada.length ? el('ul', { kelas: 'daftar' }, ada.map(function (b, i) {
+      const hapus = hapusan('Hapus', apa + ' ini', '', function (alasan, kunci) { return hapusData('lpj', b.id, alasan, kunci, { tahun: String(kini.tahun) }).then(function (h) { tersimpan(h, 'Sudah dihapus.'); }); });
+      return baris({ kunci: b.kunci, judul: (i + 1) + '. ' + judul(b), b: b, ringkas: ringkas(b), medan: function () { return medan(b); }, hapus: hapus });
+    })) : el('p', {}, 'Belum ada ' + apa + ' yang dicatat.'), el('ul', { kelas: 'daftar' }, baris({ kunci: '', judul: 'Tambah ' + apa, ringkas: [], medan: function () { return medan({}); } }))];
+  };
+  const kegiatan = function (x) {
+    const k = x.k, b = x.b, otomatis = k.status + (k.status === SEBAGIAN ? ' ' + k.capaian + '%' : '');
+    return baris({
+      kunci: k.kode, judul: k.nama, b: b, ringkas: [x.status + (x.status === SEBAGIAN ? ' ' + x.capaian + '%' : '') + (x.kebijakan ? ', di luar rencana' : ''), x.status !== TERLAKSANA && !x.kendala ? el('span', { kelas: 'tanda' }, 'Kendalanya belum ditulis') : x.kendala ? butirTeks(x.kendala)[0] : ''],
+      fakta: el('dl', {}, [['Menurut catatan', k.semua ? k.terisi + ' dari ' + k.semua + ' ' + k.satuan + ' terisi' : 'Waktunya belum ditentukan'], ['Pelaksanaan', waktuLpj(k)], ['Tempat', k.lokasi.join(', ') || k.tempat], ['Rata-rata hadir', k.hadir ? k.hadir + ' orang' : ''], ['Biaya rancangan', k.biaya ? rupiah(k.biaya) : ''], ['Belanja', k.belanja ? rupiah(k.belanja) : ''], ['Kolekta dan pendapatan', k.masuk ? rupiah(k.masuk) : '']]
+        .filter(function (f) { return f[1]; }).map(function (f) { return el('div', {}, el('dt', {}, f[0]), el('dd', {}, f[1])); })),
+      medan: function () {
+        const status = pilihannya('Status', 'Status', b, 'Menurut catatan: ' + otomatis), capaian = ['Capaian', isian('Capaian', { pilihan: kini.aturan.pilihan.Kegiatan.Capaian.map(function (c) { return [c, c + '%']; }), value: b.capaian || '', kosong: k.status === SEBAGIAN ? 'Menurut catatan: ' + k.capaian + '%' : 'Kira-kira separuhnya, 50%' })];
+        const sesuaikan = function () { capaian[1].hidden = status[1].input.value !== SEBAGIAN; };
+        status[1].input.addEventListener('change', sesuaikan);
+        sesuaikan();
+        return [status, capaian, pilihannya('Mutu', 'Mutu hasilnya', b), pilihannya('Jenis', 'Asal kegiatan', b, 'Menurut catatan: ' + (k.kebijakan ? KEBIJAKAN : 'Ditetapkan forum')), kalimat('Isi', 'Uraian pelaksanaan', b), kalimat('Kendala', 'Kendala', { kendala: b.kendala || k.kendala }, 'kendala'), kalimat('Tindak_Lanjut', 'Tindak lanjut', b, 'lanjut')];
+      }
+    });
+  };
+  const gambarkan = function () { ganti(wadah, bentuk[bagian]()); };
+  gambarkan();
+  return [kabar, wadah, el('div', {}, el('button', { kelas: 'tombol', type: 'button', klik: function () { dipilih.hasilLpj = kini; lupakanHalaman(['lpj']); balik('lpj'); } }, 'Selesai mengisi'))];
+}
+
+/* ---------- LPJ: naskah PDF ---------- */
+
+/**
+ * Naskah yang mengalir dari halaman ke halaman: bab, judul bagian, paragraf, butir, tabel, gambar, dan tanda tangan. Halaman setiap judulnya
+ * dicatat, jadi daftar isinya tersusun sendiri di .selesai().
+ */
+function naskahPdf() {
+  const hal = [], daftar = [], tepi = 58;
+  let h = null, y = 0, tempatDaftar = -1;
+  const lebar = function () { return h.kertas.l - tepi * 2; };
+  const N = {
+    hal: hal, tepi: tepi, lebar: lebar,
+    halaman: function (kertas) { hal.push(h = halamanPdf(kertas || KERTAS)); y = 58; return h; },
+    /** Tempat setinggi itu, di halaman baru kalau tidak cukup. */
+    muat: function (tinggi) { if (y + tinggi > h.kertas.t - 50) N.halaman(h.kertas); return { h: h, y: y }; },
+    jarak: function (n) { y += n; },
+    bab: function (nomor, judul, kertas) {
+      N.halaman(kertas);
+      daftar.push([nomor || !hal[2] ? 0 : 1, (nomor ? nomor + ' ' : '') + judul, hal.length]);
+      [nomor, judul.toUpperCase()].filter(Boolean).forEach(function (t) { h.tulis(t, h.kertas.l / 2, y + 6, { u: 13, tebal: true, rata: 'tengah' }); y += 18; });
+      y += 12;
+    },
+    sub: function (judul, tanpaDaftar) {
+      const b = barisTeks(judul, lebar(), 11.5, true);
+      N.muat(b.length * 15 + 110);
+      if (y > 70) y += 8;
+      if (!tanpaDaftar) daftar.push([1, judul, hal.length]);
+      b.forEach(function (t) { h.tulis(t, tepi, y + 10, { u: 11.5, tebal: true }); y += 15; });
+      y += 6;
+    },
+    /** Setiap baris baru menjadi paragraf sendiri, rata kiri dan kanan. lanjut: tinggi yang harus muat bersamanya, untuk judul kecil di atas tabel. */
+    p: function (teks, o) {
+      o = o || {};
+      const u = o.u || 10.5, masuk = o.masuk || 0, l = lebar() - masuk;
+      if (o.lanjut) N.muat(o.lanjut);
+      String(teks || '').split('\n').filter(function (t) { return t.trim(); }).forEach(function (t) {
+        const b = barisTeks(t, l, u, o.tebal);
+        b.forEach(function (x, i) { const di = N.muat(15); di.h.tulis(x, tepi + masuk, y + 10, { u: u, tebal: o.tebal, regang: !o.kiri && i < b.length - 1 ? l : 0 }); y += 15; });
+        y += o.rapat ? 1 : 6;
+      });
+    },
+    /** kosong: yang ditulis kalau tidak ada butirnya. */
+    butir: function (isi, kosong) {
+      if (!isi.length) return N.p(kosong || TITIK + TITIK, { kiri: true });
+      isi.forEach(function (t, i) { N.muat(15).h.tulis((i + 1) + '.', tepi + 4, y + 10, { u: 10.5 }); N.p(t, { masuk: 22, rapat: true }); });
+      y += 6;
+    },
+    /** kolom: bagian dari lebar halaman, jumlahnya 1. isi(t) menambah barisnya. */
+    tabel: function (kolom, judul, rata, isi, o) {
+      const di = N.muat(74);
+      const t = tabelPdf(Object.assign({ hal: hal, kertas: h.kertas, di: di, utuh: true, u: 8.5, judul: judul, rata: rata, kolom: kolom.reduce(function (s, k) { return s.concat(s[s.length - 1] + k * lebar()); }, [tepi]) }, o));
+      isi(t);
+      t.tutup();
+      const akhir = t.letak();
+      h = akhir.h;
+      y = akhir.y + 14;
+    },
+    gambar: function (tinggi, f) { const di = N.muat(tinggi); f(di.h, tepi, di.y, lebar()); y += tinggi; },
+    /** Pasangan nama dan isinya, seperti identitas. Yang kosong diberi titik-titik. */
+    pasangan: function (isi, l) {
+      isi.forEach(function (x) {
+        const b = barisTeks(x[1] || TITIK, lebar() - (l || 150) - 10, 10.5);
+        N.muat(b.length * 15);
+        h.tulis(x[0], tepi, y + 10, { u: 10.5, tebal: x[2] });
+        h.tulis(':', tepi + (l || 150), y + 10, { u: 10.5 });
+        b.forEach(function (t) { h.tulis(t, tepi + (l || 150) + 10, y + 10, { u: 10.5, tebal: x[2] }); y += 15; });
+      });
+      y += 8;
+    },
+    /** Nama hitungan di kiri, rupiahnya rata kanan. [teks, angka, garis di atasnya] */
+    hitungan: function (isi) {
+      isi.forEach(function (x) {
+        N.muat(18);
+        if (x[2]) h.garis(tepi + lebar() * 0.62, y, tepi + lebar() * 0.92, y, 0.8);
+        h.tulis(x[0], tepi + 14, y + 12, { u: 10.5, tebal: x[2] });
+        h.tulis(x[1], tepi + lebar() * 0.92, y + 12, { u: 10.5, tebal: x[2], rata: 'kanan' });
+        y += 17;
+      });
+      y += 8;
+    },
+    ttd: function (tempat, atas, orang) {
+      N.muat(150);
+      const x = orang.length > 2 ? [0.17, 0.5, 0.83] : orang.length > 1 ? [0.24, 0.76] : [0.76], di = function (i) { return tepi + lebar() * x[i]; };
+      h.tulis(tempat, di(x.length - 1), y + 14, { rata: 'tengah' });
+      atas.forEach(function (t, i) { h.tulis(t, h.kertas.l / 2, y + 34 + i * 14, { u: 10.5, tebal: true, rata: 'tengah' }); });
+      y += 34 + atas.length * 14 + 6;
+      orang.forEach(function (o, i) {
+        const n = '(' + (o[1] || TITIK.slice(0, 34)) + ')';
+        h.tulis(o[0], di(i), y + 8, { rata: 'tengah' });
+        h.tulis(n, di(i), y + 72, { u: Math.min(10, 10 * (lebar() / orang.length - 10) / lebarTeks(n, 10)), rata: 'tengah' });
+      });
+      y += 90;
+    },
+    /** Daftar isi diletakkan di sini waktu selesai. */
+    daftarIsi: function () { tempatDaftar = hal.length; },
+    selesai: function () {
+      const isi = [], perHalaman = 44, tambah = tempatDaftar < 0 ? 0 : Math.ceil(daftar.length / perHalaman);
+      for (let i = 0; i < tambah; i++) {
+        const s = halamanPdf();
+        let a = 58;
+        if (!i) { s.tulis('DAFTAR ISI', s.kertas.l / 2, a + 6, { u: 13, tebal: true, rata: 'tengah' }); a += 34; }
+        daftar.slice(i * perHalaman, (i + 1) * perHalaman).forEach(function (x) {
+          const kiri = tepi + x[0] * 16, no = String(x[2] + (x[2] > tempatDaftar ? tambah : 0)), t = barisTeks(x[1], s.kertas.l - tepi - kiri - 40, 10.5, !x[0])[0], w = lebarTeks(t, 10.5, !x[0]), kanan = s.kertas.l - tepi;
+          s.tulis(t, kiri, a + 8, { u: 10.5, tebal: !x[0] });
+          s.garis(kiri + w + 5, a + 8, kanan - 24, a + 8, 0.6, '1 3');
+          s.tulis(no, kanan, a + 8, { u: 10.5, rata: 'kanan' });
+          a += 15.5;
+        });
+        isi.push(s);
+      }
+      if (tambah) hal.splice.apply(hal, [tempatDaftar, 0].concat(isi));
+      hal.forEach(function (x, i) { if (i || tempatDaftar < 0) x.tulis(String(i + 1), x.kertas.l / 2, x.kertas.t - 26, { u: 9, rata: 'tengah' }); });
+      return hal;
+    }
+  };
+  return N;
+}
+
+function tempatTanggalLpj(d) {
+  const t = isoLpj(isiLpj(d, 'Forum', 'tanggal'));
+  return (isiLpj(d, 'Forum', 'kota') || 'Ambon') + ', ' + (t ? tanggalResmi(t) : '....................');
+}
+
+function atasNamaLpj(d) { return ['PENGURUS ' + d.unit.toUpperCase(), 'ANGKATAN MUDA GEREJA PROTESTAN MALUKU']; }
+
+/** Rancangan, realisasi, persen, dan penjelasan setiap kode, menurut tabel di Lampiran 6 PO III. */
+function tabelKodeLpj(N, d, U, awalan) {
+  const a = U.a, dalam = d.mata.filter(function (m) { return m[0].split('.')[0] === awalan; }), n = angkaRibuan;
+  const ada = function (kode) { return jumlahKode(a.anggaran, kode) || jumlahKode(a.realisasi, kode) || dalam.some(function (m) { return (m[0] === kode || m[0].indexOf(kode + '.') === 0) && a.penjelasan[m[0]]; }); };
+  N.tabel([0.108, 0.262, 0.15, 0.15, 0.08, 0.25], ['Kode anggaran', 'Uraian', 'Dianggarkan', 'Realisasi', '%', 'Penjelasan'], ['', '', 'kanan', 'kanan', 'kanan', ''], function (t) {
+    const baris = function (kode, nama, x, r, ket, tebal) { t.baris([kode, nama, n(x), n(r), x ? persenDari(r, x).replace('%', '') : '-', ket || ''], { tebal: tebal, latar: tebal ? '#eef1f8' : '' }); };
+    dalam.filter(function (m) { return bagianKode(m[0]) === m[0] && ada(m[0]); }).forEach(function (g) {
+      const pos = dalam.filter(function (m) { return m[0].indexOf(g[0] + '.') === 0 && ada(m[0]); });
+      baris(g[0], g[1], jumlahKode(a.anggaran, g[0]), jumlahKode(a.realisasi, g[0]), a.penjelasan[g[0]], true);
+      pos.forEach(function (m) { baris(m[0], m[1], a.anggaran[m[0]] || 0, a.realisasi[m[0]] || 0, a.penjelasan[m[0]]); });
+      if (pos.length && a.realisasi[g[0]]) baris('', 'Belum dirinci per pos', 0, a.realisasi[g[0]], '');
+    });
+    if (a.realisasi[awalan]) baris('', 'Belum berkode', 0, a.realisasi[awalan], '');
+    const u = awalan === 'I' ? U.masuk : U.keluar;
+    baris('', awalan === 'I' ? 'JUMLAH PENDAPATAN' : 'JUMLAH BELANJA', u.a, u.r, '', true);
+  });
+}
+
+/** Laporan perubahan saldo dana kas menurut Lampiran 6 PO III, untuk satu tahun anggaran. */
+function perubahanSaldoLpj(N, U) {
+  const r = U.a.realisasi, j = function (kode) { return kode.reduce(function (n, k) { return n + jumlahKode(r, k); }, 0); }, rp = function (n) { return (n < 0 ? '-' : '') + rupiah(Math.abs(n)); };
+  const awal = j(['I.1']) - j(['II.1']), masuk = U.masuk.r - j(['I.1']), keluar = U.keluar.r - j(['II.1']);
+  N.p('Periode 1 Januari ' + U.tahun + ' sampai ' + tanggalResmi(U.sampai), { tebal: true, kiri: true });
+  N.hitungan([['Saldo awal 1 Januari ' + U.tahun, rp(awal)]]);
+  N.hitungan([['Pendapatan tetap', rp(j(['I.2']))], ['Pendapatan bidang', rp(j(['I.3']))], ['Pendapatan lain-lain, persepuluhan, dan syukur', rp(j(['I.4', 'I.5']))], ['Selisih lebih dan perhitungan', rp(j(['I.6']))]].concat(r.I ? [['Belum berkode', rp(r.I)]] : [], [['Jumlah pendapatan (a)', rp(masuk), true]]));
+  N.hitungan([['Belanja tetap', rp(j(['II.2']))], ['Belanja barang', rp(j(['II.3']))], ['Belanja pemeliharaan', rp(j(['II.4']))], ['Belanja perjalanan dinas dan rapat', rp(j(['II.5', 'II.6']))], ['Belanja program', rp(j(['II.7']))], ['Belanja lain-lain', rp(j(['II.8']))], ['Selisih kurang dan perhitungan', rp(j(['II.9']))]].concat(r.II ? [['Belum berkode', rp(r.II)]] : [], [['Jumlah pengeluaran (b)', rp(keluar), true]]));
+  N.hitungan([['Perubahan saldo dana kas (a - b)', rp(masuk - keluar)], ['Saldo kas per ' + tanggalResmi(U.sampai), rp(awal + masuk - keluar), true]]);
+}
+
+/** Isi laporan pertanggungjawaban keuangan (Lampiran 6 PO III), dipakai sendiri dan sebagai lampiran naskah LPJ. */
+function isiKeuanganLpj(N, d, H) {
+  const S = H.saldo, rp = function (n) { return (n < 0 ? '-' : '') + rupiah(Math.abs(n)); }, A = H.uang[H.uang.length - 1], isi = S.terisi ? rp : function () { return TITIK.slice(0, 24); };
+  N.sub('I. Pengantar', true);
+  N.p('Laporan ini memuat uang yang diterima dan dikeluarkan Pengurus ' + d.unit + ' pada tahun anggaran ' + d.tahun + ', disandingkan dengan anggaran yang ditetapkan forum. Susunannya mengikuti Lampiran 6 Peraturan Organisasi Nomor III tentang Sistem Pengelolaan Keuangan AMGPM. Angkanya dihitung dari catatan Transaksi, catatan kegiatan, dan kartu iuran.');
+  N.sub('II. Materi laporan', true);
+  N.p('2.1 Gambaran realisasi anggaran sampai dengan ' + tanggalResmi(S.sampai), { tebal: true, kiri: true });
+  N.hitungan([['Jumlah penerimaan', rp(A.masuk.r)], ['Jumlah pengeluaran', rp(A.keluar.r)], ['Saldo buku', rp(S.buku), true], ['Saldo kas', isi(S.kas)], ['Selisih negatif (-) / positif (+)', S.terisi ? (S.selisih > 0 ? '+' : '') + rp(S.selisih) : TITIK.slice(0, 24)]]);
+  N.p('Keterangan selisih: ' + (S.terisi && !S.selisih ? 'tidak ada selisih.' : butirTeks(isiLpj(d, 'Kas', 'selisih')).join(' ') || TITIK + TITIK), { kiri: true });
+  N.p('2.2 Keterangan saldo', { tebal: true, kiri: true });
+  N.hitungan([['Uang tunai', isi(S.tunai)], ['Saldo bank' + (isiLpj(d, 'Kas', 'namaBank') ? ' (' + isiLpj(d, 'Kas', 'namaBank') + ')' : ''), isi(S.bank)], ['Jumlah', isi(S.kas), true]]);
+  if (S.terisi) N.p('Terbilang: ' + terbilang(S.kas) + ' rupiah.', { kiri: true });
+  H.uang.forEach(function (U, i) {
+    N.p((i ? '2.4' : '2.3') + ' Perbandingan anggaran tahun ' + U.tahun + ' dan realisasi sampai dengan ' + tanggalResmi(U.sampai), { tebal: true, kiri: true, lanjut: 140 });
+    N.p('1. Pendapatan', { kiri: true, lanjut: 110 });
+    tabelKodeLpj(N, d, U, 'I');
+    N.p('2. Belanja', { kiri: true, lanjut: 110 });
+    tabelKodeLpj(N, d, U, 'II');
+    if (U.a.belum) N.p('Dari uang masuk dan keluar di atas, ' + rupiah(U.a.belum) + ' berasal dari catatan kegiatan dan kartu iuran yang belum dibukukan di Transaksi.', { kiri: true });
+  });
+  N.muat(425);
+  N.sub('III. Laporan perubahan saldo dana kas', true);
+  H.uang.forEach(function (U, i) { if (i) N.muat(395); perubahanSaldoLpj(N, U); });
+  N.sub('IV. Penutup', true);
+  N.p('Demikian laporan pertanggungjawaban keuangan ini disampaikan kepada ' + namaForum(d) + ' untuk dinilai dan ditetapkan.');
+  N.jarak(6);
+  N.gambar(20, function (h) { h.tulis(MOTTO, h.kertas.l / 2, N.muat(0).y + 10, { u: 10.5, tebal: true, rata: 'tengah' }); });
+  N.ttd(tempatTanggalLpj(d), atasNamaLpj(d), [['Ketua', pejabatLpj(d, 'ketua')], ['Bendahara', pejabatLpj(d, 'bendahara')]]);
+}
+
+function pdfLpjKeuangan(d, H) {
+  const N = naskahPdf(), h = N.halaman();
+  ['LAPORAN PERTANGGUNGJAWABAN KEUANGAN', atasNamaLpj(d)[0], 'TAHUN ANGGARAN ' + d.tahun].forEach(function (t, i) { h.tulis(t, h.kertas.l / 2, 62 + i * 16, { u: i ? 12 : 13, tebal: true, rata: 'tengah' }); });
+  N.jarak(56);
+  isiKeuanganLpj(N, d, H);
+  registerKasLpj(N, d, H);
+  return susunPdf(N.selesai(), 'LPJ keuangan ' + d.tahun + ' ' + d.unit);
+}
+
+/** Register penutupan kas menurut lampiran PO III, dengan rincian lembar dan keping uangnya. */
+function registerKasLpj(N, d, H) {
+  const S = H.saldo, A = H.uang[H.uang.length - 1], rp = function (n) { return (n < 0 ? '-' : '') + rupiah(Math.abs(n)); }, titik = TITIK.slice(0, 24), punya = {}, lalu = isoLpj(isiLpj(d, 'Kas', 'lalu'));
+  isiLpj(d, 'Kas', 'pecahan').split(',').forEach(function (x) { const m = /(\d+)\s*x\s*(\d+)/.exec(x); if (m) punya[m[1]] = +m[2]; });
+  N.bab('', 'Register penutupan kas');
+  N.pasangan([['Tanggal penutupan', tanggalResmi(S.sampai)], ['Nama pemegang kas', pejabatLpj(d, 'bendahara')], ['Tanggal penutupan yang lalu', lalu ? tanggalResmi(lalu) : ''], ['Jumlah total penerimaan', rp(A.masuk.r)], ['Jumlah total pengeluaran', rp(A.keluar.r)], ['Saldo buku', rp(S.buku), true], ['Saldo kas', S.terisi ? rp(S.kas) : titik, true]], 170);
+  if (Object.keys(punya).length || !S.tunai) {
+    N.tabel([0.4, 0.25, 0.35], ['Uang tunai', 'Lembar atau keping', 'Jumlah (Rp)'], ['', 'kanan', 'kanan'], function (t) {
+      d.aturan.pecahan.forEach(function (p) { t.baris([(p > 1000 ? 'Uang kertas ' : p === 1000 ? 'Uang kertas atau logam ' : 'Uang logam ') + rupiah(p), punya[p] ? angkaRibuan(punya[p]) : '', punya[p] ? angkaRibuan(p * punya[p]) : '']); });
+    }, { u: 9.5 });
+  }
+  N.hitungan([['Jumlah uang tunai', S.terisi ? rp(S.tunai) : titik], ['Saldo bank', S.terisi ? rp(S.bank) : titik], ['Saldo kas', S.terisi ? rp(S.kas) : titik, true], ['Selisih dengan saldo buku', S.terisi ? (S.selisih > 0 ? '+' : '') + rp(S.selisih) : titik]]);
+  N.p('Keterangan selisih: ' + (S.terisi && !S.selisih ? 'tidak ada selisih.' : butirTeks(isiLpj(d, 'Kas', 'selisih')).join(' ') || TITIK + TITIK), { kiri: true });
+  N.ttd(tempatTanggalLpj(d), [], [['Ketua', pejabatLpj(d, 'ketua')], ['Bendahara', pejabatLpj(d, 'bendahara')]]);
+}
+
+/** Naskah LPJ lengkap: sampul, pengantar, daftar isi, delapan bab, dan lampirannya. */
+function pdfLpj(d, H) {
+  const N = naskahPdf(), forum = namaForum(d), T = H.tetap, U = H.uang[0], S = H.saldo, isi = function (b, k) { return isiLpj(d, b, k); }, s = N.halaman(), tengah = s.kertas.l / 2;
+  const bidang = H.bidang.filter(function (b) { return b.isi.length; }), judulBidang = function (b) { return b.no ? 'Bidang ' + ROMAWI[b.no - 1] + ', ' + b.nama : b.nama; };
+  const pengurus = 'Pengurus ' + d.unit, ttd = function () { N.ttd(tempatTanggalLpj(d), atasNamaLpj(d), [['Ketua', pejabatLpj(d, 'ketua')], ['Sekretaris', pejabatLpj(d, 'sekretaris')]]); };
+
+  // Sampul
+  let y = 150;
+  const besar = function (t, u, jarak) { barisTeks(t, 460, u, true).forEach(function (b) { s.tulis(b, tengah, y, { u: u, tebal: true, rata: 'tengah' }); y += u * 1.35; }); y += jarak || 0; };
+  besar('LAPORAN PERTANGGUNGJAWABAN', 22);
+  besar(atasNamaLpj(d)[0], 16);
+  besar('TAHUN PELAYANAN ' + d.tahun, 16, 40);
+  if (isi('Forum', 'tema')) { s.tulis('Tema', tengah, y, { u: 11, rata: 'tengah' }); y += 20; besar(isi('Forum', 'tema'), 13, 40); }
+  s.tulis('Disampaikan kepada', tengah, 560, { u: 11, rata: 'tengah' });
+  y = 582;
+  besar(forum.toUpperCase(), 14);
+  [isi('Forum', 'tempat'), tanggalForum(d)].filter(Boolean).forEach(function (t) { s.tulis(t, tengah, y, { u: 11.5, rata: 'tengah' }); y += 17; });
+  y = 740;
+  besar('ANGKATAN MUDA GEREJA PROTESTAN MALUKU', 12);
+  if (d.namaDaerah) { s.tulis('Daerah ' + d.namaDaerah.replace(/^daerah\s+/i, ''), tengah, y, { u: 11, rata: 'tengah' }); }
+
+  N.bab('', 'Kata pengantar');
+  N.p(isi('Pengantar', 'pengantar') || bakuLpj(d, 'pengantar'));
+  ttd();
+  N.daftarIsi();
+
+  N.bab('BAB I', 'Pendahuluan');
+  N.sub('1.1 Latar belakang');
+  N.p(isi('Pengantar', 'latar') || bakuLpj(d, 'latar'));
+  N.sub('1.2 Dasar');
+  N.butir(['Anggaran Dasar dan Anggaran Rumah Tangga AMGPM.', 'Peraturan Organisasi Nomor III tentang Sistem Pengelolaan Keuangan AMGPM.', 'Peraturan Organisasi Nomor VI tentang Tata Tertib Lembaga-Lembaga Legislatif AMGPM.', 'Program dan anggaran ' + d.unit + ' tahun ' + d.tahun + '.']);
+  N.sub('1.3 Maksud dan tujuan');
+  N.p('Laporan ini disusun supaya ' + forum + ' dapat menilai pelaksanaan program dan anggaran, mengetahui kendalanya, dan memakainya sebagai dasar menetapkan program serta anggaran tahun ' + (d.tahun + 1) + '.');
+  N.sub('1.4 Susunan laporan');
+  N.p('Setelah ringkasan di Bab II, laporan ini memuat keadaan umum (Bab III), pelaksanaan program (Bab IV), realisasi anggaran (Bab V), pelaksanaan rekomendasi (Bab VI), analisa dan arah kebijakan (Bab VII), serta penutup (Bab VIII). Laporan keuangan menurut Lampiran 6 PO III dan bahan lain ada di lampiran.');
+
+  N.bab('BAB II', 'Ringkasan eksekutif');
+  N.sub('2.1 Program');
+  if (T.isi.length) {
+    N.p('Dari ' + T.isi.length + ' kegiatan dalam ' + T.program + ' program yang ditetapkan, ' + T.terlaksana + ' terlaksana, ' + T.sebagian + ' terlaksana sebagian, dan ' + T.belum + ' belum terlaksana. Rata-rata capaiannya ' + persenLpj(T.capaian) + '.' + (H.kebijakan.length ? ' Di luar itu, ' + H.kebijakan.length + ' kegiatan dilaksanakan sebagai kebijakan pengurus.' : ''));
+    N.gambar(28 + (H.bidang.length + 1) * 34, function (h, x, a, l) { gambarCapaian(h, x, a, l, H.bidang.concat(T), { u: 9, tinggi: 34 }); });
+    N.jarak(10);
+  } else N.p('Belum ada kegiatan tahun ' + d.tahun + ' yang tercatat di aplikasi.');
+  N.sub('2.2 Anggaran');
+  if (H.ada) {
+    N.p((U.masuk.a ? 'Pendapatan yang masuk ' + rupiah(U.masuk.r) + ' atau ' + persenDari(U.masuk.r, U.masuk.a) + ' dari rancangan ' + rupiah(U.masuk.a) : 'Pendapatan yang masuk ' + rupiah(U.masuk.r)) + '. ' + (U.keluar.a ? 'Belanja yang terpakai ' + rupiah(U.keluar.r) + ' atau ' + persenDari(U.keluar.r, U.keluar.a) + ' dari rancangan ' + rupiah(U.keluar.a) : 'Belanja yang terpakai ' + rupiah(U.keluar.r)) + '. Saldo buku per ' + tanggalResmi(S.sampai) + (S.buku < 0 ? ' kurang ' : ' ') + rupiah(Math.abs(S.buku)) + '.');
+    N.gambar(130, function (h, x, a, l) { legendaUang(h, x, a + 10, 9); gambarUang(h, x, a + 16, l, [U.masuk, U.keluar], { u: 9, tinggi: 52 }); });
+  } else N.p('Belum ada anggaran dan catatan kas tahun ' + d.tahun + ' di aplikasi.');
+  const rekom = barisLpj(d, 'Rekomendasi'), jadi = function (st) { return rekom.filter(function (b) { return b.status === st; }).length; }, isu = d.aturan.isu.map(function (i) { return barisLpj(d, 'Isu', i[0])[0]; }).filter(function (b) { return b && b.status; });
+  N.sub('2.3 Rekomendasi dan isu pelayanan');
+  N.p(rekom.length ? 'Dari ' + rekom.length + ' rekomendasi forum sebelumnya, ' + jadi(TERLAKSANA) + ' terlaksana, ' + jadi('Sedang berjalan') + ' sedang berjalan, dan ' + jadi('Belum terlaksana') + ' belum terlaksana.' : 'Rekomendasi forum sebelumnya belum dicatat.');
+  if (isu.length) N.p('Dari ' + isu.length + ' isu pelayanan yang dinilai, ' + isu.filter(function (b) { return /^Sudah/.test(b.status); }).length + ' sudah teratasi. Yang masih memerlukan perhatian: ' + (isu.filter(function (b) { return !/^Sudah/.test(b.status); }).map(function (b) { return b.judul.toLowerCase(); }).join(', ') || 'tidak ada') + '.');
+
+  N.bab('BAB III', 'Keadaan umum');
+  N.sub('3.1 Identitas');
+  N.pasangan([['Nama', d.unit], d.cabang ? null : ['Cabang', d.namaCabang], ['Daerah', d.namaDaerah], ['Jemaat dan sektor', isi('Forum', 'jemaat')], ['Alamat sekretariat', isi('Forum', 'sekretariat')], ['Masa pelayanan pengurus', isi('Forum', 'periode')], ['Ketua', pejabatLpj(d, 'ketua')], ['Sekretaris', pejabatLpj(d, 'sekretaris')], ['Bendahara', pejabatLpj(d, 'bendahara')]].filter(Boolean));
+  N.sub('3.2 Keanggotaan');
+  N.p('Menurut data anggota di aplikasi pada hari naskah ini dibuat.' + (d.anggota[0].menunggu ? ' ' + d.anggota[0].menunggu + ' pendaftar baru belum diterima dan tidak dihitung.' : ''));
+  N.tabel([0.34, 0.11, 0.11, 0.12, 0.1, 0.11, 0.11], ['Ranting', 'Terdaftar', 'Laki-laki', 'Perempuan', 'Aktif', 'Pengurus', 'Pembina'], ['', 'kanan', 'kanan', 'kanan', 'kanan', 'kanan', 'kanan'], function (t) {
+    const angka = function (a) { return [a.terdaftar, a.l, a.p, a.aktif, a.pengurus, a.pembina].map(String); };
+    const semua = d.anggota[0], ranting = d.anggota.slice(1), jumlah = function (k) { return ranting.reduce(function (n, a) { return n + a[k]; }, 0); };
+    ranting.forEach(function (a) { t.baris([a.nama].concat(angka(a))); });
+    t.baris([d.cabang ? 'Semua ranting' : d.unit].concat(angka(d.cabang ? Object.assign({}, semua, { pengurus: jumlah('pengurus') }) : semua)), { tebal: true });
+  }, { u: 9 });
+  if (d.cabang) N.p('Pengurus dan pembina di tabel adalah milik ranting dan jenjangnya masing-masing. Pengurus cabang yang tercatat ' + d.anggota[0].pengurus + ' orang.', { kiri: true });
+  N.sub('3.3 Organisasi dan administrasi');
+  N.butir(butirTeks(isi('Pengantar', 'organisasi')));
+  if (d.surat.length) N.tabel([0.6, 0.2, 0.2], ['Surat tahun ' + d.tahun, 'Masuk', 'Keluar'], ['', 'kanan', 'kanan'], function (t) {
+    d.surat.forEach(function (x) { t.baris([x.tipe, String(x.masuk), String(x.keluar)]); });
+    t.baris(['Jumlah', String(d.surat.reduce(function (n, x) { return n + x.masuk; }, 0)), String(d.surat.reduce(function (n, x) { return n + x.keluar; }, 0))], { tebal: true });
+  }, { u: 9 });
+  if (d.panitia.length) N.tabel([0.4, 0.2, 0.28, 0.12], ['Panitia atau tim', 'Jenis', 'Penanggung jawab', 'Orang'], ['', '', '', 'kanan'], function (t) { d.panitia.forEach(function (p) { t.baris([p.nama + (p.sk ? '\nSK ' + p.sk : ''), p.jenis, p.pic || '-', String(p.orang)]); }); }, { u: 9 });
+  N.p('Inventaris: ' + (d.barang.jenis ? d.barang.jenis + ' jenis barang, terdiri dari ' + d.barang.baik + ' dalam keadaan baik, ' + d.barang.ringan + ' rusak ringan, dan ' + d.barang.berat + ' rusak berat. Daftar lengkapnya diunduh dari halaman Inventaris.' : 'belum ada barang yang dicatat.'));
+
+  N.bab('BAB IV', 'Pelaksanaan program');
+  if (!T.isi.length) N.p('Belum ada kegiatan tahun ' + d.tahun + ' yang tercatat di aplikasi.');
+  else {
+    N.sub('4.1 Rekapitulasi');
+    N.p('Capaian sebuah kegiatan adalah perbandingan pelaksanaan yang tercatat dengan yang seharusnya. Capaian bidang adalah rata-rata kegiatannya.');
+    N.tabel([0.235, 0.085, 0.09, 0.1, 0.09, 0.07, 0.09, 0.12, 0.12], ['Bidang', 'Program', 'Kegiatan', 'Terlaksana', 'Sebagian', 'Belum', 'Capaian', 'Biaya rancangan', 'Belanja'], ['', 'kanan', 'kanan', 'kanan', 'kanan', 'kanan', 'kanan', 'kanan', 'kanan'], function (t) {
+      H.bidang.concat(T).forEach(function (b) { t.baris([b.nama, String(b.program), String(b.isi.length), String(b.terlaksana), String(b.sebagian), String(b.belum), persenLpj(b.capaian), angkaRibuan(b.pagu), angkaRibuan(b.belanja)], { tebal: b === T }); });
+    }, { u: 7.5 });
+    bidang.forEach(function (b, i) {
+      const nilai = barisLpj(d, 'Bidang', String(b.no))[0] || {};
+      // Bidang berikutnya menyambung di halaman yang sama selama judul dan beberapa barisnya masih muat.
+      if (i) { N.muat(230); N.jarak(8); } else N.halaman(KERTAS_REBAH);
+      N.sub('4.' + (i + 2) + ' ' + judulBidang(b));
+      N.p(b.isi.length + ' kegiatan dalam ' + b.program + ' program, capaian ' + persenLpj(b.capaian) + '.' + (nilai.mutu ? ' Penilaian pengurus: ' + nilai.mutu.toLowerCase() + '.' : ''), { kiri: true });
+      N.tabel([0.035, 0.2, 0.145, 0.12, 0.09, 0.11, 0.3], ['No.', 'Program dan kegiatan', 'Waktu dan tempat', 'Target dan realisasi', 'Status dan capaian', 'Biaya dan belanja', 'Uraian, kendala, dan tindak lanjut'], ['', '', '', '', '', '', ''], function (t) {
+        b.isi.forEach(function (x, j) {
+          const k = x.k, baris = function (label, v) { return v ? label + ': ' + butirTeks(v).join(' ') : ''; };
+          t.baris([String(j + 1), x.nama + (x.program ? '\nProgram ' + x.program : '') + (k.sasaran ? '\nSasaran ' + k.sasaran : ''), [waktuLpj(k) || 'Belum ditentukan', k.lokasi.slice(0, 4).join(', ') || k.tempat].filter(Boolean).join('\n'),
+            (k.semua ? k.terisi + ' dari ' + k.semua + ' ' + k.satuan : 'Waktu belum ditentukan') + (k.hadir ? '\nRata-rata hadir ' + k.hadir + ' orang' : ''), x.status + '\n' + x.capaian + '%' + (x.mutu ? '\n' + x.mutu : ''),
+            (k.biaya ? 'Rancangan ' + angkaRibuan(k.biaya) : 'Tanpa biaya') + (k.belanja ? '\nBelanja ' + angkaRibuan(k.belanja) : '') + (k.masuk ? '\nMasuk ' + angkaRibuan(k.masuk) : ''), [baris('Uraian', x.uraian), baris('Kendala', x.kendala), baris('Tindak lanjut', x.lanjut)].filter(Boolean).join('\n') || '-']);
+        });
+      }, { u: 8 });
+      if (nilai.isi) { N.p('Analisa', { tebal: true, kiri: true, rapat: true }); N.butir(butirTeks(nilai.isi)); }
+      if (nilai.lanjut) { N.p('Tindak lanjut', { tebal: true, kiri: true, rapat: true }); N.butir(butirTeks(nilai.lanjut)); }
+    });
+  }
+  const lain = barisLpj(d, 'Kebijakan');
+  if (H.kebijakan.length || lain.length) {
+    if (bidang.length) { N.muat(180); N.jarak(8); } else N.halaman(KERTAS_REBAH);
+    N.sub('4.' + (bidang.length + 2) + ' Kebijakan di luar rencana');
+    N.p('Kegiatan dan tindakan yang tidak ditetapkan forum, tetapi diambil pengurus karena kebutuhan pelayanan.', { kiri: true });
+    N.tabel([0.04, 0.24, 0.17, 0.25, 0.3], ['No.', 'Kebijakan', 'Waktu dan status', 'Alasan atau kendala', 'Hasil dan tindak lanjut'], ['', '', '', '', ''], function (t) {
+      H.kebijakan.map(function (x) { return [x.nama, [waktuLpj(x.k), x.status, x.k.belanja ? 'Belanja ' + angkaRibuan(x.k.belanja) : ''].filter(Boolean).join('\n'), x.kendala || '-', [x.uraian, x.lanjut].filter(Boolean).join('\n') || '-']; })
+        .concat(lain.map(function (b) { return [b.judul, '-', b.kendala || '-', [b.isi, b.lanjut].filter(Boolean).join('\n') || '-']; })).forEach(function (x, i) { t.baris([String(i + 1)].concat(x)); });
+    }, { u: 8.5 });
+  }
+
+  N.bab('BAB V', 'Realisasi anggaran');
+  if (!H.ada) N.p('Belum ada anggaran dan catatan kas tahun ' + d.tahun + ' di aplikasi.');
+  else {
+    N.sub('5.1 Rancangan dan realisasi');
+    [['Pendapatan', U.bagianMasuk], ['Belanja', U.bagianKeluar], ['Belanja per bidang', U.bidang]].forEach(function (g) {
+      if (!g[1].length) return;
+      N.gambar(26 + g[1].length * 40, function (h, x, a, l) { h.tulis(g[0], x, a + 11, { u: 10.5, tebal: true }); legendaUang(h, x + l - 128, a + 11, 9); gambarUang(h, x, a + 18, l, g[1], { u: 8.5, tinggi: 40 }); });
+      N.jarak(8);
+    });
+    N.sub('5.2 Rekapitulasi');
+    H.uang.forEach(function (u) {
+      if (u !== U) N.p('Tahun ' + u.tahun + ' yang sedang berjalan, sampai ' + tanggalResmi(u.sampai), { tebal: true, kiri: true });
+      N.tabel([0.09, 0.33, 0.16, 0.16, 0.17, 0.09], ['Kode', 'Uraian', 'Rancangan', 'Realisasi', 'Selisih', '%'], ['', '', 'kanan', 'kanan', 'kanan', 'kanan'], function (t) { rekapUang(u).forEach(function (b) { t.baris(b.isi, { tebal: b.judul || b.jumlah, latar: b.judul ? '#eef1f8' : '' }); }); }, { u: 9 });
+    });
+    N.p('Angka dalam rupiah. Selisih adalah realisasi dikurangi rancangan. Rincian setiap kode ada di Lampiran 1.', { kiri: true });
+    N.sub('5.3 Saldo kas');
+    N.hitungan([['Saldo buku per ' + tanggalResmi(S.sampai), (S.buku < 0 ? '-' : '') + rupiah(Math.abs(S.buku))]].concat(S.terisi ? [['Uang tunai', rupiah(S.tunai)], ['Uang di bank', rupiah(S.bank)], ['Saldo kas', rupiah(S.kas), true], ['Selisih', S.selisih ? (S.selisih > 0 ? '+' : '-') + rupiah(Math.abs(S.selisih)) : 'Tidak ada']] : []));
+    if (S.selisih && S.terisi) N.p('Keterangan selisih: ' + (butirTeks(isi('Kas', 'selisih')).join(' ') || TITIK + TITIK), { kiri: true });
+  }
+  N.sub('5.4 Hasil Tim Verifikasi');
+  const periksa = isoLpj(isi('Verifikasi', 'tanggal'));
+  if (isi('Verifikasi', 'opini')) {
+    N.p('Laporan keuangan dinyatakan ' + isi('Verifikasi', 'opini').toLowerCase() + (periksa ? ' setelah diperiksa pada ' + tanggalResmi(periksa) : '') + (isi('Verifikasi', 'sk') ? ', menurut SK ' + isi('Verifikasi', 'sk') : '') + '.');
+    if (isi('Verifikasi', 'temuan')) { N.p('Temuan', { tebal: true, kiri: true, rapat: true }); N.butir(butirTeks(isi('Verifikasi', 'temuan'))); }
+    if (isi('Verifikasi', 'saran')) { N.p('Saran', { tebal: true, kiri: true, rapat: true }); N.butir(butirTeks(isi('Verifikasi', 'saran'))); }
+  } else N.p('Tim Verifikasi belum mencatat hasil pemeriksaannya.');
+
+  N.bab('BAB VI', 'Pelaksanaan rekomendasi');
+  if (rekom.length) N.tabel([0.06, 0.42, 0.17, 0.35], ['No.', 'Rekomendasi', 'Status', 'Tindak lanjut'], ['', '', '', ''], function (t) { rekom.forEach(function (b, i) { t.baris([String(i + 1), b.isi, b.status || 'Belum dinilai', b.lanjut || '-']); }); }, { u: 9.5 });
+  else N.p('Rekomendasi forum sebelumnya belum dicatat.');
+
+  N.bab('BAB VII', 'Analisa dan arah kebijakan');
+  N.sub('7.1 Isu pelayanan');
+  if (isu.length) N.tabel([0.34, 0.2, 0.46], ['Isu', 'Keadaan', 'Keterangan'], ['', '', ''], function (t) { isu.forEach(function (b) { t.baris([b.judul, b.status, b.isi || '-']); }); }, { u: 9.5 }); else N.butir([]);
+  ['Kekuatan', 'Kelemahan', 'Peluang', 'Tantangan'].forEach(function (k, i) { N.sub('7.' + (i + 2) + ' ' + k); N.butir(butirTeks(isi('Analisa', k.toLowerCase()))); });
+  N.sub('7.6 Arah kebijakan tahun ' + (d.tahun + 1));
+  N.butir(butirTeks(isi('Arah', 'prioritas')));
+
+  N.bab('BAB VIII', 'Penutup');
+  N.p('Demikian laporan pertanggungjawaban ' + pengurus + ' tahun ' + d.tahun + '. Kami menyadari masih ada yang belum terlaksana dan belum sempurna, dan untuk itu kami memohon maaf. Kami menyerahkan laporan ini kepada ' + forum + ' untuk dinilai, dan menerima setiap masukan sebagai bekal pelayanan berikutnya.');
+  if (isi('Usulan', 'terima')) { N.p('Terima kasih kami sampaikan kepada:', { rapat: true }); N.butir(butirTeks(isi('Usulan', 'terima'))); } else N.p('Terima kasih kepada semua anggota, jemaat, dan pihak yang menopang pelayanan ini.');
+  N.p('Kiranya Tuhan Yesus Kristus, Kepala Gereja, memberkati kita semua.');
+  N.jarak(6);
+  N.gambar(20, function (h) { h.tulis(MOTTO, h.kertas.l / 2, N.muat(0).y + 10, { u: 10.5, tebal: true, rata: 'tengah' }); });
+  ttd();
+
+  N.bab('LAMPIRAN 1', 'Laporan pertanggungjawaban keuangan');
+  isiKeuanganLpj(N, d, H);
+  registerKasLpj(N, d, H);
+  const F = d.depan;
+  if (F.kegiatan.length) {
+    N.bab('LAMPIRAN 2', 'Rancangan program tahun ' + F.tahun, KERTAS_REBAH);
+    N.tabel([0.04, 0.17, 0.25, 0.16, 0.18, 0.11, 0.09], ['No.', 'Bidang', 'Program dan kegiatan', 'Sasaran', 'Waktu dan tempat', 'Penanggung jawab', 'Biaya (Rp)'], ['', '', '', '', '', '', 'kanan'], function (t) {
+      F.kegiatan.slice().sort(function (a, b) { return a.bidang - b.bidang; }).forEach(function (k, i) { t.baris([String(i + 1), k.bidang ? NAMA_BIDANG[k.bidang - 1] : '-', k.nama + (k.program ? '\nProgram ' + k.program : ''), k.sasaran || '-', [k.waktu, k.tempat].filter(Boolean).join('\n') || '-', k.pj || '-', k.biaya ? angkaRibuan(k.biaya) : '-']); });
+    }, { u: 8.5 });
+  }
+  if (Object.keys(F.jumlah).length) {
+    N.bab(F.kegiatan.length ? 'LAMPIRAN 3' : 'LAMPIRAN 2', 'Rancangan anggaran tahun ' + F.tahun);
+    N.p('Ringkasan per bagian. RAPB lengkap menurut Lampiran 3 PO III diunduh dari halaman Anggaran.', { kiri: true });
+    N.tabel([0.12, 0.6, 0.28], ['Kode', 'Uraian', 'Jumlah (Rp)'], ['', '', 'kanan'], function (t) {
+      [['I', 'PENDAPATAN'], ['II', 'BELANJA']].forEach(function (x) {
+        d.mata.filter(function (m) { return bagianKode(m[0]) === m[0] && m[0].split('.')[0] === x[0]; }).forEach(function (m) { const n = jumlahKode(F.jumlah, m[0]); if (n) t.baris([m[0], m[1], angkaRibuan(n)]); });
+        t.baris(['', 'JUMLAH ' + x[1], angkaRibuan(jumlahKode(F.jumlah, x[0]))], { tebal: true });
+      });
+    }, { u: 9.5 });
+  }
+  if (isi('Usulan', 'rekomendasi') || isi('Usulan', 'pesan')) {
+    N.bab('LAMPIRAN ' + (2 + (F.kegiatan.length ? 1 : 0) + (Object.keys(F.jumlah).length ? 1 : 0)), 'Bahan komisi umum');
+    N.sub('Rancangan rekomendasi', true);
+    N.butir(butirTeks(isi('Usulan', 'rekomendasi')));
+    N.sub('Rancangan pesan', true);
+    N.butir(butirTeks(isi('Usulan', 'pesan')));
+  }
+  return susunPdf(N.selesai(), 'LPJ ' + d.tahun + ' ' + d.unit);
+}
+
 /* ---------- Halaman pengurus ---------- */
 
 function keMasukPengurus() {
@@ -8487,7 +9774,7 @@ function rakAwal() {
   return [
     el('section', { kelas: 'bagian' }, el('h2', {}, data.pengurus || /PEMBINA/i.test(data.saya.jabatan) ? 'Untuk tugasmu' : 'Mulai dari sini'),
       el('ul', { kelas: 'baris-aturan' }, saya.map(function (e) { return el('li', {}, el('button', { type: 'button', klik: function () { bacaAturan(e[0]); } }, el('strong', {}, e[1]))); }))),
-    el('section', { kelas: 'bagian' }, el('h2', {}, 'Menurut topik'), el('div', { kelas: 'kerja' }, TOPIK_ATURAN.map(function (t) { return tombol('topik ' + t[0], t[1]); }), tombol('istilah', 'Kamus istilah A sampai Z'))),
+    el('section', { kelas: 'bagian' }, el('h2', {}, 'Menurut topik'), el('div', { kelas: 'topik' }, TOPIK_ATURAN.map(function (t) { return tombol('topik ' + t[0], t[1]); }), tombol('istilah', 'Kamus istilah A sampai Z'))),
     el('section', { kelas: 'bagian' }, el('h2', {}, 'Menurut buku dan pasal'), el('ul', { kelas: 'baris-aturan' }, BUKU_ATURAN.map(function (b) {
       return el('li', { kelas: 'pasal' }, el('button', { type: 'button', klik: function () { bukaRak('buku ' + b[0]); } }, el('strong', {}, b[0]), el('span', {}, b[1])));
     })))
