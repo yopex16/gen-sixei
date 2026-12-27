@@ -42,6 +42,6 @@ fs.mkdirSync(tujuan, { recursive: true });
 fs.writeFileSync(path.join(tujuan, 'index.html'), html);
 fs.writeFileSync(path.join(tujuan, 'versi.json'), JSON.stringify(terbaru));
 fs.writeFileSync(path.join(tujuan, '.nojekyll'), '');   // GitHub Pages menyajikan berkasnya apa adanya
-fs.writeFileSync(path.join(tujuan, 'sw.js'), sw.replace('__VERSI__', versi));
+fs.writeFileSync(path.join(tujuan, 'sw.js'), sw.replace('__VERSI__', versi).replace('__SIDIK__', crypto.createHash('sha256').update(html).digest('hex')));
 lain.forEach(b => fs.copyFileSync(path.join(__dirname, b), path.join(tujuan, b)));
 console.log('versi ' + terbaru.versi + ', simpanan gen-sixei-' + versi);
