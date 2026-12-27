@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1WpZzk1fSdqGHJqPpFxbgZgwuYy/SDAGn6njVGcufa8='; style-src 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-P8lgmF9ntanpECzeYMs5PRULC6GCwQ1Hd9dUmqybLj8='; style-src 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -346,6 +346,9 @@
   .kerja button { display: grid; justify-items: center; align-content: start; gap: .4rem; padding: 0; min-width: 0; background: none; border: 0; border-radius: 12px; color: #fff; font-size: .8125rem; font-weight: 550; line-height: 1.2; text-align: center; cursor: pointer; }
   .kerja .ikon { box-sizing: content-box; width: 1.6rem; height: 1.6rem; padding: .85rem; border-radius: 50%; background: var(--utama); border: 2px solid var(--jingga); }
   .kerja button:hover .ikon, .kerja button:active .ikon { background: var(--jingga); color: var(--malam); }
+  .topik { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
+  .topik button { min-height: 3.25rem; padding: .6rem .85rem; background: var(--kertas); border: 1px solid #a9b3d2; border-radius: 12px; color: var(--utama-gelap); font-weight: 600; line-height: 1.25; text-align: left; cursor: pointer; }
+  .topik button:hover { border-color: var(--utama); }
   @media (max-width: 47.99rem) { .kerja.tiga { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (min-width: 48rem) { .kerja { grid-template-columns: repeat(auto-fit, minmax(4.75rem, 1fr)); } }
 
@@ -1394,6 +1397,9 @@ function panelDering(ajakan) {
 
 /** Versi yang sedang berjalan ada di atas. bangun.js menyalinnya ke versi.json, yang dibaca aplikasi versi sebelumnya. */
 const RIWAYAT = [
+  { versi: 26, tanggal: '2026-12-28', ringkas: 'Pilihan topik di Belajar aturan terbaca lagi.', isi: [
+    'Perbaikan: sejak versi 22 tulisan pada pilihan "Menurut topik" di Belajar aturan berwarna putih di atas latar terang, jadi hampir tidak terlihat.'
+  ] },
   { versi: 25, tanggal: '2026-12-28', ringkas: 'Semua yang bisa ditambahkan sekarang juga bisa diubah dan dihapus oleh yang berhak, dan setiap perubahan diberitahukan ke pengurus atau anggota yang bersangkutan.', isi: [
     'Untuk pengurus: tombol Ubah dan Hapus di kegiatan, pelaksanaan, daftar hadir, broadcast, iuran, kas, anggaran, surat, disposisi, panitia, dan inventaris. Yang dihapus tidak bisa dikembalikan, jadi selalu ditanya dulu.',
     'Kegiatan dan anggaran hanya diubah atau dihapus oleh yang menambahkannya, bidang yang membawahinya, ketua, atau sekretaris. Untuk yang menyangkut uang, juga oleh ketiga bendahara.',
@@ -8487,7 +8493,7 @@ function rakAwal() {
   return [
     el('section', { kelas: 'bagian' }, el('h2', {}, data.pengurus || /PEMBINA/i.test(data.saya.jabatan) ? 'Untuk tugasmu' : 'Mulai dari sini'),
       el('ul', { kelas: 'baris-aturan' }, saya.map(function (e) { return el('li', {}, el('button', { type: 'button', klik: function () { bacaAturan(e[0]); } }, el('strong', {}, e[1]))); }))),
-    el('section', { kelas: 'bagian' }, el('h2', {}, 'Menurut topik'), el('div', { kelas: 'kerja' }, TOPIK_ATURAN.map(function (t) { return tombol('topik ' + t[0], t[1]); }), tombol('istilah', 'Kamus istilah A sampai Z'))),
+    el('section', { kelas: 'bagian' }, el('h2', {}, 'Menurut topik'), el('div', { kelas: 'topik' }, TOPIK_ATURAN.map(function (t) { return tombol('topik ' + t[0], t[1]); }), tombol('istilah', 'Kamus istilah A sampai Z'))),
     el('section', { kelas: 'bagian' }, el('h2', {}, 'Menurut buku dan pasal'), el('ul', { kelas: 'baris-aturan' }, BUKU_ATURAN.map(function (b) {
       return el('li', { kelas: 'pasal' }, el('button', { type: 'button', klik: function () { bukaRak('buku ' + b[0]); } }, el('strong', {}, b[0]), el('span', {}, b[1])));
     })))
