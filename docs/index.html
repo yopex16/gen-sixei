@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KSDa8BUkbrzewGIMbCzCpG9MYeNO1Yrw4eUhNT8ARD8='; style-src 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WK44hRQqeAt4/SAHbWoKZO5+TsQO8Qs0pb4rSpz1XLM='; style-src 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -1447,6 +1447,11 @@ function panelDering(ajakan) {
 
 /** Versi yang sedang berjalan ada di atas. bangun.js menyalinnya ke versi.json, yang dibaca aplikasi versi sebelumnya. */
 const RIWAYAT = [
+  { versi: 29, tanggal: '2026-12-28', ringkas: 'Rekap kehadiran tidak lagi menulis "Hadir 0" kalau daftar hadirnya belum dicatat.', isi: [
+    'Perbaikan: kegiatan yang daftar hadirnya belum dicatat sekarang tertulis "belum tercatat" di rekapmu, bukan seolah-olah kamu tidak hadir.'
+  ], pengurus: [
+    'Rekap: rata-rata kehadiran hanya dihitung dari kegiatan yang daftar hadirnya sudah dicatat. Yang belum punya daftar hadir disebutkan tersendiri.'
+  ] },
   { versi: 28, tanggal: '2026-12-28', ringkas: 'Isian pelaksanaan kegiatan lebih lengkap.', isi: [
     'Kegiatan yang sudah berlangsung tetapi jumlah hadirnya tidak dicatat sekarang tertulis terlaksana, bukan lagi belum diisi.'
   ], pengurus: [
@@ -5594,8 +5599,16 @@ const KEHADIRAN = { 'HADIR': 'Hadir', 'TIDAK HADIR': 'Tidak hadir', '': 'Belum t
 
 function hitungStatus(temu, s) { return temu.filter(function (x) { return x.s === s; }).length; }
 
-/** "Hadir 2 dari 5 pertemuan" */
-function hadirTertulis(temu) { return 'Hadir ' + hitungStatus(temu, HADIR) + ' dari ' + temu.length + ' pertemuan'; }
+/** "Hadir 2 dari 5 pertemuan". Kalau tidak satu pun daftar hadirnya dicatat, tidak ditulis "Hadir 0", karena orangnya mungkin hadir. */
+function hadirTertulis(temu) {
+  return temu.length && hitungStatus(temu, '') === temu.length ? temu.length + ' pertemuan, belum tercatat' : 'Hadir ' + hitungStatus(temu, HADIR) + ' dari ' + temu.length + ' pertemuan';
+}
+
+/** Kehadiran sendiri di Beranda dan Rekap, dengan yang tidak hadir dan yang belum tercatat di bawahnya. */
+function butirKehadiran(temu) {
+  const tidak = hitungStatus(temu, TIDAK_HADIR), kosong = hitungStatus(temu, '');
+  return butir('Kehadiran', temu.length ? hadirTertulis(temu) : 'Belum ada pertemuan', [tidak && tidak + ' tidak hadir', kosong && kosong < temu.length && kosong + ' belum tercatat'].filter(Boolean).join(', '));
+}
 
 /** Pasangan judul dan nilai, dengan keterangan kecil di bawahnya kalau ada. */
 function butir(judul, nilai, ket) { return el('div', {}, el('dt', {}, judul), el('dd', {}, el('strong', {}, nilai), ket ? el('div', {}, ket) : '')); }
@@ -5621,18 +5634,17 @@ function panelRekap() {
   const masa = daftarMasa()[0], temu = temuSaya(masa[0]);
   return el('section', { kelas: 'panel' },
     el('header', {}, el('h2', {}, 'Rekap ' + masa[1]), el('button', { kelas: 'taut', type: 'button', klik: function () { dipilih.masa = masa[0]; bukaTab('rekap'); } }, 'Lihat rekap')),
-    el('dl', {}, data.pengurus || data.pembina ? '' : butirIuran(masa[0], ''), data.baru ? '' : butir('Kehadiran', temu.length ? hadirTertulis(temu) : 'Belum ada pertemuan')));
+    el('dl', {}, data.pengurus || data.pembina ? '' : butirIuran(masa[0], ''), data.baru ? '' : butirKehadiran(temu)));
 }
 
 function rekapSaya(masa, namaMasa) {
   const temu = temuSaya(masa);
   const bayar = data.pembayaran.concat(data.iuranPc ? data.iuranPc.pembayaran : []).filter(function (b) { return b.tanggal.indexOf(masa) === 0; }).reduce(function (n, b) { return n + b.nominal; }, 0);
-  const tidak = hitungStatus(temu, TIDAK_HADIR), kosong = hitungStatus(temu, '');
   return [
     el('div', { kelas: 'panel' }, el('dl', { style: 'margin-top:0' },
       butirIuran(masa, ' ' + namaMasa),
       butir('Dibayar ' + namaMasa, bayar ? rupiah(bayar) : 'Tidak ada pembayaran'),
-      data.baru ? '' : butir('Kehadiran', temu.length ? hadirTertulis(temu) : 'Belum ada pertemuan', [tidak && tidak + ' tidak hadir', kosong && kosong + ' belum tercatat'].filter(Boolean).join(', ')))),
+      data.baru ? '' : butirKehadiran(temu))),
     temu.length && !data.baru ? el('ul', { kelas: 'daftar' }, perKegiatan(temu).map(function (g) {
       if (g.temu.length < 2) return el('li', {}, el('div', { kelas: 'isi' }, el('div', {}, g.nama), el('div', {}, tanggalPanjang(dariIso(g.temu[0].t)))), el('span', {}, KEHADIRAN[g.temu[0].s]));
       return barisRinci(g.nama, [hadirTertulis(g.temu)], function () {
@@ -6651,7 +6663,10 @@ function rekapAnggota(d, masa, namaMasa) {
       belum: o.lunas ? jatuhTempo.filter(function (i) { return o.lunas.indexOf(i) < 0 && o.nominal[i]; }) : null
     });
   });
-  const seharusnya = orang.reduce(function (n, o) { return n + o.temu.length; }, 0);
+  // Yang daftar hadirnya belum dicatat sama sekali tidak ikut rata-rata, karena bukan berarti tidak ada yang hadir.
+  const dicatat = dalam.filter(function (i) { return d.anggota.some(function (o) { return o.h.indexOf(i) >= 0 || o.t.indexOf(i) >= 0; }); });
+  const bernama = dicatat.map(function (i) { return d.temu[i].k + '|' + d.temu[i].t; });
+  const seharusnya = orang.reduce(function (n, o) { return n + o.temu.filter(function (x) { return bernama.indexOf(x.k + '|' + x.t) >= 0; }).length; }, 0);
   const hadir = orang.reduce(function (n, o) { return n + hitungStatus(o.temu, HADIR); }, 0);
   const lunas = orang.filter(function (o) { return o.belum && !o.belum.length; }).length;
   const kurang = orang.reduce(function (n, o) { return n + kurangIuran(o); }, 0);
@@ -6668,7 +6683,7 @@ function rekapAnggota(d, masa, namaMasa) {
     el('div', { kelas: 'panel' }, el('dl', { style: 'margin-top:0' },
       d.masuk ? butir('Iuran ' + namaMasa, lunas + ' dari ' + orang.length + ' anggota lunas', kurang ? 'Belum masuk ' + rupiah(kurang) : '') : '',
       d.masuk ? butir('Diterima ' + namaMasa, rupiah(masa.length > 4 ? d.masuk[+masa.slice(5) - 1] : d.masuk.reduce(function (a, b) { return a + b; }, 0)), 'Menurut tanggal bayar') : '',
-      butir('Kehadiran', dalam.length ? dalam.length + ' pertemuan' : 'Belum ada pertemuan', seharusnya ? 'Rata-rata ' + Math.round(hadir / seharusnya * 100) + '% anggota hadir' : ''))),
+      butir('Kehadiran', dalam.length ? dalam.length + ' pertemuan' : 'Belum ada pertemuan', [seharusnya && 'Rata-rata ' + Math.round(hadir / seharusnya * 100) + '% anggota hadir', dalam.length > dicatat.length && (dicatat.length ? dalam.length - dicatat.length + ' belum ada daftar hadirnya' : 'Belum ada daftar hadirnya')].filter(Boolean).join(', ')))),
     susun, wadah
   ];
 }
@@ -6698,12 +6713,14 @@ function rekapPerKegiatan(d, dalam, orang, namaMasa) {
   const siapa = function (x, s) { return orang.filter(function (o) { return o.temu.some(function (y) { return y.k === x.k && y.t === x.t && y.s === s; }); }); };
   const saring = function () {
     ganti(ul, perKegiatan(temu.filter(function (x) { return !pilih.input.value || x.o === pilih.input.value; })).map(function (g) {
-      const n = g.temu.reduce(function (j, x) { return j + siapa(x, HADIR).length; }, 0);
-      return barisRinci(g.nama, [g.oleh, g.temu.length > 1 ? g.temu.length + ' pertemuan, rata-rata ' + Math.round(n / g.temu.length) + ' hadir' : tanggalPanjang(dariIso(g.temu[0].t)) + ', ' + n + ' hadir'], function () {
+      const dicatat = g.temu.filter(function (x) { return siapa(x, HADIR).length || siapa(x, TIDAK_HADIR).length; });
+      const n = dicatat.reduce(function (j, x) { return j + siapa(x, HADIR).length; }, 0);
+      const banyak = !dicatat.length ? 'belum ada daftar hadirnya' : g.temu.length > 1 ? 'rata-rata ' + Math.round(n / dicatat.length) + ' hadir' : n + ' hadir';
+      return barisRinci(g.nama, [g.oleh, (g.temu.length > 1 ? g.temu.length + ' pertemuan' : tanggalPanjang(dariIso(g.temu[0].t))) + ', ' + banyak], function () {
         return g.temu.map(function (x) {
           const ada = siapa(x, HADIR);
           return el('div', {}, el('strong', {}, tanggalPanjang(dariIso(x.t))),
-            el('p', {}, ada.length + ' hadir, ' + siapa(x, TIDAK_HADIR).length + ' tidak hadir, ' + siapa(x, '').length + ' belum tercatat.'),
+            el('p', {}, dicatat.indexOf(x) < 0 ? 'Belum ada daftar hadirnya. Namanya dicatat di Daftar hadir.' : ada.length + ' hadir, ' + siapa(x, TIDAK_HADIR).length + ' tidak hadir, ' + siapa(x, '').length + ' belum tercatat.'),
             ada.length ? el('p', { kelas: 'redup' }, 'Hadir: ' + ada.map(function (o) { return o.nama; }).join(', ')) : '');
         });
       });
