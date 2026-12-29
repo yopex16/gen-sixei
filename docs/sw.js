@@ -4,8 +4,8 @@
  * VERSI diisi bangun.js dan berganti setiap kali isi aplikasi berubah. Versi baru diunduh di belakang layar, lalu
  * menunggu sampai anggota menekan Perbarui, atau sampai aplikasinya ditutup dan dibuka lagi.
  */
-const VERSI = 'gen-sixei-459e088e525f';
-const SIDIK = '595af8d5d0ad794a90b887cc51d78c1a12212b54b5d1d9514e317b2e83227b36';   // SHA-256 halamannya
+const VERSI = 'gen-sixei-757dce66f2d0';
+const SIDIK = '204517d8aed2e9aecfcf75d6f2b38e127176d901f1ba32905077ca010b7d9911';   // SHA-256 halamannya
 const BERKAS = ['versi.json', 'manifest.webmanifest', 'ikon-192.png', 'ikon-512.png', 'ikon-apel.png', 'lencana.png'];
 
 self.addEventListener('install', function (ev) {
