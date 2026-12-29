@@ -607,6 +607,23 @@
     .rekap-uang tr > :nth-child(2) { text-align: left; }
     .rekap-uang small { display: inline; margin-right: .45rem; }
   }
+  /* Materi yang dicetak: centang, nomor urut, nama, lalu halamannya. */
+  .cetak ul { list-style: none; margin: 0; padding: 0; }
+  .cetak label { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; padding: .3rem 0; cursor: pointer; }
+  .cetak li { border-top: 1px solid var(--garis); }
+  .cetak input { width: 1.15rem; height: 1.15rem; min-height: 0; accent-color: var(--utama); flex: none; }
+  .cetak .no { flex: none; width: 1.6rem; text-align: right; font-variant-numeric: tabular-nums; }
+  .cetak .nama { flex: 1; min-width: 0; }
+  .cetak .nama small { display: block; font-size: .875rem; }
+  .cetak small.tanda { color: var(--jingga-tua); font-weight: 600; }
+  .cetak .hal { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .cetak .lepas .nama { color: var(--redup); }
+  .cetak .semua { font-weight: 600; }
+  .berdua { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; align-items: end; }
+  .berdua:has(.pilih-tulis > .isian:nth-child(2):not([hidden])) { align-items: start; }
+  .masalah h3 { margin: 0; }
+  .masalah p { margin: 0; }
+  ul.butir { margin: 0; padding-left: 1.2rem; display: grid; gap: .5rem; }
   /* GBPP: satu kolom untuk setiap tahun di layar lebar, satu baris untuk setiap tahun di HP. */
   .rinci-kode + .grid, .rinci-kode + .isian { padding-left: 0; }
   .bidang-gbpp.daftar .isi > .lengkap { color: var(--baik); font-weight: 600; }
@@ -1515,6 +1532,15 @@ function panelDering(ajakan) {
 
 /** Versi yang sedang berjalan ada di atas. bangun.js menyalinnya ke versi.json, yang dibaca aplikasi versi sebelumnya. */
 const RIWAYAT = [
+  { versi: 31.1, tanggal: '2026-12-30', ringkas: 'Laporan, pengadaan, dan layanan punya ukurannya sendiri.', isi: [
+    'Alat kerja pengurus bertambah. Tampilan untuk anggota dan pembina tidak berubah.'
+  ], pengurus: [
+    'Halaman baru "Cara ukur": kegiatan yang bukan acara dinilai dari dokumen yang selesai, barang yang diterima, jumlah yang tercapai, atau layanan yang diberikan. Pilihannya sudah diusulkan.',
+    'Acara yang disiapkan panitia, misalnya PKJD dan MPPC, dinilai dari panitianya dan acaranya. Kalau acaranya baru tahun depan, yang dinilai tahun ini persiapannya.',
+    'Angkanya sama di Kegiatan, Lembar LPJ, dan GBPP. Lembar LPJ juga menyebut berapa kegiatan yang sudah punya catatan.',
+    'Materi sidang punya bab "Analisa masalah dan tindak lanjut". Kesimpulan dan sarannya disusun sendiri, dan sebab setiap kegiatan bisa dipilih sekaligus di satu halaman.',
+    'Materi yang dicetak bisa dicentang. Sampul, nomor urut, dan daftar isinya mengikuti centangnya.'
+  ] },
   { versi: 31, tanggal: '2026-12-29', ringkas: 'Kegiatan jenjang di atas dinilai dari keikutsertaan kita.', isi: [
     'Alat kerja pengurus bertambah. Tampilan untuk anggota dan pembina tidak berubah.'
   ], pengurus: [
@@ -2571,6 +2597,8 @@ const HALAMAN_LAIN = {
   keikutsertaan: { isi: tabIkut, induk: 'beranda', kerja: true },
   'isi-ikut': { isi: tabIsiIkut, induk: 'beranda', kerja: true },
   'isi-peran': { isi: tabIsiPeran, induk: 'beranda', kerja: true },
+  ukur: { isi: tabUkur, induk: 'kegiatan', kerja: true },
+  analisa: { isi: tabAnalisa, induk: 'beranda', kerja: true },
   keputusan: { isi: tabKeputusan, induk: 'beranda', kerja: true },
   'isi-keputusan': { isi: tabIsiKeputusan, induk: 'beranda', kerja: true },
   'baca-surat': { isi: tabBacaSurat, induk: 'beranda', diam: true },
@@ -2732,6 +2760,7 @@ function panelKerja() {
       pintu('isi-pelaksanaan', 'rekap', 'Isi pelaksanaan', function () { dipilih.kegiatan = null; dipilih.pelaksanaan = null; }),
       pintu('daftar-hadir', 'hadir', 'Daftar hadir', function () { dipilih.kegiatan = null; dipilih.tanggal = ''; }),
       pintu('keikutsertaan', 'panitia', 'Keikutsertaan', function () { dipilih.tahunIkut = ''; dipilih.hasilIkut = null; }),
+      pintu('ukur', 'rancangan', 'Cara ukur', function () { dipilih.tahunUkur = ''; dipilih.hasilUkur = null; }),
       pintu('rekap', 'daftar', data.pengurus.semua ? 'Rekap kehadiran' : 'Rekap anggota')]),
     kelompok('Anggota dan surat', [
       pintu('broadcast', 'pesan', 'Kirim broadcast'),
@@ -3089,7 +3118,7 @@ function spandukKegiatan() {
   if (data.baru) return [];
   const kini = new Date(), hari = nomorHari(kini), menit = kini.getHours() * 60 + kini.getMinutes(), hasil = [];
   data.kegiatan.forEach(function (k) {
-    if (!k.kode || !kegiatanDiikuti(k, data.saya.ranting)) return;
+    if (!k.kode || bukanAcara(k) || !kegiatanDiikuti(k, data.saya.ranting)) return;
     const j = jadwalKegiatan(k);
     j.hari.some(function (h) {
       if (h < hari || h > hari + SPANDUK_MUKA) return false;
@@ -4432,6 +4461,7 @@ function terakhirKosong(k) { return jadwalKegiatan(k).semua < 2 ? 0 : hariKosong
 
 /** Sama, termasuk kegiatan yang hanya sekali. */
 function hariKosong(k) {
+  if (tanpaKali(k)) return 0;   // tidak dihitung per kali, lihat Cara ukur
   // kali kosong (null) untuk kegiatan yang Waktunya belum menyebut seberapa sering.
   return (jadwalKegiatan(k).kali || []).filter(function (x) { return x.s === 'lewat'; }).map(function (x) { return x.c ? x.c.h : x.h; }).filter(Boolean).pop() || 0;
 }
@@ -4459,7 +4489,7 @@ function jamPada(k, x) { return x.c && x.c.j || k.jam; }
 /** Hari berikutnya yang kehadirannya sudah bisa dijawab: hari ini, atau dalam 3 hari kalau pengurus sudah memastikannya. */
 function hariDijawab(k) {
   const kini = nomorHari(new Date());
-  if (!k.kode || !kegiatanDiikuti(k, data.saya.ranting)) return null;
+  if (!k.kode || bukanAcara(k) || !kegiatanDiikuti(k, data.saya.ranting)) return null;
   return pertemuan(k, 1, 31).filter(function (t) {
     const temu = temuPada(k, t), h = nomorHari(t);
     return h === kini ? temu.length : h <= kini + SPANDUK_MUKA && temu.some(function (x) { return x.pasti; });
@@ -4470,7 +4500,7 @@ function hariDijawab(k) {
 function kegiatanHariIni() {
   const kini = new Date();
   return data.kegiatan.filter(function (k) {
-    return k.kode && kegiatanDiikuti(k, data.saya.ranting) && jadwalKegiatan(k).hari.indexOf(nomorHari(kini)) >= 0 && temuPada(k, kini).length;
+    return k.kode && !bukanAcara(k) && kegiatanDiikuti(k, data.saya.ranting) && jadwalKegiatan(k).hari.indexOf(nomorHari(kini)) >= 0 && temuPada(k, kini).length;
   });
 }
 
@@ -4562,6 +4592,7 @@ function barisKegiatan(k) {
     milikku(k) || j.semua > 1 || k.laksana.length ? pintu('Pelaksanaan', 'pelaksanaan') : '',
     boleh ? pintu(boleh === 'biaya' ? 'Ubah biaya' : tanggalKegiatan(k) || j.semua > 1 ? 'Ubah' : 'Isi jadwal atau ubah', 'isi-kegiatan') : '',
     pengurus && pertemuan(k, -1, 1).length ? pintu('Daftar hadir', 'daftar-hadir') : '',
+    k.ukur && boleh === 'semua' ? el('button', { kelas: 'taut', type: 'button', 'aria-label': 'Isi capaian, ' + k.nama, klik: function () { bukaUkur(tahunKegiatan(k)); } }, 'Isi capaian') : '',
     hapus ? hapus.tombol : ''
   ]).filter(Boolean);
   return el('li', {},
@@ -4571,7 +4602,7 @@ function barisKegiatan(k) {
       el('div', {}, [k.oleh, k.bidang].filter(Boolean).join(', ')),
       el('div', {}, kapanKegiatan(k)),
       t && t.getFullYear() !== tahunKegiatan(k) ? el('div', {}, 'Tahun anggaran ' + tahunKegiatan(k)) : '',
-      j.semua > 1 ? el('div', {}, capaianTertulis(j)) : boleh === 'semua' && !j.kali ? el('div', { kelas: 'tanda' }, 'Pencapaiannya belum bisa dihitung. Isi Waktunya, misalnya Sebulan sekali.') : '',
+      k.ukur ? el('div', {}, kalimatUkur(k.ukur)) : j.semua > 1 ? el('div', {}, capaianTertulis(j)) : boleh === 'semua' && !j.kali ? el('div', { kelas: 'tanda' }, 'Pencapaiannya belum bisa dihitung. Isi Waktunya, misalnya Sebulan sekali.') : '',
       tempatTertulis(k, t) ? el('div', {}, tempatTertulis(k, t)) : '',
       data.pengurus && peta ? el('div', {}, tautPeta(peta)) : '',
       data.pengurus && k.sasaran ? el('div', {}, 'Sasaran: ' + sasaranTertulis(k)) : '',
@@ -4602,8 +4633,9 @@ function persenDari(n, semua) {
 
 /** Berapa kali yang harus terlaksana dari beberapa kegiatan, menurut keadaannya. */
 function hitungCapaian(daftar) {
-  const h = { terisi: 0, lewat: 0, nanti: 0, semua: 0, tanpaWaktu: 0 };
+  const h = { terisi: 0, lewat: 0, nanti: 0, semua: 0, tanpaWaktu: 0, ukur: 0 };
   daftar.forEach(function (k) {
+    if (tanpaKali(k)) { h.ukur++; return; }
     const j = jadwalKegiatan(k);
     if (!j.kali) { h.tanpaWaktu++; return; }
     j.kali.forEach(function (x) { h[x.s]++; h.semua++; });
@@ -4645,7 +4677,7 @@ function gambaranCapaian(judul, daftar, perRanting, tahun) {
   const bagian = nama.map(function (n) { return { nama: n, h: hitungCapaian(isi[n]) }; }).filter(function (x) { return x.h.semua; })
     .sort(function (a, b) { return b.h.terisi / b.h.semua - a.h.terisi / a.h.semua || a.nama.localeCompare(b.nama); });
   return el('section', { kelas: 'panel gambaran' },
-    el('div', {}, el('h2', {}, judul), el('p', { kelas: 'redup' }, daftar.length + ' kegiatan, ' + h.semua + ' kali harus terlaksana di tahun anggaran ' + tahun + '.')),
+    el('div', {}, el('h2', {}, judul), el('p', { kelas: 'redup' }, daftar.length - h.ukur + ' kegiatan, ' + h.semua + ' kali harus terlaksana di tahun anggaran ' + tahun + '.')),
     el('div', { kelas: 'utama' }, cincinCapaian(h), el('ul', { kelas: 'hitungan' }, KEADAAN_KALI.map(function (a) {
       return el('li', {}, el('i', { kelas: a[0] }), a[1], el('strong', {}, h[a[0]] + ' kali'));
     }))),
@@ -4654,7 +4686,8 @@ function gambaranCapaian(judul, daftar, perRanting, tahun) {
         el('div', { kelas: 'batang', 'aria-hidden': 'true' }, el('span', { style: 'width:' + x.h.terisi / x.h.semua * 100 + '%' })),
         el('small', {}, x.h.terisi + ' dari ' + x.h.semua + ' kali'));
     })) : '',
-    h.tanpaWaktu ? el('p', { kelas: 'redup' }, h.tanpaWaktu + ' kegiatan belum terhitung karena Waktunya belum ditentukan.') : '');
+    h.tanpaWaktu ? el('p', { kelas: 'redup' }, h.tanpaWaktu + ' kegiatan belum terhitung karena Waktunya belum ditentukan.') : '',
+    h.ukur ? el('p', { kelas: 'redup' }, h.ukur + ' kegiatan lain bukan acara, jadi tidak dihitung per kali. Capaiannya tertulis di daftarnya.') : '');
 }
 
 /** Pilihan kegiatan siapa yang dilihat. Anggota tidak memilih: yang tampil selalu kegiatan cabang dan rantingnya. */
@@ -4737,7 +4770,7 @@ function tabKegiatan(tetap) {
   ranting.input.addEventListener('change', saring);
   tahun.input.addEventListener('change', function () { dipilih.tahun = tahun.input.value; saring(); });
   saring();
-  return [el('h1', {}, 'Kegiatan'), tambah, kelompok.length ? ruas : '', semuaRanting.length ? ranting : '', bertahun ? tahun : '',
+  return [el('h1', {}, 'Kegiatan'), tambah, data.pengurus ? aman(ajakUkurKegiatan) : '', kelompok.length ? ruas : '', semuaRanting.length ? ranting : '', bertahun ? tahun : '',
     el('form', { kelas: 'cari', role: 'search', 'data-ringan': '', kirim: function (ev) { ev.preventDefault(); saring(); cari.input.blur(); } },
       cari, el('button', { kelas: 'tombol', type: 'submit' }, ikon('cari'), 'Cari')),
     atas, jumlah, wadah];
@@ -5324,7 +5357,7 @@ function tabPelaksanaan() {
   return [
     el('div', { kelas: 'bagian' }, el('h1', {}, k.nama), el('p', { kelas: 'redup' }, k.oleh + '. Tahun anggaran ' + tahunKegiatan(k) + '. ' + kapanKegiatan(k).replace(/\.?$/, '.'))),
     data.pengurus ? '' : rincianKegiatan(k, j),
-    j.semua > 1 ? el('section', { kelas: 'panel capaian' }, el('strong', {}, persen(j)), el('div', {},
+    k.ukur ? panelUkur(k) : j.semua > 1 ? el('section', { kelas: 'panel capaian' }, el('strong', {}, persen(j)), el('div', {},
       el('div', { kelas: 'batang', 'aria-hidden': 'true' }, el('span', { style: 'width:' + persen(j) })),
       el('p', {}, j.terisi + ' dari ' + j.semua + ' ' + satuanKali(j) + ' terlaksana.'),
       el('p', { kelas: 'redup' }, j.belum ? j.belum + ' ' + satuanKali(j) + ' sudah lewat dan belum diisi.' : 'Sampai hari ini tidak ada yang tertinggal.')))
@@ -5332,7 +5365,7 @@ function tabPelaksanaan() {
     terisi.length ? el('div', { kelas: 'panel' }, el('dl', { style: 'margin-top:0' }, butir('Rata-rata hadir', terhitung.length ? Math.round(jumlah('n') / terhitung.length) + ' orang' : 'Belum tercatat'),
       milik ? butir('Kolekta', rupiah(jumlah('u'))) : '', milik && jumlah('b') ? butir('Pengeluaran', rupiah(jumlah('b'))) : '')) : '',
     milik ? el('div', {}, el('button', { kelas: 'tombol', type: 'button', klik: function () { bukaPelaksanaan(k, tanggalUsulan(k)); } }, 'Isi pelaksanaan')) : '',
-    j.semua > 1 ? el('section', { kelas: 'bagian' }, el('h2', {}, 'Yang harus terlaksana'),
+    j.semua > 1 && !tanpaKali(k) ? el('section', { kelas: 'bagian' }, el('h2', {}, 'Yang harus terlaksana'),
       el('div', { kelas: 'arti' }, [['terisi', 'Terlaksana'], ['lewat', 'Belum diisi'], ['nanti', 'Akan datang']].map(function (a) { return el('span', {}, el('i', { kelas: 'kotak ' + a[0] }), a[1]); })),
       milik ? el('p', { kelas: 'redup' }, 'Ketuk tanggalnya untuk mengisi atau mengubah.') : '',
       j.serentak.length ? el('p', { kelas: 'redup' }, 'Setiap tempat punya kotaknya sendiri: ' + j.serentak.map(function (d) { return singkatTempat(d) + ' untuk ' + d; }).join(', ') + '.') : '', kotakKali(k, j, milik)) : '',
@@ -5731,7 +5764,7 @@ function temuSaya(masa) {
   data.hadir.concat((simpanan.isi.antre && simpanan.isi.antre.absen || []).map(function (a) { return { k: a.kode, t: a.tanggal, s: a.status, n: a.nama }; }))
     .forEach(function (h) { if (h.t.indexOf(masa) === 0 && h.t <= iso(new Date())) jawab[h.k + '|' + h.t] = h; });
   data.kegiatan.forEach(function (k) {
-    if (!k.kode || !kegiatanDiikuti(k, data.saya.ranting)) return;
+    if (!k.kode || bukanAcara(k) || !kegiatanDiikuti(k, data.saya.ranting)) return;
     jadwalKegiatan(k).tercatat.filter(function (h) { return h <= nomorHari(new Date()); }).map(dariNomor).forEach(function (t) {
       const kunci = k.kode + '|' + iso(t);
       if (iso(t).indexOf(masa) !== 0) return;
@@ -8342,9 +8375,9 @@ function tanggalForum(d) {
 /** Kegiatan menurut catatannya, dengan koreksi dan keterangan yang diisi di lembar LPJ. */
 function kegiatanLpj(d) {
   return d.kegiatan.map(function (k) {
-    const b = barisLpj(d, 'Kegiatan', k.kode)[0] || {}, status = k.ikut ? k.ikut.status : b.status || k.status;
-    const capaian = k.ikut ? k.ikut.capaian : status === TERLAKSANA ? 100 : status !== SEBAGIAN ? 0 : +b.capaian || (k.capaian > 0 && k.capaian < 100 ? k.capaian : 50);
-    return { k: k, b: b, nama: k.nama, program: k.program, bidang: k.bidang, status: status, capaian: capaian, mutu: b.mutu || '', uraian: b.isi || '', kendala: b.kendala || k.kendala, lanjut: b.lanjut || '', kebijakan: !k.ikut && (b.jenis ? b.jenis === KEBIJAKAN : k.kebijakan), ikut: k.ikut || null };
+    const b = barisLpj(d, 'Kegiatan', k.kode)[0] || {}, status = k.ikut ? k.ikut.status : k.ukur ? statusUkur(k.ukur, [b.status, k.status]) : b.status || k.status;
+    const capaian = k.ikut ? k.ikut.capaian : k.ukur ? k.ukur.p : status === TERLAKSANA ? 100 : status !== SEBAGIAN ? 0 : +b.capaian || (k.capaian > 0 && k.capaian < 100 ? k.capaian : 50);
+    return { k: k, b: b, nama: k.nama, program: k.program, bidang: k.bidang, status: status, capaian: capaian, mutu: b.mutu || '', uraian: b.isi || '', kendala: b.kendala || k.kendala, lanjut: b.lanjut || '', kebijakan: !k.ikut && (b.jenis ? b.jenis === KEBIJAKAN : k.kebijakan), ikut: k.ikut || null, ukur: k.ukur || null };
   });
 }
 
@@ -8370,8 +8403,8 @@ function hitunganLpj(d) {
   const rekap = function (s, no, nama) {
     const banyak = function (status) { return s.filter(function (x) { return x.status === status; }).length; }, program = {};
     s.forEach(function (x) { program[x.program || x.nama] = true; });
-    const a = banyak(TERLAKSANA), b = banyak(SEBAGIAN);
-    return { no: no, nama: nama, isi: s, program: Object.keys(program).length, terlaksana: a, sebagian: b, belum: s.length - a - b, capaian: rata(s), pagu: s.reduce(function (n, x) { return n + x.k.biaya; }, 0), belanja: s.reduce(function (n, x) { return n + x.k.belanja; }, 0) };
+    const a = banyak(TERLAKSANA), b = banyak(SEBAGIAN), nilai = s.filter(dinilaiLpj);
+    return { no: no, nama: nama, isi: s, program: Object.keys(program).length, terlaksana: a, sebagian: b, belum: nilai.length - a - b, tunggu: s.length - nilai.length, capaian: rata(nilai), pagu: s.reduce(function (n, x) { return n + x.k.biaya; }, 0), belanja: s.reduce(function (n, x) { return n + x.k.belanja; }, 0) };
   };
   const bidang = [1, 2, 3, 4, 5].concat(tetap.some(function (x) { return !x.bidang; }) ? 0 : []).map(function (i) { return rekap(tetap.filter(function (x) { return x.bidang === i; }), i, i ? NAMA_BIDANG[i - 1] : 'Tanpa bidang'); });
   const uang = d.apb.map(function (a) {
@@ -8384,7 +8417,7 @@ function hitunganLpj(d) {
   });
   const akhir = uang[uang.length - 1], tunai = angkaLpj(d, 'Kas', 'tunai'), bank = angkaLpj(d, 'Kas', 'bank'), buku = akhir.masuk.r - akhir.keluar.r;
   return {
-    ikut: hitunganIkut(d, semua), kegiatan: semua, tetap: rekap(tetap, 0, 'Semua bidang'), kebijakan: semua.filter(function (x) { return x.kebijakan; }), bidang: bidang, uang: uang, ada: !!(uang[0].masuk.a || uang[0].keluar.a || uang[0].masuk.r || uang[0].keluar.r),
+    ikut: hitunganIkut(d, semua), data: { semua: semua.length, ada: semua.filter(function (x) { return !belumTiba(x) && punyaCatatan(x); }).length, nanti: semua.filter(belumTiba).length }, kegiatan: semua, tetap: rekap(tetap, 0, 'Semua bidang'), kebijakan: semua.filter(function (x) { return x.kebijakan; }), bidang: bidang, uang: uang, ada: !!(uang[0].masuk.a || uang[0].keluar.a || uang[0].masuk.r || uang[0].keluar.r),
     saldo: { sampai: akhir.sampai, buku: buku, tunai: tunai, bank: bank, kas: tunai + bank, selisih: tunai + bank - buku, terisi: !!(isiLpj(d, 'Kas', 'tunai') || isiLpj(d, 'Kas', 'bank')) }
   };
 }
@@ -8468,7 +8501,7 @@ function gambarCapaian(h, x, y, l, rekap, o) {
     if (b.isi.length) {
       h.kotak(x + namaL, y + (tinggi - tebal) / 2, ruang, tebal, CAT.latar, 3);
       if (b.capaian) h.kotak(x + namaL, y + (tinggi - tebal) / 2, Math.max(1.5, ruang * b.capaian / 100), tebal, CAT.realisasi, 3);
-      h.tulis(persenLpj(b.capaian), x + namaL + ruang + 8, tengah, { u: u * 1.1, tebal: true, warna: CAT.tinta });
+      h.tulis(persenRekap(b), x + namaL + ruang + 8, tengah, { u: u * 1.1, tebal: true, warna: CAT.tinta });
     } else h.tulis('Tidak ada kegiatan', x + namaL, tengah, { u: u * 0.95, warna: CAT.redup });
     [b.isi.length, b.terlaksana, b.sebagian, b.belum].forEach(function (n, i) { h.tulis(String(n), kolom[i], tengah, { u: u * 1.1, tebal: jumlah, rata: 'kanan', warna: CAT.tinta }); });
     y += tinggi;
@@ -8567,7 +8600,7 @@ function slideLpj(d, H) {
 
   // Tiga ukuran dalam satu slide
   const T = H.tetap, ukuran = [];
-  if (T.isi.length) ukuran.push([H.ikut.ada ? 'Capaian program sendiri' : 'Capaian kegiatan', T.capaian / 100, T.terlaksana + ' terlaksana, ' + T.sebagian + ' sebagian, ' + T.belum + ' belum, dari ' + T.isi.length + ' kegiatan']);
+  if (T.isi.length) ukuran.push([H.ikut.ada ? 'Capaian program sendiri' : 'Capaian kegiatan', T.capaian / 100, T.terlaksana + ' terlaksana, ' + T.sebagian + ' sebagian, ' + T.belum + ' belum, dari ' + T.isi.length + ' kegiatan' + (T.tunggu ? ', ' + T.tunggu + ' tidak dinilai' : '')]);
   if (H.ikut.dinilai.length) ukuran.push(['Keikutsertaan', H.ikut.capaian / 100, kalimatIkut(H.ikut)]);
   if (U.masuk.a) ukuran.push(['Pendapatan masuk', U.masuk.r / U.masuk.a, rupiah(U.masuk.r) + ' dari rancangan ' + rupiah(U.masuk.a)]);
   if (U.keluar.a) ukuran.push(['Belanja terpakai', U.keluar.r / U.keluar.a, rupiah(U.keluar.r) + ' dari rancangan ' + rupiah(U.keluar.a)]);
@@ -8588,13 +8621,13 @@ function slideLpj(d, H) {
 
   // Program
   if (T.isi.length) {
-    const p = buat('Capaian program ' + persenLpj(T.capaian) + ' dari ' + T.isi.length + ' kegiatan yang ditetapkan', 'Capaian adalah rata-rata persentase pelaksanaan setiap kegiatan.'), baris = H.bidang.concat(T);
+    const p = buat('Capaian program ' + persenLpj(T.capaian) + ' dari ' + T.isi.length + ' kegiatan yang ditetapkan', 'Capaian adalah rata-rata persentase pelaksanaan setiap kegiatan. ' + kalimatData(H)), baris = H.bidang.concat(T);
     gambarCapaian(p.h, X, p.y, L, baris, { u: 12, tinggi: Math.min(50, (dasar - p.y - 22) / baris.length) });
     H.bidang.filter(function (b) { return b.isi.length; }).forEach(function (b) {
       const catatan = barisLpj(d, 'Bidang', String(b.no))[0];
-      tabel((b.no ? 'Bidang ' + ROMAWI[b.no - 1] : 'Kegiatan tanpa bidang') + ' mencapai ' + persenLpj(b.capaian), (b.no ? b.nama + '. ' : '') + (catatan && catatan.isi ? butirTeks(catatan.isi).join(' ') : b.program + ' program, ' + b.isi.length + ' kegiatan.'),
+      tabel((b.no ? 'Bidang ' + ROMAWI[b.no - 1] : 'Kegiatan tanpa bidang') + (b.tunggu >= b.isi.length ? ' belum dinilai' : ' mencapai ' + persenLpj(b.capaian)), (b.no ? b.nama + '. ' : '') + (catatan && catatan.isi ? butirTeks(catatan.isi).join(' ') : b.program + ' program, ' + b.isi.length + ' kegiatan.'),
         [['Kegiatan', 0.3], ['Pelaksanaan', 0.22], ['Capaian', 0.17], ['Keterangan dan tindak lanjut', 0.31]],
-        b.isi.map(function (x) { return [x.nama, waktuLpj(x.k) || 'Belum ditentukan', x.status + (x.status === SEBAGIAN ? ' ' + x.capaian + '%' : ''), [x.kendala || x.uraian, x.lanjut].filter(Boolean).join('\n') || '-']; }));
+        b.isi.map(function (x) { return [x.nama, waktuLpj(x.k) || 'Belum ditentukan', x.status + (x.status === SEBAGIAN ? ' ' + x.capaian + '%' : '') + (x.ukur ? '\n' + x.ukur.t : ''), [x.kendala || x.uraian, x.lanjut].filter(Boolean).join('\n') || '-']; }));
     });
   }
   if (H.ikut.ada) tabel(H.ikut.dinilai.length ? 'Keikutsertaan ' + persenLpj(H.ikut.capaian) : 'Keikutsertaan dalam kegiatan jenjang di atas', kalimatIkut(H.ikut), [['Kegiatan', 0.27], ['Penyelenggara', 0.19], ['Hasil', 0.3], ['Uraian dan kendala', 0.24]],
@@ -8758,7 +8791,7 @@ function isiLembarLpj(d, muat) {
   for (let t = TAHUN_ANGGARAN_AWAL; t <= d.sampai; t++) tahunnya.push(String(t));
   const tahun = isian('Tahun LPJ', { pilihan: tahunnya, value: String(d.tahun), required: true }), unit = isian('LPJ milik', { pilihan: d.daftar, value: d.unit, required: true });
   [tahun, unit].forEach(function (x) { x.input.querySelector('option').remove(); x.input.addEventListener('change', function () { muat({ tahun: tahun.input.value, unit: unit.input.value }); }); });
-  return [el('div', { kelas: 'grid' }, d.daftar.length > 1 ? unit : '', tahun), hasilLpj(d, H), d.milik ? kesiapanLpj(d, H) : keadaanLpj(d), ringkasProgram(d, H), ringkasIkut(d, H), ringkasUang(d, H), ringkasSaldo(d, H)];
+  return [el('div', { kelas: 'grid' }, d.daftar.length > 1 ? unit : '', tahun), hasilLpj(d, H), ajakUkur(d), d.milik ? kesiapanLpj(d, H) : keadaanLpj(d), ringkasProgram(d, H), ringkasIkut(d, H), ringkasUang(d, H), ringkasSaldo(d, H)];
 }
 
 /** Presentasi dan file yang bisa diunduh. Semuanya dibuat di HP ini dari angka yang sama. */
@@ -8820,10 +8853,10 @@ function kesiapanLpj(d, H) {
 function ringkasProgram(d, H) {
   const T = H.tetap;
   if (!T.isi.length) return H.ikut.ada ? '' : el('p', { kelas: 'redup' }, 'Belum ada kegiatan ' + d.unit + ' untuk tahun ' + d.tahun + '.');
-  return el('section', { kelas: 'panel tumpuk' }, el('div', {}, el('h2', {}, 'Capaian program ' + (H.ikut.ada ? 'sendiri ' : '') + persenLpj(T.capaian)), el('p', { kelas: 'redup' }, 'Rata-rata pelaksanaan ' + T.isi.length + ' kegiatan yang ditetapkan forum' + (H.kebijakan.length ? '. ' + H.kebijakan.length + ' kegiatan di luar rencana dilaporkan sendiri.' : '.') + (H.ikut.ada ? ' Kegiatan jenjang di atas dilaporkan di Keikutsertaan.' : ''))),
+  return el('section', { kelas: 'panel tumpuk' }, el('div', {}, el('h2', {}, 'Capaian program ' + (H.ikut.ada ? 'sendiri ' : '') + persenLpj(T.capaian)), el('p', { kelas: 'redup' }, 'Rata-rata pelaksanaan ' + (T.tunggu ? T.isi.length - T.tunggu + ' kegiatan yang dinilai, dari ' : '') + T.isi.length + ' kegiatan yang ditetapkan forum' + (H.kebijakan.length ? '. ' + H.kebijakan.length + ' kegiatan di luar rencana dilaporkan sendiri.' : '.') + (H.ikut.ada ? ' Kegiatan jenjang di atas dilaporkan di Keikutsertaan.' : '')), kotakTeks(kalimatData(H))),
     el('ul', { kelas: 'per-bagian lepas' }, H.bidang.filter(function (b) { return b.isi.length; }).map(function (b) {
-      return el('li', {}, el('span', {}, b.nama), el('strong', {}, persenLpj(b.capaian)), el('div', { kelas: 'batang', 'aria-hidden': 'true' }, el('span', { kelas: 'capai', style: 'width:' + b.capaian + '%' })),
-        el('small', {}, b.isi.length + ' kegiatan: ' + b.terlaksana + ' terlaksana, ' + b.sebagian + ' sebagian, ' + b.belum + ' belum'));
+      return el('li', {}, el('span', {}, b.nama), el('strong', {}, persenRekap(b)), el('div', { kelas: 'batang', 'aria-hidden': 'true' }, el('span', { kelas: 'capai', style: 'width:' + b.capaian + '%' })),
+        el('small', {}, b.isi.length + ' kegiatan: ' + b.terlaksana + ' terlaksana, ' + b.sebagian + ' sebagian, ' + b.belum + ' belum' + (b.tunggu ? ', ' + b.tunggu + ' tidak dinilai' : '')));
     })));
 }
 
@@ -9004,7 +9037,7 @@ function barisIsianLpj(d, bagian) {
     Bidang: function () {
       return [el('ul', { kelas: 'daftar' }, kini.boleh.bidang.map(function (i) {
         const b = barisLpj(kini, 'Bidang', String(i))[0] || {}, r = hitunganLpj(kini).bidang[i - 1];
-        return baris({ kunci: String(i), judul: NAMA_BIDANG[i - 1], b: b, ringkas: [r.isi.length ? r.isi.length + ' kegiatan, capaian ' + persenLpj(r.capaian) : 'Tidak ada kegiatan', b.isi ? butirTeks(b.isi)[0] : el('span', { kelas: r.isi.length ? 'tanda' : '' }, 'Belum dinilai')],
+        return baris({ kunci: String(i), judul: NAMA_BIDANG[i - 1], b: b, ringkas: [r.isi.length ? r.isi.length + ' kegiatan, capaian ' + persenRekap(r).toLowerCase() : 'Tidak ada kegiatan', b.isi ? butirTeks(b.isi)[0] : el('span', { kelas: r.isi.length ? 'tanda' : '' }, 'Belum dinilai')],
           medan: function () { return [pilihannya('Mutu', 'Penilaian', b), kalimat('Isi', 'Analisa', b, 'bidang', 'Satu hal satu baris.'), kalimat('Tindak_Lanjut', 'Tindak lanjut', b, 'lanjut')]; } });
       }))];
     },
@@ -9030,8 +9063,8 @@ function barisIsianLpj(d, bagian) {
   const kegiatan = function (x) {
     const k = x.k, b = x.b, otomatis = k.status + (k.status === SEBAGIAN ? ' ' + k.capaian + '%' : '');
     return baris({
-      kunci: k.kode, judul: k.nama, b: b, ringkas: [x.status + (x.status === SEBAGIAN ? ' ' + x.capaian + '%' : '') + (x.kebijakan ? ', di luar rencana' : ''), perluKendala(x) && !x.kendala ? el('span', { kelas: 'tanda' }, 'Kendalanya belum ditulis') : x.kendala ? butirTeks(x.kendala)[0] : ''],
-      fakta: el('dl', {}, [['Keikutsertaan', k.ikut ? k.ikut.teks : ''], ['Menurut catatan', k.ikut ? '' : k.semua ? k.terisi + ' dari ' + k.semua + ' ' + k.satuan + ' terisi' : 'Waktunya belum ditentukan'], ['Pelaksanaan', waktuLpj(k)], ['Tempat', k.lokasi.join(', ') || k.tempat], ['Rata-rata hadir', k.hadir ? k.hadir + ' orang' : ''], ['Biaya rancangan', k.biaya ? rupiah(k.biaya) : ''], ['Belanja', k.belanja ? rupiah(k.belanja) : ''], ['Kolekta dan pendapatan', k.masuk ? rupiah(k.masuk) : '']]
+      kunci: k.kode, judul: k.nama, b: b, ringkas: [x.status + (x.status === SEBAGIAN ? ' ' + x.capaian + '%' : '') + (x.kebijakan ? ', di luar rencana' : '') + (x.ukur ? '. ' + x.ukur.t : ''), perluKendala(x) && !x.kendala ? el('span', { kelas: 'tanda' }, 'Kendalanya belum ditulis') : x.kendala ? butirTeks(x.kendala)[0] : ''],
+      fakta: el('dl', {}, [['Keikutsertaan', k.ikut ? k.ikut.teks : ''], ['Cara ukur', k.ukur ? CARA_UKUR.filter(function (c) { return c[0] === k.ukur.c; })[0][1] + '. ' + k.ukur.t : ''], ['Menurut catatan', k.ikut || k.ukur ? '' : k.semua ? k.terisi + ' dari ' + k.semua + ' ' + k.satuan + ' terisi' : 'Waktunya belum ditentukan'], ['Pelaksanaan', waktuLpj(k)], ['Tempat', k.lokasi.join(', ') || k.tempat], ['Rata-rata hadir', k.hadir ? k.hadir + ' orang' : ''], ['Biaya rancangan', k.biaya ? rupiah(k.biaya) : ''], ['Belanja', k.belanja ? rupiah(k.belanja) : ''], ['Kolekta dan pendapatan', k.masuk ? rupiah(k.masuk) : '']]
         .filter(function (f) { return f[1]; }).map(function (f) { return el('div', {}, el('dt', {}, f[0]), el('dd', {}, f[1])); })),
       medan: function () {
         const status = pilihannya('Status', 'Status', b, 'Menurut catatan: ' + otomatis), capaian = ['Capaian', isian('Capaian', { pilihan: kini.aturan.pilihan.Kegiatan.Capaian.map(function (c) { return [c, c + '%']; }), value: b.capaian || '', kosong: k.status === SEBAGIAN ? 'Menurut catatan: ' + k.capaian + '%' : 'Kira-kira separuhnya, 50%' })];
@@ -9039,7 +9072,9 @@ function barisIsianLpj(d, bagian) {
         status[1].input.addEventListener('change', sesuaikan);
         sesuaikan();
         if (k.ikut) return [pilihannya('Mutu', 'Mutu hasilnya', b), kalimat('Isi', 'Uraian pelaksanaan', b), kalimat('Kendala', 'Kendala', { kendala: b.kendala || k.kendala }, 'kendala'), kalimat('Tindak_Lanjut', 'Tindak lanjut', b, 'lanjut')];
-        return [status, capaian, pilihannya('Mutu', 'Mutu hasilnya', b), pilihannya('Jenis', 'Asal kegiatan', b, 'Menurut catatan: ' + (k.kebijakan ? KEBIJAKAN : 'Ditetapkan forum')), kalimat('Isi', 'Uraian pelaksanaan', b), kalimat('Kendala', 'Kendala', { kendala: b.kendala || k.kendala }, 'kendala'), kalimat('Tindak_Lanjut', 'Tindak lanjut', b, 'lanjut')];
+        // Capaiannya diisi di halaman Cara ukur. Yang belum ada hasilnya masih bisa dinyatakan ditunda atau dibatalkan.
+        const tunda = k.ukur && !k.ukur.p && (!b.status || tertunda(b.status)) ? [['Status', isian('Status', { pilihan: ['Ditunda', 'Dibatalkan'], value: b.status || '', kosong: 'Menurut capaiannya: ' + statusUkur(k.ukur) })]] : [];
+        return (k.ukur ? tunda : [status, capaian]).concat([pilihannya('Mutu', 'Mutu hasilnya', b), pilihannya('Jenis', 'Asal kegiatan', b, 'Menurut catatan: ' + (k.kebijakan ? KEBIJAKAN : 'Ditetapkan forum')), kalimat('Isi', 'Uraian pelaksanaan', b), kalimat('Kendala', 'Kendala', { kendala: b.kendala || k.kendala }, 'kendala'), kalimat('Tindak_Lanjut', 'Tindak lanjut', b, 'lanjut')]);
       }
     });
   };
@@ -9297,7 +9332,7 @@ function pdfLpj(d, H) {
   N.bab('BAB II', 'Ringkasan eksekutif');
   N.sub('2.1 Program');
   if (T.isi.length) {
-    N.p('Dari ' + T.isi.length + ' kegiatan dalam ' + T.program + ' program yang ditetapkan, ' + T.terlaksana + ' terlaksana, ' + T.sebagian + ' terlaksana sebagian, dan ' + T.belum + ' belum terlaksana. Rata-rata capaiannya ' + persenLpj(T.capaian) + '.' + (H.kebijakan.length ? ' Di luar itu, ' + H.kebijakan.length + ' kegiatan dilaksanakan sebagai kebijakan pengurus.' : ''));
+    N.p('Dari ' + T.isi.length + ' kegiatan dalam ' + T.program + ' program yang ditetapkan, ' + T.terlaksana + ' terlaksana, ' + T.sebagian + ' terlaksana sebagian, dan ' + T.belum + ' belum terlaksana' + (T.tunggu ? ', sedangkan ' + T.tunggu + ' tidak dinilai' : '') + '. Rata-rata capaiannya ' + persenLpj(T.capaian) + '. ' + kalimatData(H) + (H.kebijakan.length ? ' Di luar itu, ' + H.kebijakan.length + ' kegiatan dilaksanakan sebagai kebijakan pengurus.' : ''));
     N.gambar(28 + (H.bidang.length + 1) * 34, function (h, x, a, l) { gambarCapaian(h, x, a, l, H.bidang.concat(T), { u: 9, tinggi: 34 }); });
     N.jarak(10);
   } else if (!H.ikut.ada) N.p('Belum ada kegiatan tahun ' + d.tahun + ' yang tercatat di aplikasi.');
@@ -9337,21 +9372,21 @@ function pdfLpj(d, H) {
   if (!T.isi.length && !H.ikut.ada) N.p('Belum ada kegiatan tahun ' + d.tahun + ' yang tercatat di aplikasi.');
   if (T.isi.length) {
     N.sub('4.1 Rekapitulasi');
-    N.p('Capaian sebuah kegiatan adalah perbandingan pelaksanaan yang tercatat dengan yang seharusnya. Capaian bidang adalah rata-rata kegiatannya.');
+    N.p('Capaian sebuah kegiatan adalah perbandingan pelaksanaan yang tercatat dengan yang seharusnya. Capaian bidang adalah rata-rata kegiatannya.' + (T.isi.some(function (x) { return x.ukur; }) ? ' Acara yang disiapkan panitia dinilai dari persiapan dan acaranya. Yang acaranya baru di tahun berikutnya dinilai dari persiapannya saja. Kegiatan yang bukan acara dinilai dari dokumen yang selesai, barang yang diterima, jumlah yang tercapai, atau layanan yang diberikan.' : ''));
     N.tabel([0.235, 0.085, 0.09, 0.1, 0.09, 0.07, 0.09, 0.12, 0.12], ['Bidang', 'Program', 'Kegiatan', 'Terlaksana', 'Sebagian', 'Belum', 'Capaian', 'Biaya rancangan', 'Belanja'], ['', 'kanan', 'kanan', 'kanan', 'kanan', 'kanan', 'kanan', 'kanan', 'kanan'], function (t) {
-      H.bidang.concat(T).forEach(function (b) { t.baris([b.nama, String(b.program), String(b.isi.length), String(b.terlaksana), String(b.sebagian), String(b.belum), persenLpj(b.capaian), angkaRibuan(b.pagu), angkaRibuan(b.belanja)], { tebal: b === T }); });
+      H.bidang.concat(T).forEach(function (b) { t.baris([b.nama, String(b.program), String(b.isi.length), String(b.terlaksana), String(b.sebagian), String(b.belum), persenRekap(b), angkaRibuan(b.pagu), angkaRibuan(b.belanja)], { tebal: b === T }); });
     }, { u: 7.5 });
     bidang.forEach(function (b, i) {
       const nilai = barisLpj(d, 'Bidang', String(b.no))[0] || {};
       // Bidang berikutnya menyambung di halaman yang sama selama judul dan beberapa barisnya masih muat.
       if (i) { N.muat(230); N.jarak(8); } else N.halaman(KERTAS_REBAH);
       N.sub('4.' + (i + 2) + ' ' + judulBidang(b));
-      N.p(b.isi.length + ' kegiatan dalam ' + b.program + ' program, capaian ' + persenLpj(b.capaian) + '.' + (nilai.mutu ? ' Penilaian pengurus: ' + nilai.mutu.toLowerCase() + '.' : ''), { kiri: true });
+      N.p(b.isi.length + ' kegiatan dalam ' + b.program + ' program, capaian ' + persenRekap(b).toLowerCase() + '.' + (nilai.mutu ? ' Penilaian pengurus: ' + nilai.mutu.toLowerCase() + '.' : ''), { kiri: true });
       N.tabel([0.035, 0.2, 0.145, 0.12, 0.09, 0.11, 0.3], ['No.', 'Program dan kegiatan', 'Waktu dan tempat', 'Target dan realisasi', 'Status dan capaian', 'Biaya dan belanja', 'Uraian, kendala, dan tindak lanjut'], ['', '', '', '', '', '', ''], function (t) {
         b.isi.forEach(function (x, j) {
           const k = x.k, baris = function (label, v) { return v ? label + ': ' + butirTeks(v).join(' ') : ''; };
           t.baris([String(j + 1), x.nama + (x.program ? '\nProgram ' + x.program : '') + (k.sasaran ? '\nSasaran ' + k.sasaran : ''), [waktuLpj(k) || 'Belum ditentukan', k.lokasi.slice(0, 4).join(', ') || k.tempat].filter(Boolean).join('\n'),
-            (k.semua ? k.terisi + ' dari ' + k.semua + ' ' + k.satuan : 'Waktu belum ditentukan') + (k.hadir ? '\nRata-rata hadir ' + k.hadir + ' orang' : ''), x.status + '\n' + x.capaian + '%' + (x.mutu ? '\n' + x.mutu : ''),
+            (x.ukur ? x.ukur.t : k.semua ? k.terisi + ' dari ' + k.semua + ' ' + k.satuan : 'Waktu belum ditentukan') + (k.hadir ? '\nRata-rata hadir ' + k.hadir + ' orang' : ''), x.status + (dinilaiLpj(x) ? '\n' + x.capaian + '%' : '') + (x.mutu ? '\n' + x.mutu : ''),
             (k.biaya ? 'Rancangan ' + angkaRibuan(k.biaya) : 'Tanpa biaya') + (k.belanja ? '\nBelanja ' + angkaRibuan(k.belanja) : '') + (k.masuk ? '\nMasuk ' + angkaRibuan(k.masuk) : ''), [baris('Uraian', x.uraian), baris('Kendala', x.kendala), baris('Tindak lanjut', x.lanjut)].filter(Boolean).join('\n') || '-']);
         });
       }, { u: 8 });
@@ -10271,7 +10306,7 @@ function hitunganIkut(d, semua) {
 }
 
 /** Kendala ditulis untuk kegiatan yang tidak penuh. Keikutsertaan yang belum bisa dinilai belum perlu dijelaskan. */
-function perluKendala(x) { return x.ikut ? x.ikut.dinilai && x.capaian < 100 : x.status !== TERLAKSANA; }
+function perluKendala(x) { return x.ikut || x.ukur ? dinilaiLpj(x) && x.capaian < 100 : x.status !== TERLAKSANA; }
 
 function kalimatIkut(I) {
   const n = I.isi.length, selesai = I.rumah.filter(function (x) { return x.ikut.dinilai; }).length;
@@ -10303,6 +10338,484 @@ function naskahIkut(N, I, nomor, menyambung) {
       t.baris([String(i + 1), x.nama + (x.ikut.peran === PERAN_RUMAH ? '\nKita tuan rumah' : ''), x.ikut.oleh || '-', [waktuLpj(x.k) || 'Belum ditentukan', x.k.biaya ? 'Rancangan ' + angkaRibuan(x.k.biaya) : '', x.k.belanja ? 'Belanja ' + angkaRibuan(x.k.belanja) : ''].filter(Boolean).join('\n'), hasilIkut(x), [baris('Uraian', x.uraian), baris('Kendala', x.kendala), baris('Tindak lanjut', x.lanjut)].filter(Boolean).join('\n') || '-']);
     });
   }, { u: 8 });
+}
+
+/* ---------- Cara ukur kegiatan ---------- */
+
+/*
+ * Tidak semua kegiatan adalah acara. Laporan, pengadaan, pendataan, dan layanan punya ukurannya sendiri, dipilih dari dropdown di satu halaman. Yang belum
+ * dipilih tetap dihitung per kali. Hitungannya di server (Ukur.gs): k.ukur = { c: caranya, t: kalimatnya, p: persen, n: 1 kalau dinilai, d: 1 kalau sudah
+ * ada datanya, a: target, j: tercapai, u: satuan }.
+ */
+const CARA_UKUR = [
+  ['A', 'Acara atau rapat', 'Dihitung dari berapa kali terlaksana.'], ['P', 'Acara lewat panitia', 'Dihitung dari panitia yang dibentuk dan dilantik serta stimulannya. Kalau acaranya di tahun yang sama, baru penuh setelah acaranya terlaksana.'], ['D', 'Dokumen atau laporan', 'Dihitung dari dokumen yang selesai.'], ['B', 'Pengadaan barang', 'Dihitung dari barang yang sudah diterima, bukan dari uang yang terpakai.'],
+  ['J', 'Target jumlah', 'Dihitung dari jumlah yang tercapai.'], ['L', 'Layanan bila dibutuhkan', 'Dihitung dari yang dilayani di antara yang membutuhkan. Kalau tidak ada yang membutuhkan, tidak dinilai.']
+];
+const BUTIR_UKUR = {
+  D: { sebut: 'Dokumen', keadaan: ['Belum dibuat', 'Sedang disusun', 'Selesai'], pilihan: ['Laporan pelaksanaan', 'Laporan hasil pemeriksaan', 'Berita acara', 'Surat keputusan', 'Pedoman', 'Himpunan keputusan', 'Notulen rapat', 'Buku induk anggota'] },
+  B: { sebut: 'Barang', keadaan: ['Belum ada', 'Sudah dipesan', 'Sudah diterima'], pilihan: ['Papan nama sekretariat', 'Cap organisasi', 'Bendera AMGPM', 'Lemari arsip', 'Meja dan kursi', 'Printer', 'Laptop', 'Pengeras suara', 'Alat musik', 'Seragam atau jersey', 'Buku administrasi', 'Langganan Canva Pro'] }
+};
+const SATUAN_JUMLAH = ['anggota', 'orang', 'penerima', 'donatur', 'paket', 'ranting', 'sektor'];
+
+/** Tidak dihitung per kali. Acara lewat panitia tetap punya jadwal, jadi pelaksanaannya diisi seperti biasa. */
+function tanpaKali(k) { return !!k.ukur && k.ukur.c !== 'P'; }
+
+/** Dokumen, barang, dan target jumlah tidak punya pertemuan, jadi anggota tidak ditanya hadir atau tidak. */
+function bukanAcara(k) { return !!k.ukur && ['D', 'B', 'J'].indexOf(k.ukur.c) >= 0; }
+
+function kalimatUkur(h) { return h.t + (h.n ? ' (' + h.p + '%)' : ''); }
+function tertunda(s) { return s === 'Ditunda' || s === 'Dibatalkan'; }
+
+/** Status di LPJ. Yang belum ada hasilnya boleh dinyatakan ditunda atau dibatalkan, selebihnya mengikuti capaiannya. lain: [isian LPJ, status di sheet Kegiatan] */
+function statusUkur(h, lain) { return h.p >= 100 ? TERLAKSANA : h.p ? SEBAGIAN : (lain || []).filter(tertunda)[0] || (h.n ? 'Belum terlaksana' : h.c === 'J' ? 'Menunggu target' : h.d ? 'Tidak dibutuhkan' : 'Menunggu data'); }
+
+/** Yang ikut dirata-ratakan. Layanan yang tidak dibutuhkan dan target yang belum ditetapkan tidak. */
+function dinilaiLpj(x) { return x.ikut ? x.ikut.dinilai : !x.ukur || !!x.ukur.n; }
+function persenRekap(b) { return b.isi.length && b.tunggu >= b.isi.length ? 'Belum dinilai' : persenLpj(b.capaian); }
+
+function bukaUkur(tahun) { dipilih.tahunUkur = String(tahun || ''); dipilih.hasilUkur = null; bukaTab('ukur'); }
+
+function tabUkur() {
+  const wadah = el('div', {}), hasil = dipilih.hasilUkur;
+  const muat = function (tahun, d) { ganti(wadah, [d ? el('div', { kelas: 'tumpuk muatan' }, isiUkur(d, muat)) : muatKe('ukur', { tahun: tahun }, function (x) { return isiUkur(x, muat); })]); };
+  dipilih.hasilUkur = null;
+  muat(dipilih.tahunUkur || '', hasil);
+  return [el('div', { kelas: 'bagian' }, el('h1', {}, 'Cara ukur kegiatan'), kotakTeks('Tidak semua kegiatan adalah acara. Pilih apa yang menandakan kegiatannya berhasil, lalu isi capaiannya di halaman ini juga. Hanya pengurus yang melihat halaman ini.')), wadah];
+}
+
+function isiUkur(d, muat) {
+  dipilih.tahunUkur = String(d.tahun);
+  const tahunnya = [], kunci = kunciBaru();
+  for (let t = TAHUN_ANGGARAN_AWAL; t <= Math.max(d.kini + 1, d.tahun); t++) tahunnya.push(String(t));
+  const tahun = isian('Tahun anggaran', { pilihan: tahunnya, value: String(d.tahun), required: true });
+  tahun.input.querySelector('option').remove();
+  tahun.input.addEventListener('change', function () { muat(tahun.input.value); });
+  const perlu = d.daftar.filter(function (x) { return x.boleh && x.saran; }), sudah = d.daftar.filter(function (x) { return x.h; }), acara = d.daftar.filter(function (x) { return x.boleh && !x.saran && !x.h; }), medan = [];
+  const buat = function (daftar) { return daftar.map(function (x) { if (!x.boleh) return el('section', { kelas: 'panel' }, el('strong', {}, x.nama), kotakTeks(kalimatUkur(x.h) + '. Diisi pengurus bidangnya.')); const m = medanUkur(d, x); medan.push(m); return m; }); };
+  const bagian = function (judul, teks, daftar) { return daftar.length ? el('section', { kelas: 'bagian' }, el('h2', {}, judul), kotakTeks(teks), buat(daftar)) : ''; };
+  if (!d.daftar.some(function (x) { return x.boleh; })) return [tahun, el('p', {}, d.daftar.length ? 'Yang memilih cara ukurnya ketua, sekretaris, dan pengurus bidangnya.' : 'Belum ada kegiatan ' + d.unit + ' untuk tahun ' + d.tahun + '.'), buat(sudah)];
+  const isi = [bagian('Perlu dipilih, ' + perlu.length + ' kegiatan', 'Kelihatannya bukan acara biasa. Pilihannya sudah diusulkan, jadi periksa saja, lalu simpan sekaligus.', perlu), bagian('Sudah dipilih', 'Perbarui kalau ada kemajuan.', sudah),
+    acara.length ? el('details', { kelas: 'lipat' }, el('summary', {}, acara.length + ' kegiatan lain dihitung per kali'), el('div', { kelas: 'tumpuk' }, kotakTeks('Tidak perlu diapa-apakan. Ganti hanya kalau kegiatannya ternyata bukan acara.'), buat(acara))) : ''];
+  return [tahun, bukaYangSalah(formulir('Simpan', function () {
+    const kirim = medan.filter(function (m) { return m.perlu || m.berubah(); }).map(function (m) { return m.nilai(); });
+    if (!kirim.length) throw new Error('Belum ada yang diubah.');
+    return panggil('simpanUkur', { token: sesi.kini.token, tahun: String(d.tahun), daftar: kirim, kunci: kunci }).then(function (h) {
+      dipilih.hasilUkur = h;
+      dipilih.hasilLpj = dipilih.hasilSidang = null;
+      dipilih.bahanSidang = {};
+      lupakanHalaman(['ukur', 'lpj', 'sidang', 'gbpp', 'analisa', 'kegiatan', 'pelaksanaan', 'beranda']);
+      return muatBeranda('ukur', kirim.length + ' kegiatan sudah disimpan. Persentasenya di Kegiatan, LPJ, dan GBPP sudah ikut berubah.');
+    });
+  }, isi))];
+}
+
+/** Isian yang salah di bagian yang terlipat dibuka dulu, karena peramban tidak bisa menunjuknya selama tersembunyi. */
+function bukaYangSalah(form) { form.addEventListener('invalid', function (ev) { for (let d = ev.target.closest('details'); d; d = d.parentNode.closest('details')) d.open = true; }, true); return form; }
+
+/** Satu kegiatan: dropdown caranya, lalu isian menurut cara itu. .nilai(): { kode, c, v, w }. perlu: belum pernah dipilih, jadi selalu ikut disimpan. */
+function medanUkur(d, x) {
+  const awal = x.c || (x.saran ? x.saran.c : 'A'), cara = isian(x.nama, { pilihan: CARA_UKUR.map(function (c) { return [c[0], c[1]]; }), value: awal, required: true }), ket = el('p', { kelas: 'redup' }), rinci = el('div', { kelas: 'tumpuk' });
+  let isi = null;
+  cara.input.querySelector('option').remove();
+  const gambar = function () {
+    const c = cara.input.value, v = c === awal ? (x.c ? x.v : x.saran && x.saran.v) || {} : {};
+    // Penjelasan caranya baru perlu waktu pilihannya diganti.
+    ket.textContent = c !== awal ? CARA_UKUR.filter(function (y) { return y[0] === c; })[0][2] : x.h ? 'Sekarang ' + kalimatUkur(x.h) + '.' : x.saran ? x.saran.ket : '';
+    ket.hidden = !ket.textContent;
+    isi = BUTIR_UKUR[c] ? medanButir(BUTIR_UKUR[c], v.b || []) : c === 'J' ? medanJumlah(d, v) : c === 'L' ? medanLayanan(v) : c === 'P' ? medanPanitia(d, x, v) : null;
+    ganti(rinci, isi ? [isi] : []);
+  };
+  cara.input.addEventListener('change', gambar);
+  gambar();
+  const kotak = el('section', { kelas: 'panel tumpuk' }, cara, ket, rinci), nilai = function () { return { kode: x.kode, c: cara.input.value, v: isi ? isi.nilai() : {}, w: x.w }; }, semula = JSON.stringify(nilai());
+  kotak.nilai = nilai;
+  kotak.perlu = !!x.saran;
+  kotak.berubah = function () { return JSON.stringify(nilai()) !== semula; };
+  return kotak;
+}
+
+/** Dokumen atau barang: nama dan keadaannya. Baris kosong berikutnya muncul setelah baris terakhir diisi, dan yang namanya dikosongkan dianggap dihapus. */
+function medanButir(B, daftar) {
+  const kotak = el('div', { kelas: 'tumpuk' }), baris = [], pilihan = daftar.map(function (o) { return o[0]; }).concat(B.pilihan).filter(function (n, i, s) { return s.indexOf(n) === i; });
+  let siap = false;
+  const tambah = function (o) {
+    const nama = pilihTulis(B.sebut + ' ' + (baris.length + 1), pilihan, o ? o[0] : '', { maxLength: 120, kosong: 'Belum dipilih' }), st = isian('Keadaannya', { pilihan: B.keadaan.map(function (k, i) { return [String(i), k]; }), value: String(o ? o[1] : 0) }), b = { nama: nama, st: st };
+    st.input.querySelector('option').remove();
+    const sesuaikan = function () { st.hidden = !nama.input.value; if (siap && nama.input.value && baris[baris.length - 1] === b && baris.length < 30) tambah(); };
+    nama.input.addEventListener('change', sesuaikan);
+    baris.push(b);
+    kotak.append(el('div', { kelas: 'berdua' }, nama, st));
+    sesuaikan();
+  };
+  daftar.forEach(function (o) { tambah(o); });
+  siap = true;
+  tambah();
+  kotak.nilai = function () { return { b: baris.map(function (b) { return [b.nama.nilai(), +b.st.input.value]; }).filter(function (x) { return x[0]; }) }; };
+  return kotak;
+}
+
+function medanJumlah(d, v) {
+  const angka = function (label, n) { return isian(label, { type: 'text', inputMode: 'numeric', autocomplete: 'off', maxLength: 4, value: n || n === 0 ? String(n) : '' }); };
+  const target = angka('Target', v.a || ''), satuan = isian('Satuannya', { pilihan: SATUAN_JUMLAH, value: v.u || 'orang', required: true }), sendiri = isian('Yang tercapai', { pilihan: [['1', 'Dihitung dari data anggota: ' + d.anggota], ['', 'Ditulis pengurus']], value: v.o ? '1' : '' }), capai = angka('Sudah tercapai', v.j);
+  satuan.input.querySelector('option').remove();
+  sendiri.input.querySelector('option').remove();
+  const hitung = function () { return satuan.input.value === 'anggota' && sendiri.input.value === '1'; }, sesuaikan = function () { sendiri.hidden = satuan.input.value !== 'anggota'; capai.hidden = hitung(); };
+  [satuan, sendiri].forEach(function (m) { m.input.addEventListener('change', sesuaikan); });
+  sesuaikan();
+  const kotak = el('div', { kelas: 'tumpuk' }, el('div', { kelas: 'berdua' }, target, satuan), sendiri, capai);
+  kotak.nilai = function () { const h = { a: target.input.value.trim(), u: satuan.input.value }; if (hitung()) h.o = 1; else h.j = capai.input.value.trim(); return h; };
+  return kotak;
+}
+
+function medanLayanan(v) {
+  const ada = isian('Tahun ini', { pilihan: [['ada', 'Ada yang membutuhkan'], ['nihil', 'Tidak ada yang membutuhkan']], value: v.x === 'nihil' ? 'nihil' : v.a ? 'ada' : '', kosong: 'Belum dicatat' });
+  const angka = function (label, n) { return isian(label, { type: 'text', inputMode: 'numeric', autocomplete: 'off', maxLength: 4, value: n || n === 0 ? String(n) : '' }); };
+  const a = angka('Yang membutuhkan', v.a), j = angka('Yang sudah dilayani', v.j), dua = el('div', { kelas: 'berdua' }, a, j), sesuaikan = function () { dua.hidden = ada.input.value !== 'ada'; };
+  ada.input.addEventListener('change', sesuaikan);
+  sesuaikan();
+  const kotak = el('div', { kelas: 'tumpuk' }, ada, dua);
+  kotak.nilai = function () { return ada.input.value === 'nihil' ? { x: 'nihil' } : ada.input.value === 'ada' ? { a: a.input.value.trim(), j: j.input.value.trim() } : {}; };
+  return kotak;
+}
+
+/** Panitianya diambil dari "Panitia dan tim", dan acaranya dari catatan pelaksanaan. Yang dipilih hanya dilantik dan stimulannya. */
+function medanPanitia(d, x, v) {
+  const P = x.pan, lantik = isian('Panitianya dilantik', { pilihan: [['', 'Belum'], ['1', 'Sudah']], value: v.l ? '1' : '' }), uang = isian('Stimulannya diserahkan', { pilihan: [['ya', 'Sudah'], ['tanpa', 'Tanpa stimulan']], value: v.s || (P.k ? '' : 'tanpa'), kosong: 'Belum' });
+  lantik.input.querySelector('option').remove();
+  const kapan = isian('Acaranya', { pilihan: [['', 'Tahun ' + d.tahun], ['1', 'Tahun ' + (d.tahun + 1)]], value: v.t ? '1' : '' }), ket = el('p', { kelas: 'redup' });
+  kapan.input.querySelector('option').remove();
+  kapan.hidden = !!P.t;
+  const jelaskan = function () { ket.textContent = (P.n ? P.n + ' sudah tercatat. ' : '') + (P.t ? 'Acaranya ' + P.t + '. ' : '') + ((P.t ? P.y : kapan.input.value) ? 'Jadi yang dinilai di ' + d.tahun + ' persiapannya.' : 'Capaiannya penuh setelah acaranya terlaksana.'); };
+  kapan.input.addEventListener('change', jelaskan);
+  jelaskan();
+  const kotak = el('div', { kelas: 'tumpuk' }, ket, P.n ? '' : el('p', { kelas: 'tanda' }, 'Panitianya belum tercatat. Catat dulu di "Panitia dan tim", lalu pilih kegiatan ini.'), el('div', { kelas: 'berdua' }, lantik, uang), kapan);
+  kotak.nilai = function () { const h = { l: lantik.input.value ? 1 : 0, s: uang.input.value }; if (!P.t && kapan.input.value) h.t = 1; return h; };
+  return kotak;
+}
+
+/** Di LPJ: kegiatan yang kelihatannya bukan acara tetapi caranya belum dipilih. */
+function ajakUkur(d) {
+  const n = d.kegiatan.filter(function (k) { return k.su; }).length;
+  return n && d.milik ? el('section', { kelas: 'panel tumpuk' }, el('div', {}, el('h2', {}, n + ' kegiatan belum tepat cara ukurnya'), kotakTeks('Misalnya laporan, pengadaan, atau acara yang disiapkan panitia, tetapi masih dihitung per kali. Persentasenya baru tepat setelah caranya dipilih.')),
+    el('div', {}, el('button', { kelas: 'tombol polos', type: 'button', klik: function () { bukaUkur(d.tahun); } }, 'Pilih cara ukurnya'))) : '';
+}
+
+/** "Data lengkap 17 dari 41 kegiatan", supaya persentase selalu dibaca bersama banyaknya catatan. */
+function kalimatData(H) {
+  const D = H.data;
+  return !D.semua ? '' : D.ada === D.semua ? 'Semua ' + D.semua + ' kegiatan sudah punya catatan.' : 'Baru ' + D.ada + ' dari ' + D.semua + ' kegiatan yang punya catatan' + (D.nanti ? ', dan ' + D.nanti + ' waktunya belum lewat' : '') + '. Selama belum dicatat, capaiannya terhitung 0%.';
+}
+
+/** Sudah ada catatan pelaksanaan, capaian, keikutsertaan, atau isian LPJ-nya. */
+function punyaCatatan(x) { return x.ikut ? x.ikut.dinilai : x.ukur ? !!x.ukur.d || tertunda(x.status) : x.k.terisi > 0 || !!x.b.status || !!x.uraian || x.k.status !== 'Belum terlaksana'; }
+
+/** Semua waktunya belum lewat, jadi belum terlaksananya bukan masalah. */
+function belumTiba(x) { return x.ukur && x.ukur.c === 'P' ? !x.ukur.y && !!x.ukur.w && !x.ukur.b.length : x.ikut ? x.status === 'Akan datang' || x.status === 'Menunggu undangan' : !x.ukur && x.status !== TERLAKSANA && !tertunda(x.status) && (!!x.k.nanti && x.k.nanti === x.k.semua || /belum tiba/i.test(x.kendala)); }
+
+/** Ditulis terlaksana di Lembar LPJ, padahal tidak ada catatan pelaksanaannya. Yang lewat panitia bisa saja memang selesai persiapannya, jadi yang diajak dulu memilih cara ukurnya. */
+function tanpaBukti(x) { return !x.ikut && !x.ukur && x.k.su !== 'P' && x.b.status === TERLAKSANA && !x.k.terisi && x.k.status !== TERLAKSANA; }
+
+/** Di halaman Kegiatan: ajakan memilih cara ukur, untuk yang berhak saja. */
+function ajakUkurKegiatan() {
+  const kini = new Date().getFullYear(), isi = data.kegiatan.filter(function (k) { return k.usulUkur; }), tahun = isi.map(tahunKegiatan).sort(function (a, b) { return Math.abs(a - kini) - Math.abs(b - kini) || a - b; })[0], n = isi.filter(function (k) { return tahunKegiatan(k) === tahun; }).length;
+  return n ? el('section', { kelas: 'panel tumpuk' }, el('div', {}, el('h2', {}, n + ' kegiatan ' + tahun + ' belum tepat cara ukurnya'), kotakTeks('Misalnya laporan, pengadaan, atau acara yang disiapkan panitia. Pilih cara ukurnya supaya persentasenya tepat.')),
+    el('div', {}, el('button', { kelas: 'tombol polos', type: 'button', klik: function () { bukaUkur(tahun); } }, 'Pilih cara ukurnya'))) : '';
+}
+
+/** Pencapaian di halaman Pelaksanaan, untuk yang tidak dihitung per kali. */
+function panelUkur(k) {
+  const u = k.ukur, cara = CARA_UKUR.filter(function (c) { return c[0] === u.c; })[0];
+  return el('section', { kelas: 'panel capaian' }, u.n ? el('strong', {}, u.p + '%') : '', el('div', {}, u.n ? el('div', { kelas: 'batang', 'aria-hidden': 'true' }, el('span', { style: 'width:' + u.p + '%' })) : '', el('p', {}, u.t + '.'), el('p', { kelas: 'redup' }, cara[1] + '. ' + cara[2]),
+    k.boleh === 'semua' ? el('button', { kelas: 'taut', type: 'button', klik: function () { bukaUkur(tahunKegiatan(k)); } }, 'Isi capaiannya') : ''));
+}
+
+/* ---------- Analisa masalah dan tindak lanjut ---------- */
+
+/*
+ * Disusun sendiri dari Lembar LPJ (pelaksanaan, sebab, uang, keikutsertaan) dan GBPP (target). Tidak ada sebab yang ditebak: yang belum ditulis pengurus
+ * disebut belum dicatat. Tindak lanjut yang belum dipilih pengurus diisi usulan, dan selalu ditandai sebagai usulan. Sebab dan tindak lanjut yang dipilih
+ * di sini disimpan di Lembar LPJ, jadi hanya ada satu tempat untuk keduanya.
+ */
+
+/** Kelompok sebab, diperiksa dari atas. Polanya mengenali pilihan di SEBAB_BELUM dan KALIMAT_LPJ. [kode, polanya, sebutannya, usulan tindak lanjutnya]. {depan}: tahun berikutnya. */
+const TEMA_SEBAB = [
+  ['tiba', /belum tiba/i, 'waktunya belum lewat', 'Dilaksanakan menurut jadwalnya, lalu dicatat hasilnya'],
+  ['catat', /sudah terlaksana.*belum dicatat/i, 'pencatatan', 'Catat pelaksanaannya di aplikasi, dengan tanggal dan jumlah yang hadir'],
+  ['notulen', /notulen|dokumentasi|pencatatan|(tidak|belum) (ter|di)catat/i, 'pencatatan yang kurang', 'Tunjuk satu pencatat untuk setiap kegiatan, dan isi pelaksanaannya di hari yang sama'],
+  ['batal', /tidak (lagi )?(sesuai|dibutuhkan)/i, 'tidak sesuai kebutuhan', 'Usulkan ke forum untuk diganti atau dihentikan'],
+  ['atasan', /menunggu/i, 'keputusan jenjang lain', 'Minta kepastian jadwal secara tertulis, dan siapkan tanggal cadangan'],
+  ['dana', /\bdana|anggaran|biaya/i, 'pendanaan', 'Masukkan dananya ke RAPB {depan}, dan tentukan sumbernya sebelum tanggalnya ditetapkan'],
+  ['minat', /minat|(tidak|kurang|jarang|berhalangan) hadir|(hadir|peserta)[^.]*(sedikit|rendah|kurang)|(sedikit|kurang)[^.]*(hadir|peserta)/i, 'kehadiran yang kurang', 'Tanyakan bentuk dan waktu yang bisa diikuti, lalu sesuaikan kegiatannya'],
+  ['pelaksana', /pelaksana(nya)? (belum|berhalangan)|petugas|kesibukan|sibuk|pindah tugas/i, 'kesiapan pelaksana', 'Tunjuk penanggung jawab dan penggantinya sejak awal tahun'],
+  ['jadwal', /jadwal|bentur|bentrok|tabrak|tunda|geser/i, 'jadwal yang bergeser atau bertabrakan', 'Tetapkan tanggalnya sejak awal tahun, dicocokkan dengan kalender jemaat dan jenjang di atas'],
+  ['persiapan', /persiapan|koordinasi/i, 'persiapan dan koordinasi', 'Bentuk pelaksananya paling lambat dua bulan sebelumnya, dengan batas waktu setiap tugas'],
+  ['tempat', /cuaca|hujan|tempat(nya)? (tidak|belum|penuh)/i, 'cuaca atau tempat', 'Siapkan tempat dan tanggal cadangan']
+];
+
+/** Kelompok sebab yang disebut dalam satu catatan. Satu kalimat masuk ke satu kelompok, dan yang tidak dikenal tidak dipaksakan. */
+function temaSebab(teks) {
+  return butirTeks((teks || '').replace(/\.\s+/g, '.\n')).map(function (b) { const t = TEMA_SEBAB.filter(function (x) { return x[1].test(b); })[0]; return t ? t[0] : ''; }).filter(function (t, i, s) { return t && s.indexOf(t) === i; });
+}
+function temaIni(kode) { return TEMA_SEBAB.filter(function (t) { return t[0] === kode; })[0]; }
+
+/** "A, B, dan 4 lagi" */
+function sebutSebagian(nama, batas) { const n = batas || 5; return nama.length > n + 1 ? nama.slice(0, n).join(', ') + ', dan ' + (nama.length - n) + ' lagi' : nama.join(', ').replace(/, ([^,]*)$/, nama.length > 2 ? ', dan $1' : ' dan $1'); }
+
+/** Yang tertulis hanya jenjangnya, misalnya PC/PR, tidak menunjuk siapa pun, jadi memakai ketua bidangnya. */
+function penanggungJawab(x) { const t = (x.k.pj || '').trim(); return t.replace(/\b(PB|PD|PC|PR|PANITIA)\b/gi, '').replace(/[\s\/,.&-]+|dan/g, '') ? t : x.bidang ? 'Ketua Bidang ' + ROMAWI[x.bidang - 1] : 'Ketua dan Sekretaris'; }
+
+/** Keadaan satu kegiatan yang belum tercapai, atau null kalau tidak ada masalahnya. jenis: belum, sebagian, kosong (tidak ada catatannya), data, tunda, catat, atau nanti. */
+function masalahKegiatan(x) {
+  const k = x.k, u = x.ukur, i = x.ikut, tema = temaSebab(x.kendala);
+  if (i ? i.dinilai && x.capaian >= 100 || ['Tidak diselenggarakan', 'Tidak dinilai', 'Tidak tercatat', 'Acara terlaksana', 'Panitia terbentuk'].indexOf(x.status) >= 0 : x.status === TERLAKSANA || x.status === 'Tidak dibutuhkan') return null;
+  const jenis = belumTiba(x) ? 'nanti' : tema.indexOf('catat') >= 0 ? 'catat' : tertunda(x.status) ? 'tunda' : i && !i.dinilai || u && !u.n ? 'data' : x.capaian ? 'sebagian' : !punyaCatatan(x) && !x.kendala ? 'kosong' : 'belum';
+  const bukti = i ? i.teks : u ? u.t : k.semua ? k.terisi + ' dari ' + k.semua + ' ' + k.satuan + ' tercatat' : (k.terisi ? k.terisi + ' kali tercatat' : 'Waktunya belum ditentukan');
+  const lpj = !i && !u && x.b.status && x.b.status !== k.status ? '. Keadaannya menurut isian LPJ' : '';
+  return { x: x, nama: x.nama, bidang: x.bidang, jenis: jenis, tema: tema, sebab: butirTeks(x.kendala).join(' '), lanjut: butirTeks(x.lanjut).join(' '), pj: penanggungJawab(x), bukti: bukti + lpj,
+    keadaan: (jenis === 'nanti' ? 'Waktunya belum lewat' : jenis === 'kosong' ? 'Belum ada catatannya' : jenis === 'catat' ? 'Terlaksana, belum dicatat' : x.status) + (x.capaian && x.capaian < 100 ? ' ' + x.capaian + '%' : '') };
+}
+
+/** Tindak lanjut yang diusulkan kalau pengurus belum menentukannya. */
+function usulTindak(m, depan) {
+  const u = m.x.ukur, k = m.x.k, sisa = u && u.b && u.b.length ? sebutSebagian(u.b, 4) : '', tema = m.tema[0] && temaIni(m.tema[0])[3].replace('{depan}', depan);
+  if (m.jenis === 'nanti') return temaIni('tiba')[3];
+  if (m.jenis === 'catat') return temaIni('catat')[3];
+  if (m.jenis === 'data') return m.x.ikut ? (m.x.ikut.peran === PERAN_RUMAH ? 'Catat panitianya di "Panitia dan tim", lalu hubungkan dengan kegiatan ini' : 'Catat keikutsertaannya di halaman Keikutsertaan') : u.c === 'J' ? 'Tetapkan targetnya di halaman Cara ukur' : 'Catat berapa yang membutuhkan dan yang sudah dilayani';
+  if (tema) return tema;
+  if (m.jenis === 'kosong') return u && u.c === 'P' ? 'Bentuk panitianya, lalu catat di "Panitia dan tim"' : u ? u.a ? 'Catat yang sudah tercapai di halaman Cara ukur' : 'Isi daftar ' + u.u + 'nya di halaman Cara ukur' : 'Pastikan sudah terlaksana atau belum, lalu catat pelaksanaannya atau sebabnya';
+  if (u && u.c === 'P') return u.b.length ? 'Selesaikan persiapannya: ' + sebutSebagian(u.b) : 'Catat pelaksanaan acaranya, atau tetapkan tanggal barunya';
+  if (u && u.c === 'D') return 'Selesaikan ' + (sisa || 'dokumennya') + ' sebelum laporan dikirim';
+  if (u && u.c === 'B') return 'Selesaikan pengadaan ' + (sisa || 'barangnya') + ', atau masukkan sisanya ke RAPB ' + depan;
+  if (u && u.c === 'J') return 'Kejar ' + (u.a - u.j) + ' ' + u.u + ' yang tersisa, dibagi per bulan dan per penanggung jawab';
+  if (u && u.c === 'L') return 'Layani ' + (u.a - u.j) + ' yang belum terlayani, dan catat alasannya kalau tidak bisa';
+  if (m.x.ikut) return 'Bagi utusan dan biayanya sejak undangan diterima';
+  if (m.jenis === 'sebagian' && !k.terisi) return 'Catat pelaksanaannya di aplikasi, karena yang tertulis di Lembar LPJ belum ada buktinya';
+  if (m.jenis === 'sebagian') return 'Catat sebab ' + Math.max(1, k.semua - k.terisi) + ' ' + k.satuan + ' yang tidak terlaksana, lalu sesuaikan target ' + depan + ' dengan kemampuan';
+  return 'Putuskan di rapat pengurus: dijadwalkan ulang, digabung, atau dihentikan';
+}
+
+/** Program GBPP tahun itu dibandingkan dengan targetnya. null kalau GBPP-nya belum ada di aplikasi. */
+function analisaGbpp(d) {
+  const F = forumSidang(d);
+  if (!d.gbpp.lama) return null;
+  const B = bacaGbpp(d, F.gbpp === 'tinjau' ? undefined : d.gbpp.lama), isi = B.program.filter(function (x) { return x.y[d.tahun]; }).map(function (x) {
+    const y = x.y[d.tahun], t = pecahTarget(y.sa), kali = y.kali ? y.kali[0] : 0, banding = t && t.u === 'kali' && y.tulis ? [kali, t.n] : y.kali;
+    return { nama: x.p.n, bidang: x.p.b, target: y.sa, st: y.st, tanpa: !y.keg.length, hasil: (banding ? [banding[0] + ' dari ' + banding[1] + ' kali'] : []).concat(y.ket).join('\n'), kurang: y.st === TERLAKSANA && !!banding && banding[0] < banding[1], sebab: y.sb, tindak: y.tl, kegiatan: y.keg.map(function (k) { return k.n; }) };
+  });
+  const n = function (st) { return isi.filter(function (x) { return x.st === st; }).length; };
+  return { isi: isi, baik: n(TERLAKSANA), sebagian: n(SEBAGIAN), belum: n(KEADAAN_PROGRAM[2]), lepas: n(BELUM_DINILAI), masalah: isi.filter(function (x) { return x.st !== TERLAKSANA && x.st !== BELUM_DINILAI || x.kurang; }), tanpa: isi.filter(function (x) { return x.tanpa; }), kosong: isi.filter(function (x) { return !x.target; }), luar: B.luar[d.tahun] || [] };
+}
+
+/** Semua yang dibaca halaman dan naskahnya, supaya angkanya sama. L: Lembar LPJ tahun itu. */
+function analisaSidang(d, L) {
+  const H = hitunganLpj(L), G = analisaGbpp(d), T = H.tetap, U = H.uang[0], depan = d.tahun + 1, F = forumSidang(d), mulai = nilaiSidang(d, 'mulai'), kini = iso(new Date());
+  // Untuk ranting, kegiatan cabang yang diikutinya tidak ada di daftar kegiatannya sendiri.
+  const semua = H.kegiatan.filter(function (x) { return !x.kebijakan; }).concat(H.ikut.isi.filter(function (x) { return H.kegiatan.indexOf(x) < 0; })).map(masalahKegiatan).filter(Boolean), M = semua.filter(function (m) { return m.jenis !== 'nanti'; }), banyak = function (j) { return M.filter(function (m) { return j.indexOf(m.jenis) >= 0; }); };
+  semua.forEach(function (m) { m.usul = usulTindak(m, depan); });
+  const kosong = banyak(['kosong']), nyata = banyak(['belum', 'sebagian', 'tunda']), bersebab = nyata.filter(function (m) { return m.sebab; }), hitung = {};
+  bersebab.forEach(function (m) { m.tema.forEach(function (t) { hitung[t] = (hitung[t] || 0) + 1; }); });
+  const tema = Object.keys(hitung).sort(function (a, b) { return hitung[b] - hitung[a]; }).map(function (t) { return [t, hitung[t]]; }), sering = tema.filter(function (t) { return t[1] > 1; });
+  const bidang = H.bidang.filter(function (b) { return b.no && b.isi.length > b.tunggu; }), urut = bidang.slice().sort(function (a, b) { return a.capaian - b.capaian; }), rendah = urut[0], tinggi = urut[urut.length - 1];
+  // Biaya yang direncanakan tetapi belanjanya tidak tercatat: uangnya bisa saja sudah keluar tanpa bukti di aplikasi.
+  const janggal = H.kegiatan.filter(tanpaBukti), nanti = semua.filter(function (m) { return m.jenis === 'nanti'; }), tanpaBelanja = H.kegiatan.filter(function (x) { return x.capaian > 0 && x.k.biaya > 0 && !x.k.belanja && !tanpaBukti(x); });
+  let batas = 'Sebelum ' + F.umum + ' dibuka';
+  if (mulai) { const h = dariIso(mulai), t = iso(new Date(h.getFullYear(), h.getMonth(), h.getDate() - 14)); batas = t >= kini ? tanggalResmi(t) : mulai > kini ? 'Sebelum ' + tanggalResmi(mulai) : 'Secepatnya'; }
+  const susun = 'Sebelum rancangan program ' + depan + ' ditetapkan', nilai = T.isi.length - T.tunggu, nama = function (s) { return s.map(function (m) { return m.nama; }); };
+
+  // Kesimpulan: hanya yang angkanya ada.
+  const K = [];
+  if (!H.kegiatan.length && !H.ikut.ada) K.push('Belum ada kegiatan ' + d.unit + ' tahun ' + d.tahun + ' di aplikasi, jadi pelaksanaannya belum bisa dianalisa.');
+  if (nilai) K.push('Dari ' + nilai + ' kegiatan program sendiri yang dinilai, ' + T.terlaksana + ' terlaksana penuh, ' + T.sebagian + ' sebagian, dan ' + T.belum + ' belum. Rata-rata capaiannya ' + persenLpj(T.capaian) + '.' + (nanti.length ? ' ' + nanti.length + ' kegiatan waktunya memang belum lewat.' : ''));
+  if (kosong.length) K.push('Angka itu belum pasti. ' + kosong.length + ' kegiatan sama sekali belum punya catatan, jadi belum diketahui tidak terlaksana atau hanya belum dicatat. Capaiannya naik kalau ternyata sudah terlaksana.');
+  if (janggal.length) K.push(janggal.length + ' kegiatan ditulis terlaksana di Lembar LPJ, padahal ' + (janggal.every(function (x) { return x.k.nanti; }) ? 'waktunya belum lewat' : 'tidak ada catatan pelaksanaannya') + ': ' + sebutSebagian(janggal.map(function (x) { return x.nama; })) + '.');
+  if (bidang.length > 1 && tinggi.capaian > rendah.capaian) K.push('Capaian tertinggi ada di Bidang ' + ROMAWI[tinggi.no - 1] + ' ' + tinggi.nama + ' (' + persenLpj(tinggi.capaian) + '), dan yang terendah di Bidang ' + ROMAWI[rendah.no - 1] + ' ' + rendah.nama + ' (' + persenLpj(rendah.capaian) + ').');
+  if (nyata.length) K.push(!bersebab.length ? 'Tercatat ' + nyata.length + ' kegiatan belum tercapai penuh, tetapi belum satu pun ditulis sebabnya, jadi akar masalahnya belum bisa disimpulkan.'
+    : 'Tercatat ' + nyata.length + ' kegiatan belum tercapai penuh, dan ' + bersebab.length + ' di antaranya sudah ditulis sebabnya.' + (sering.length ? ' Yang paling sering ' + sebutSebagian(sering.map(function (t, i) { return temaIni(t[0])[2] + ' (' + t[1] + (i ? ')' : ' kegiatan)'); }), 4) + '.' : tema.length > 1 ? ' Sebabnya berbeda-beda, belum ada yang berulang.' : '') + (bersebab.length * 2 < nyata.length ? ' Yang belum ditulis masih lebih banyak, jadi ini belum mewakili semuanya.' : ''));
+  if (G) K.push('Dari ' + G.isi.length + ' program GBPP untuk tahun ' + d.tahun + ', ' + G.baik + ' terlaksana, ' + G.sebagian + ' sebagian, dan ' + G.belum + ' belum' + (G.lepas ? ', sedangkan ' + G.lepas + ' tidak dinilai' : '') + '.' + (G.tanpa.length ? ' ' + G.tanpa.length + ' program tidak punya kegiatan yang menjalankannya.' : '') + (G.luar.length ? ' Ada juga ' + G.luar.length + ' kegiatan yang tidak masuk ke program GBPP mana pun.' : ''));
+  if (H.ikut.ada) K.push(kalimatIkut(H.ikut));
+  if (H.kebijakan.length) K.push(H.kebijakan.length + ' kegiatan di luar rencana dilaporkan sendiri sebagai kebijakan pengurus, dan ' + H.kebijakan.filter(function (x) { return x.capaian >= 100; }).length + ' di antaranya terlaksana. Kegiatan itu tidak masuk hitungan di atas.');
+  if (!H.ada) K.push('Rancangan anggaran dan catatan kas ' + d.tahun + ' belum ada di aplikasi, jadi pelaksanaan anggarannya belum bisa dianalisa.');
+  else if (!U.masuk.a && !U.keluar.a) K.push('Rancangan anggaran ' + d.tahun + ' belum diisi. Yang tercatat hanya pendapatan ' + rupiah(U.masuk.r) + ' dan belanja ' + rupiah(U.keluar.r) + ', tanpa pembandingnya.');
+  else K.push('Pendapatan yang masuk ' + rupiah(U.masuk.r) + (U.masuk.a ? ' (' + persenDari(U.masuk.r, U.masuk.a) + ' dari rancangan)' : '') + ', dan belanja yang terpakai ' + rupiah(U.keluar.r) + (U.keluar.a ? ' (' + persenDari(U.keluar.r, U.keluar.a) + ' dari rancangan)' : '') + '.');
+  if (tanpaBelanja.length) K.push(tanpaBelanja.length + ' kegiatan yang sudah berjalan punya biaya rancangan, tetapi belanjanya belum tercatat: ' + sebutSebagian(tanpaBelanja.map(function (x) { return x.nama; })) + '.');
+
+  // Saran: menurut urutan mengerjakannya. [saran, penanggung jawab, batas waktu]
+  const S = [], tambah = function (t, siapa, kapan) { S.push([t, siapa, kapan]); }, data = banyak(['data', 'catat']), polos = nyata.filter(function (m) { return !m.sebab; }), tanpaTindak = nyata.filter(function (m) { return !m.lanjut; });
+  if (!H.kegiatan.length && !H.ikut.ada) tambah('Isi program dan kegiatan ' + d.tahun + ' di aplikasi, lengkap dengan catatan pelaksanaannya.', 'Ketua setiap bidang', batas);
+  if (janggal.length) tambah('Periksa lagi status ' + sebutSebagian(janggal.map(function (x) { return x.nama; })) + ' di Lembar LPJ, karena ditulis terlaksana tanpa catatan pelaksanaan.', 'Sekretaris', batas);
+  if (kosong.length) tambah('Pastikan dan catat pelaksanaan ' + kosong.length + ' kegiatan yang belum punya catatan: ' + sebutSebagian(nama(kosong)) + '.', 'Ketua setiap bidang', batas);
+  if (data.length) tambah('Lengkapi data ' + data.length + ' kegiatan yang belum bisa dinilai: ' + sebutSebagian(nama(data)) + '.', 'Ketua setiap bidang', batas);
+  if (polos.length) tambah('Catat sebab ' + polos.length + ' kegiatan yang belum tercapai, supaya yang dibahas forum sebabnya, bukan hanya angkanya.', 'Ketua setiap bidang', batas);
+  sering.slice(0, 3).forEach(function (t, i) { if (t[0] !== 'catat' && t[0] !== 'tiba') tambah(temaIni(t[0])[3].replace('{depan}', depan) + '. Ini menjawab ' + (i ? 'sebab berikutnya, ' : 'sebab yang paling sering, ') + temaIni(t[0])[2] + ' (' + t[1] + ' kegiatan).', t[0] === 'dana' ? 'Bendahara dan ketua bidang' : 'Sekretaris dan ketua bidang', susun); });
+  if (tanpaTindak.length) tambah('Putuskan ' + tanpaTindak.length + ' kegiatan yang belum punya tindak lanjut: dilanjutkan, digabung, diganti, atau dihentikan.', 'Rapat pengurus', batas);
+  if (rendah && rendah.capaian < 50 && rendah.isi.length > 1) tambah('Tinjau beban Bidang ' + ROMAWI[rendah.no - 1] + ' sebelum menambah program baru. ' + (rendah.isi.length - rendah.tunggu - rendah.terlaksana) + ' dari ' + (rendah.isi.length - rendah.tunggu) + ' kegiatannya belum tercapai penuh.', 'Ketua Bidang ' + ROMAWI[rendah.no - 1], susun);
+  if (G && G.tanpa.length) tambah('Masukkan program GBPP yang belum dijalankan ke rancangan program ' + depan + ', atau usulkan peninjauannya: ' + sebutSebagian(G.tanpa.map(function (x) { return x.nama; })) + '.', 'Ketua bidang pemilik programnya', susun);
+  if (G && G.kosong.length) tambah('Tetapkan target ' + d.tahun + ' untuk ' + G.kosong.length + ' program GBPP yang belum punya target.', 'Ketua setiap bidang', batas);
+  if (G && G.luar.length) tambah('Cocokkan ' + G.luar.length + ' kegiatan di luar GBPP dengan programnya, atau catat sebagai kebijakan pengurus: ' + sebutSebagian(G.luar.map(function (k) { return k.n; })) + '.', 'Sekretaris', batas);
+  if (H.ikut.dinilai.length && H.ikut.capaian < 75) tambah('Bagi kuota utusan dan biayanya sejak undangan diterima, supaya keikutsertaan di kegiatan jenjang di atas naik dari ' + persenLpj(H.ikut.capaian) + '.', 'Ketua dan Sekretaris', susun);
+  if (tanpaBelanja.length || !H.ada || !U.keluar.a) tambah(!H.ada || !U.keluar.a ? 'Isi rancangan anggaran ' + d.tahun + ' dan catat semua uang masuk dan keluar dengan buktinya.' : 'Catat belanja ' + tanpaBelanja.length + ' kegiatan yang sudah berjalan, lengkap dengan buktinya.', 'Bendahara', batas);
+  return { H: H, G: G, masalah: M, nanti: nanti, kosong: kosong, nyata: nyata, bersebab: bersebab, tema: tema, kesimpulan: K, saran: S, batas: batas };
+}
+
+function kelompokMasalah(M) { return [1, 2, 3, 4, 5, 0].map(function (b) { return [b ? 'Bidang ' + ROMAWI[b - 1] + '. ' + NAMA_BIDANG[b - 1] : 'Tanpa bidang', M.filter(function (m) { return (m.bidang || 0) === b; })]; }).filter(function (x) { return x[1].length; }); }
+
+function bukaAnalisa(d) { dipilih.sidang = { d: d }; bukaTab('analisa'); }
+
+function tabAnalisa() {
+  const d = (dipilih.sidang || {}).d, wadah = el('div', { kelas: 'tumpuk muatan' });
+  if (!d) return [kepalaIsi('Analisa masalah dan tindak lanjut', 'Buka lagi dari halaman Materi sidang.')];
+  const muat = function (kabar) {
+    ganti(wadah, [el('p', { kelas: 'redup', role: 'status' }, 'Memuat')]);
+    lpjSidang(d).then(function (L) { ganti(wadah, [kabar ? el('p', { kelas: 'kabar', role: 'status' }, kabar) : ''].concat(isiAnalisa(d, L, muat))); }).catch(function (e) {
+      if (e.sebab === 'sesi') return sesiBerakhir(e.message);
+      ganti(wadah, [el('p', { kelas: 'galat', role: 'alert' }, e.message), el('div', {}, el('button', { kelas: 'tombol polos', type: 'button', klik: function () { muat(); } }, 'Coba lagi'))]);
+    });
+  };
+  muat();
+  return [kepalaIsi('Analisa masalah dan tindak lanjut', 'Kesimpulan dan saran untuk ' + forumSidang(d).judul + ', disusun sendiri dari pelaksanaan kegiatan ' + d.tahun + ', target GBPP, dan anggarannya. Isinya ikut berubah setiap kali catatannya bertambah.'), wadah];
+}
+
+function isiAnalisa(d, L, muat) {
+  const A = analisaSidang(d, L), galat = el('p', { kelas: 'galat', role: 'alert', hidden: true });
+  const unduh = tombolPdf('Unduh analisanya', galat, function () { const nama = 'Analisa masalah dan tindak lanjut ' + forumSidang(d).kode + ' ' + d.unit + ' ' + d.tahun; return { nama: nama, isi: susunPdf(nomorHalaman(naskahAnalisa(d, L).hal), nama) }; });
+  return [el('section', { kelas: 'panel tumpuk' }, el('h2', {}, 'Kesimpulan'), el('ul', { kelas: 'butir' }, A.kesimpulan.map(function (t) { return el('li', {}, t); })), el('div', {}, unduh), galat),
+    A.saran.length ? el('section', { kelas: 'bagian' }, el('h2', {}, 'Saran tindak lanjut'), el('ol', { kelas: 'daftar saran' }, A.saran.map(function (s) { return el('li', {}, el('div', { kelas: 'isi' }, el('div', {}, s[0]), el('div', {}, s[1] + '. ' + (/^\d/.test(s[2]) ? 'Paling lambat ' + s[2] : s[2]) + '.'))); }))) : '',
+    A.masalah.length ? daftarMasalah(d, L, A, muat) : el('p', {}, 'Tidak ada kegiatan yang bermasalah menurut catatannya.'),
+    A.G && A.G.masalah.length ? el('details', { kelas: 'lipat' }, el('summary', {}, A.G.masalah.length + ' program GBPP belum mencapai targetnya'), el('ul', { kelas: 'daftar' }, A.G.masalah.map(function (x) { return el('li', {}, el('div', { kelas: 'isi' }, el('div', {}, x.nama), el('div', {}, [x.target ? 'Target ' + x.target : 'Belum ada target', x.tanpa ? 'tidak ada kegiatannya' : x.hasil.replace(/\n/g, ', ')].filter(Boolean).join(', ') + '.'), el('div', { kelas: 'tanda' }, x.kurang ? 'Terlaksana, tetapi di bawah target' : x.st))); }))) : '',
+    A.nanti.length ? kotakTeks('Waktunya belum lewat, jadi bukan masalah: ' + A.nanti.map(function (m) { return m.nama; }).join(', ') + '.') : ''];
+}
+
+/** Sebab dan tindak lanjut dipilih langsung di daftarnya, lalu disimpan sekaligus. */
+function daftarMasalah(d, L, A, muat) {
+  const kunci = kunciBaru(), medan = [], tindak = d.cabang ? TINDAK_LANJUT.concat('Pelaksanaannya diserahkan ke setiap ranting') : TINDAK_LANJUT;
+  // Catatan yang sudah ditulis dengan kalimat sendiri cukup dibaca, dan dropdownnya baru muncul kalau mau diganti.
+  const pilih = function (label, sebut, daftar, nilai, kosong, maks) {
+    const wadah = el('div', {});
+    let isi = null;
+    const buka = function () { isi = pilihTulis(label, daftar, nilai, { maxLength: maks, kosong: kosong }); wadah.semula = isi.nilai(); ganti(wadah, [isi]); };
+    if (nilai && daftar.indexOf(nilai) < 0) ganti(wadah, [el('p', {}, sebut + ': ' + butirTeks(nilai).join(' ') + ' ', el('button', { kelas: 'taut', type: 'button', 'aria-label': 'Ganti ' + sebut.toLowerCase(), klik: function () { buka(); isi.input.focus(); } }, 'Ganti'))]); else buka();
+    wadah.berubah = function () { return !!isi && isi.nilai() !== wadah.semula; };
+    wadah.nilai = function () { return isi.nilai(); };
+    return wadah;
+  };
+  const baris = function (m) {
+    const x = m.x, boleh = L.milik && x.k.boleh, sebab = boleh ? pilih('Sebabnya', 'Sebab', SEBAB_BELUM, x.kendala.trim(), 'Belum dicatat', 400) : null, lanjut = boleh ? pilih('Tindak lanjutnya', 'Tindak lanjut', tindak, x.lanjut.trim(), 'Belum ditentukan', 180) : null;
+    if (boleh) medan.push(function () { const h = { kode: x.k.kode, w: x.b.w || '' }; if (sebab.berubah()) h.s = sebab.nilai(); if (lanjut.berubah()) h.t = lanjut.nilai(); return h.s === undefined && h.t === undefined ? null : h; });
+    return el('section', { kelas: 'panel tumpuk masalah' }, el('div', {}, el('h3', {}, m.nama), el('p', { kelas: 'tanda' }, m.keadaan), m.bukti && m.bukti !== m.keadaan ? kotakTeks(m.bukti + '.') : ''),
+      boleh ? el('div', { kelas: 'grid' }, sebab, lanjut) : [m.sebab ? el('p', {}, 'Sebab: ' + m.sebab) : '', m.lanjut ? el('p', {}, 'Tindak lanjut: ' + m.lanjut) : ''], m.lanjut ? '' : kotakTeks('Usulan: ' + m.usul + '.'));
+  };
+  // Daftar yang panjang dilipat per bidang. Yang terbuka hanya bidang pertama yang bisa diisi pemilik akun.
+  let terbuka = false;
+  const isi = kelompokMasalah(A.masalah).map(function (g) {
+    const sebelum = medan.length, dalam = g[1].map(baris), buka = A.masalah.length <= 8 || !terbuka && medan.length > sebelum;
+    terbuka = terbuka || buka;
+    return el('details', { kelas: 'lipat', open: buka }, el('summary', {}, g[0] + ', ' + g[1].length + ' kegiatan'), el('div', { kelas: 'tumpuk' }, dalam));
+  });
+  const kepala = el('div', { kelas: 'bagian' }, el('h2', {}, A.masalah.length + ' kegiatan yang perlu ditindaklanjuti'), kotakTeks(medan.length ? 'Pilih sebab dan tindak lanjutnya, lalu simpan sekaligus di bawah. Boleh sebagian dulu. Pilihannya masuk ke Lembar LPJ.' : 'Sebab dan tindak lanjutnya diisi pengurus bidangnya.'));
+  if (!medan.length) return el('div', { kelas: 'tumpuk' }, kepala, isi);
+  return el('div', { kelas: 'tumpuk' }, kepala, bukaYangSalah(formulir('Simpan sebab dan tindak lanjut', function () {
+    const kirim = medan.map(function (f) { return f(); }).filter(Boolean);
+    if (!kirim.length) throw new Error('Belum ada yang diubah.');
+    return panggil('simpanSebab', { token: sesi.kini.token, tahun: String(d.tahun), daftar: kirim, kunci: kunci }).then(function (h) {
+      dipilih.bahanSidang = {};
+      dipilih.bahanSidang['lpj' + JSON.stringify({ tahun: String(d.tahun), unit: d.unit })] = Promise.resolve(h);
+      dipilih.hasilLpj = dipilih.hasilSidang = null;
+      lupakanHalaman(['lpj', 'sidang', 'gbpp']);
+      muat(kirim.length + ' kegiatan sudah disimpan. Kesimpulan dan sarannya sudah disesuaikan.');
+      window.scrollTo(0, 0);
+    });
+  }, isi)));
+}
+
+/** Bab untuk materi sidang. */
+function naskahAnalisa(d, L) {
+  const N = naskahSidang(d, ['ANALISA MASALAH DAN TINDAK LANJUT', 'TAHUN ' + d.tahun]), A = analisaSidang(d, L), H = A.H, T = H.tetap;
+  N.p('Bagian ini disusun dari catatan pelaksanaan kegiatan, Lembar LPJ, dan target GBPP di aplikasi Gen-Sixei pada ' + tanggalResmi(iso(new Date())) + '. ' + kalimatData(H));
+  if (T.isi.length) {
+    N.sub('1. Gambaran pelaksanaan', true);
+    N.tabel([0.4, 0.12, 0.13, 0.12, 0.1, 0.13], ['Bidang', 'Kegiatan', 'Terlaksana', 'Sebagian', 'Belum', 'Capaian'], ['', 'kanan', 'kanan', 'kanan', 'kanan', 'kanan'], function (t) {
+      H.bidang.concat(T).forEach(function (b) { t.baris([b.nama, String(b.isi.length), String(b.terlaksana), String(b.sebagian), String(b.belum), b.isi.length ? persenRekap(b) : '-'], { tebal: b === T }); });
+    }, { u: 9.5 });
+    if (T.tunggu) N.p(T.tunggu + ' kegiatan tidak dinilai, karena layanannya tidak dibutuhkan atau belum ada catatannya.', { kiri: true });
+  }
+  N.sub('2. Kesimpulan', true);
+  N.butir(A.kesimpulan, 'Belum ada catatan yang bisa disimpulkan.');
+  if (A.saran.length) {
+    N.sub('3. Saran tindak lanjut', true);
+    N.tabel([0.06, 0.54, 0.2, 0.2], ['No.', 'Saran', 'Penanggung jawab', 'Batas waktu'], ['tengah', '', '', ''], function (t) { A.saran.forEach(function (s, i) { t.baris([String(i + 1), s[0], s[1], s[2]]); }); }, { u: 9.5 });
+  }
+  let no = A.saran.length ? 4 : 3;
+  if (A.masalah.length) {
+    N.halaman(KERTAS_REBAH);
+    N.sub(no++ + '. Masalah setiap kegiatan', true);
+    N.p('Tindak lanjut yang diawali "Usulan" belum diputuskan pengurus.', { kiri: true });
+    N.tabel([0.04, 0.22, 0.19, 0.18, 0.23, 0.14], ['No.', 'Kegiatan', 'Keadaan menurut catatan', 'Sebab', 'Tindak lanjut', 'Penanggung jawab'], ['tengah', '', '', '', '', ''], function (t) {
+      let i = 0;
+      kelompokMasalah(A.masalah).forEach(function (g) {
+        t.baris(['', g[0], '', '', '', ''], { tebal: true, latar: '#eef1f8', lanjut: 45 });
+        g[1].forEach(function (m) { t.baris([String(++i), m.nama, m.keadaan + (m.bukti && m.bukti !== m.keadaan ? '\n' + m.bukti : ''), m.sebab || 'Belum dicatat', m.lanjut || 'Usulan: ' + m.usul + '.', m.pj]); });
+      });
+    }, { u: 9 });
+  }
+  if (A.G && (A.G.masalah.length || A.G.luar.length)) {
+    if (!A.masalah.length) N.halaman(KERTAS_REBAH);
+    N.sub(no++ + '. Program GBPP yang belum mencapai target', true);
+    if (A.G.masalah.length) N.tabel([0.04, 0.26, 0.15, 0.27, 0.28], ['No.', 'Program', 'Target ' + d.tahun, 'Pelaksanaan', 'Sebab dan tindak lanjut'], ['tengah', '', '', '', ''], function (t) {
+      let i = 0;
+      kelompokMasalah(A.G.masalah).forEach(function (g) {
+        t.baris(['', g[0], '', '', ''], { tebal: true, latar: '#eef1f8', lanjut: 45 });
+        g[1].forEach(function (x) { t.baris([String(++i), x.nama, x.target || 'Belum ditetapkan', (x.kurang ? 'Terlaksana, tetapi di bawah target' : x.st) + '\n' + (x.tanpa ? 'Tidak ada kegiatan yang menjalankannya' : x.hasil || x.kegiatan.join(', ')), kalimatkan([x.sebab, x.tindak]) || (x.tanpa ? 'Usulan: masuk ke rancangan program ' + (d.tahun + 1) + ', atau ditinjau.' : 'Lihat kegiatannya di atas.')]); });
+      });
+    }, { u: 9 });
+    if (A.G.luar.length) N.p('Kegiatan ' + d.tahun + ' di luar GBPP: ' + A.G.luar.map(function (k) { return k.n; }).join(', ') + '.', { kiri: true, u: 9.5 });
+  }
+  if (A.nanti.length) N.p('Waktunya belum lewat, jadi tidak dianalisa: ' + A.nanti.map(function (m) { return m.nama; }).join(', ') + '.', { kiri: true, u: 9.5 });
+  ttdSidang(d, N);
+  return N;
+}
+
+/* ---------- Pilihan materi yang dicetak ---------- */
+
+/** Pilihan centang diingat di HP ini saja, per jenjang, tahun, dan forum. { id materi: 1 atau 0 }, hanya yang pernah diubah. */
+function pilihanCetak(kunci, isi) {
+  try {
+    const h = JSON.parse(localStorage.getItem('cetak-materi') || '{}');
+    if (isi) { h[kunci] = isi; localStorage.setItem('cetak-materi', JSON.stringify(h)); }
+    return h[kunci] || {};
+  } catch (e) { return isi || {}; }   // mode privat
+}
+
+/** Daftar isi buku materi: yang dicentang ikut dicetak, dengan nomor urutnya. Setelah berkasnya jadi, nomor halamannya ikut tampil. */
+function panelCetak(d, semua) {
+  const bisa = semua.filter(function (m) { return m.hal; }), kunci = [d.unit, d.tahun, d.forum].join('|'), ingat = Object.assign({}, pilihanCetak(kunci)), galat = el('p', { kelas: 'galat', role: 'alert', hidden: true });
+  const baris = bisa.map(function (m) {
+    const kotak = el('input', { type: 'checkbox', checked: ingat[m.id] === undefined ? m.id !== 'hadir' && m.id !== 'keputusan' : !!ingat[m.id] }), no = el('span', { kelas: 'no', 'aria-hidden': 'true' }), hal = el('span', { kelas: 'hal' });
+    kotak.addEventListener('change', function () { ingat[m.id] = kotak.checked ? 1 : 0; pilihanCetak(kunci, ingat); susun(); });
+    return { m: m, kotak: kotak, no: no, hal: hal, li: el('li', {}, el('label', {}, kotak, no, el('span', { kelas: 'nama' }, m.judul, m.siap === false ? el('small', { kelas: 'tanda' }, 'Belum disesuaikan') : ''), hal)) };
+  });
+  const semuanya = el('input', { type: 'checkbox' }), tempat = el('div', {}), kabar = el('p', { kelas: 'redup', role: 'status' });
+  const susun = function () {
+    const pilih = baris.filter(function (b) { return b.kotak.checked; });
+    baris.forEach(function (b) { const i = pilih.indexOf(b); b.no.textContent = i < 0 ? '' : i + 1 + '.'; b.hal.textContent = ''; b.li.classList.toggle('lepas', i < 0); });
+    semuanya.checked = pilih.length === baris.length;
+    semuanya.indeterminate = pilih.length > 0 && pilih.length < baris.length;
+    galat.hidden = true;
+    kabar.textContent = pilih.length ? 'Sampul dan daftar isinya dibuat sendiri menurut centang di atas. Menyiapkannya bisa beberapa detik.' : 'Centang paling sedikit satu materi.';
+    // Tombolnya dibuat lagi, supaya berkas dari pilihan sebelumnya tidak terpakai.
+    const tombol = pilih.length ? tombolBahan('Unduh ' + pilih.length + ' materi untuk dicetak', 'Unduh ' + pilih.length + ' materi untuk dicetak', galat, function () {
+      kabar.textContent = 'Menyiapkan ' + pilih.length + ' materi.';
+      return paketSidang(d, pilih.map(function (b) { return b.m; })).then(function (f) {
+        pilih.forEach(function (b, i) { b.hal.textContent = f.mulai[i]; b.hal.setAttribute('aria-label', 'halaman ' + f.mulai[i]); });
+        kabar.textContent = 'Jadi ' + f.jumlah + ' halaman. Nomor di kanan adalah halamannya di daftar isi.';
+        return f;
+      }, function (e) { kabar.textContent = ''; throw e; });
+    }) : '';
+    if (tombol) tombol.classList.remove('polos');
+    ganti(tempat, [tombol]);
+  };
+  semuanya.addEventListener('change', function () { baris.forEach(function (b) { b.kotak.checked = semuanya.checked; ingat[b.m.id] = semuanya.checked ? 1 : 0; }); pilihanCetak(kunci, ingat); susun(); });
+  susun();
+  return el('section', { kelas: 'panel tumpuk cetak' }, el('div', {}, el('h2', {}, 'Cetak materi lengkap'), kotakTeks('Centang yang ikut dicetak. Urutannya menjadi daftar isi.')), el('label', { kelas: 'semua' }, semuanya, el('span', {}, 'Pilih semua')), el('ul', {}, baris.map(function (b) { return b.li; })), kabar, tempat, galat);
 }
 
 /* ---------- Peserta dari ranting untuk forum cabang ---------- */
@@ -10436,6 +10949,7 @@ function materiSidang(d) {
     m.push({ id: 'gbpp', judul: tinjau ? 'GBPP: target dan pelaksanaannya' : F.gbpp === 'ubah' ? 'Rancangan perubahan GBPP' : 'Rancangan GBPP', ket: g.ket, siap: g.siap, isi: tinjau && !lama ? null : function () { dipilih.sidang = { d: d }; bukaTab('gbpp'); }, buka: isian ? 'Isi dan periksa' : 'Lihat', hal: tinjau && !lama ? null : langsung(function () { return tinjau ? naskahTinjauan(d) : naskahGbpp(d, G); }) });
     if (tinjau && lama) m.push({ id: 'gbpplama', judul: 'Naskah GBPP yang berlaku', ket: 'Hasil ' + lama.asal + ', periode ' + lama.periode.join(' sampai ') + '. Naskah lengkapnya, untuk acuan', siap: null, hal: langsung(function () { return naskahGbpp(d, lama, true); }) });
   }
+  m.push({ id: 'analisa', judul: 'Analisa masalah dan tindak lanjut', ket: 'Kesimpulan dan saran, disusun sendiri dari pelaksanaan kegiatan, target GBPP, dan anggaran ' + d.tahun, siap: null, tunda: true, isi: function () { bukaAnalisa(d); }, buka: sendiri ? 'Baca dan lengkapi' : 'Baca', hal: function () { return lpjSidang(d).then(function (l) { return naskahAnalisa(d, l).hal; }); } });
   m.push({ id: 'komisi', judul: 'Pembagian komisi', ket: K ? K.daftar.map(function (k) { return k.n; }).join(', ') : F.istimewa ? 'Menurut kebutuhan persidangan' : 'Ketua, wakil ketua, sekretaris, dan anggota setiap komisi', siap: !!K, isi: isi('Komisi'), hal: langsung(function () { return naskahKomisi(d); }) });
   if (!F.istimewa) m.push(
     { id: 'program', judul: 'Rancangan program dan kegiatan ' + th, ket: 'Matriks program tahun ' + th, siap: null, tunda: true, isi: sendiri ? ke('rancangan', function () { dipilih.tahunRancangan = th; dipilih.unitRancangan = d.unit; dipilih.hasilRancangan = null; }) : null, buka: 'Buka rancangan', hal: function () { return bahanSidang('rancangan', { tahun: th, unit: d.unit }).then(function (r) { return halamanDari(function () { pdfRancangan(r, hitunganRancangan(r), r.cabang ? 'PC' : 'PR'); }); }); } },
@@ -10486,9 +11000,7 @@ function berkasMateri(d, m) {
 }
 
 function daftarMateri(d) {
-  const semua = materiSidang(d), F = forumSidang(d), galatSemua = el('p', { kelas: 'galat', role: 'alert', hidden: true }), perlu = semua.filter(function (m) { return m.siap === false; });
-  const paket = tombolBahan('Unduh semua materi', 'Unduh semua materi', galatSemua, function () { return paketSidang(d, semua); });
-  paket.classList.remove('polos');
+  const semua = materiSidang(d), perlu = semua.filter(function (m) { return m.siap === false; });
   return [el('section', { kelas: 'bagian' }, el('div', {}, el('h2', {}, 'Materi menurut urutan sidang'), el('p', { kelas: 'redup' }, perlu.length ? 'Yang belum disesuaikan: ' + perlu.map(function (m) { return m.judul.toLowerCase().replace('gbpp', 'GBPP').replace('majelis ketua', 'Majelis Ketua'); }).join(', ') + '. Semuanya tetap bisa dicetak, dan yang kosong diberi titik-titik.' : 'Semua bagian sudah diisi. Periksa sekali lagi sebelum digandakan.')),
     el('ol', { kelas: 'daftar isi-lpj' }, semua.map(function (m) {
       const galat = el('p', { kelas: 'galat', role: 'alert', hidden: true });
@@ -10496,22 +11008,30 @@ function daftarMateri(d) {
         el('div', { kelas: 'baris' }, m.isi ? el('button', { kelas: 'tombol polos', type: 'button', 'aria-label': (m.buka || 'Isi') + ': ' + m.judul, klik: m.isi }, m.buka || (d.isi[{ jadwal: 'Jadwal', majelis: 'Majelis', komisi: 'Komisi', kriteria: 'Kriteria' }[m.id]] ? 'Ubah' : 'Isi')) : '',
           m.hal ? tombolBahan('Unduh', 'Unduh ' + m.judul, galat, function () { return berkasMateri(d, m); }) : ''), galat);
     }))),
-  el('section', { kelas: 'panel tumpuk' }, el('div', {}, el('h2', {}, 'Satu berkas untuk digandakan'), el('p', { kelas: 'redup' }, 'Berisi sampul, daftar isi, dan semua materi di atas menurut urutannya, kecuali daftar hadir dan surat keputusan yang dipakai pimpinan sidang. Menyiapkannya bisa beberapa detik.')), el('div', {}, paket), galatSemua),
+  panelCetak(d, semua),
   d.boleh ? '' : kotakTeks(d.milik ? 'Bagian yang tidak punya tombol Isi diisi ketua, sekretaris, atau Bidang Organisasi ' + d.unit + '.' : 'Materi ini diisi pengurus ' + d.unit + '.')];
 }
 
-/** Buku materi: sampul, daftar isi, lalu semua bagiannya. */
-function paketSidang(d, semua) {
-  const isi = semua.filter(function (m) { return m.hal && m.id !== 'hadir' && m.id !== 'keputusan'; });
-  return isi.reduce(function (janji, m) { return janji.then(function (h) { return m.hal().then(function (hal) { return h.concat([[m.judul, hal]]); }); }); }, Promise.resolve([])).then(function (bagian) {
-    const nama = 'Materi ' + forumSidang(d).judul + ' ' + d.unit;
-    return { nama: nama, isi: susunPdf(sampulBuku(d, ['MATERI SIDANG'], bagian.map(function (x, n) { return [(n + 1) + '. ' + x[0], x[1]]; })), nama) };
+/** Buku materi: sampul, daftar isi, lalu semua bagian yang dicentang. mulai: halaman pertama setiap bagiannya. */
+function paketSidang(d, isi) {
+  return isi.reduce(function (janji, m) {
+    return janji.then(function (h) {
+      return Promise.resolve().then(function () { return m.id === 'keputusan' ? semuaSk(d, daftarSk(d)).then(function (b) { return [].concat.apply([], b.map(function (x) { return x[1]; })); }) : m.hal(); })
+        .then(function (hal) { return h.concat([[m.judul, hal]]); }, function (e) { if (e.sebab !== 'sesi') e.message = m.judul + ': ' + e.message + ' Hilangkan centangnya untuk mencetak yang lain.'; throw e; });
+    });
+  }, Promise.resolve([])).then(function (bagian) {
+    const nama = 'Materi ' + forumSidang(d).judul + ' ' + d.unit, mulai = [], hal = sampulBuku(d, ['MATERI SIDANG'], bagian.map(function (x, n) { return [(n + 1) + '. ' + x[0], x[1]]; }), mulai);
+    return { nama: nama, isi: susunPdf(hal, nama), mulai: mulai, jumlah: hal.length };
   });
 }
 
-/** Sampul, daftar isi, lalu semua halamannya, dengan satu urutan nomor halaman di sudut kanan atas. bagian: [[judul, [halaman]]]. */
-function sampulBuku(d, judul, bagian) {
-  const F = forumSidang(d), s = halamanPdf(), tengah = s.kertas.l / 2, i = halamanPdf(), hal = [s, i];
+/** Sampul, daftar isi, lalu semua halamannya, dengan satu urutan nomor halaman di sudut kanan atas. bagian: [[judul, [halaman]]]. mulai: diisi halaman pertama setiap bagian. */
+function sampulBuku(d, judul, bagian, mulai) {
+  const F = forumSidang(d), s = halamanPdf(), tengah = s.kertas.l / 2, hal = [s];
+  let i = halamanPdf(), sisa = 0;
+  // Daftar isi yang panjang berlanjut, jadi banyaknya halaman daftar isi dihitung dulu.
+  const letak = bagian.map(function (x) { const n = barisTeks(x[0], i.kertas.l - 160, 11).length * 14 + 8; if (!sisa || sisa < n) { hal.push(hal.length > 1 ? halamanPdf() : i); sisa = i.kertas.t - 160; } sisa -= n; return hal.length - 1; });
+  if (hal.length < 2) hal.push(i);
   let y = 190, a = 100;
   const besar = function (t, u, jarak) { barisTeks(t, 460, u, true).forEach(function (b) { s.tulis(b, tengah, y, { u: u, tebal: true, rata: 'tengah' }); y += u * 1.35; }); y += jarak || 0; };
   judul.forEach(function (t) { besar(t, 24, 6); });
@@ -10523,8 +11043,10 @@ function sampulBuku(d, judul, bagian) {
   s.tulis('ANGKATAN MUDA GEREJA PROTESTAN MALUKU', tengah, 740, { u: 12, tebal: true, rata: 'tengah' });
   s.tulis(MOTTO, tengah, 758, { u: 10.5, rata: 'tengah' });
   i.tulis('DAFTAR ISI', tengah, 64, { u: 13, tebal: true, rata: 'tengah' });
-  bagian.forEach(function (x) {
+  bagian.forEach(function (x, urut) {
     const t = barisTeks(x[0], i.kertas.l - 160, 11), kanan = i.kertas.l - 58;
+    if (urut && letak[urut] !== letak[urut - 1]) { i = hal[letak[urut]]; a = 64; }
+    if (mulai) mulai.push(hal.length + 1);
     t.forEach(function (b, n) { if (n) a += 14; i.tulis(b, n ? 74 : 58, a, { u: 11 }); });
     i.garis((t.length > 1 ? 74 : 58) + lebarTeks(t[t.length - 1], 11) + 6, a, kanan - 26, a, 0.6, '1 3');
     i.tulis(String(hal.length + 1), kanan, a, { u: 11, rata: 'kanan' });
@@ -10979,7 +11501,7 @@ function tahunGbpp(G) { const h = []; for (let t = G.periode[0]; t <= G.periode[
 function telaahGbpp(d, G) {
   const h = {}, urut = [];
   d.gbpp.bahan.forEach(function (k) { const kunci = kunciProgram(k.b, k.p); if (!h[kunci]) urut.push(h[kunci] = { k: kunci, n: k.p, b: k.b, keg: [] }); h[kunci].keg.push(k); });
-  urut.forEach(function (x) { const jadi = x.keg.filter(function (k) { return k.st === TERLAKSANA; }).length, tidak = x.keg.filter(function (k) { return k.st !== TERLAKSANA && k.st !== SEBAGIAN; }).length; x.st = jadi === x.keg.length ? TERLAKSANA : tidak === x.keg.length ? KEADAAN_PROGRAM[2] : SEBAGIAN; });
+  urut.forEach(function (x) { const st = keadaanKegiatan(x.keg); x.st = st === BELUM_DINILAI ? KEADAAN_PROGRAM[2] : st; });
   G.telaah.forEach(function (t) { if (h[t.k]) h[t.k] = Object.assign(h[t.k], { putus: t.putus || '', jadi: t.jadi || '', sebab: t.sebab || '', d: t.d || '' }); else if (t.x || t.putus) urut.push({ k: t.k, n: t.n, b: t.b || 0, st: t.st || KEADAAN_PROGRAM[2], x: 1, keg: [], putus: t.putus || '', jadi: t.jadi || '', sebab: t.sebab || '', d: t.d || '' }); });
   urut.forEach(function (x) { x.b = x.b || 1; });   // yang bidangnya tidak dikenal ditelaah Bidang Organisasi
   return urut.sort(function (a, b) { return a.b - b.b; });
@@ -11448,7 +11970,7 @@ function bedaGbpp(L, G) {
 /** Target setiap tahun dan pelaksanaannya, satu tabel untuk semua bidang. */
 function naskahTinjauan(d) {
   const N = naskahSidang(d, ['TINJAUAN PELAKSANAAN GBPP', 'TAHUN ' + d.tahun], KERTAS_REBAH), L = d.gbpp.lama, B = bacaGbpp(d), F = forumSidang(d), kini = B.program.filter(function (x) { return x.y[d.tahun]; }), n = function (s) { return kini.filter(function (x) { return x.y[d.tahun].st === s; }).length; }, luar = B.luar[d.tahun] || [];
-  N.p('GBPP hasil ' + L.asal + ' berlaku ' + L.periode.join(' sampai ') + '. Dari ' + kini.length + ' program tahun ' + d.tahun + ', ' + n(TERLAKSANA) + ' terlaksana, ' + n(SEBAGIAN) + ' terlaksana sebagian, dan ' + n(KEADAAN_PROGRAM[2]) + ' belum terlaksana. Targetnya diisi bidang pemilik program dan diperiksa ' + pimpinanGbpp(d) + '. ' + F.umum + ' menilai pelaksanaannya dan tidak mengubah GBPP.');
+  N.p('GBPP hasil ' + L.asal + ' berlaku ' + L.periode.join(' sampai ') + '. Dari ' + kini.length + ' program tahun ' + d.tahun + ', ' + n(TERLAKSANA) + ' terlaksana, ' + n(SEBAGIAN) + ' terlaksana sebagian, dan ' + n(KEADAAN_PROGRAM[2]) + ' belum terlaksana' + (n(BELUM_DINILAI) ? ', sedangkan ' + n(BELUM_DINILAI) + ' tidak dinilai' : '') + '. Targetnya diisi bidang pemilik program dan diperiksa ' + pimpinanGbpp(d) + '. ' + F.umum + ' menilai pelaksanaannya dan tidak mengubah GBPP.');
   const jalan = B.th.filter(function (t) { return t <= d.tahun; }), kolom = [], judul = [];
   B.th.forEach(function (t) { kolom.push([t, 'sa', 0.13]); judul.push('Target ' + t); if (jalan.indexOf(t) >= 0) { kolom.push([t, 'st', 0.135]); judul.push('Pelaksanaan ' + t); } });
   const sisa = 0.96 - kolom.reduce(function (j, k) { return j + k[2]; }, 0), catatan = Math.min(0.24, sisa * 0.45);
@@ -11458,7 +11980,7 @@ function naskahTinjauan(d) {
       if (!isi.length) return;
       t.baris(['', 'Bidang ' + ROMAWI[b - 1] + '. ' + NAMA_BIDANG[b - 1]].concat(kolom.map(function () { return ''; }), ''), { tebal: true, latar: '#eef1f8', lanjut: 45 });
       isi.forEach(function (x, i) {
-        t.baris([String(i + 1), x.p.n].concat(kolom.map(function (k) { const y = x.y[k[0]]; return !y ? '-' : k[1] === 'sa' ? y.sa || 'Belum diisi' : y.st + (y.kali ? '\n' + y.kali[0] + ' dari ' + y.kali[1] + ' kali' : ''); }), jalan.map(function (th) { return x.y[th] && x.y[th].c ? (jalan.length > 1 ? th + ': ' : '') + x.y[th].c : ''; }).filter(Boolean).join('\n')));
+        t.baris([String(i + 1), x.p.n].concat(kolom.map(function (k) { const y = x.y[k[0]]; return !y ? '-' : k[1] === 'sa' ? y.sa || 'Belum diisi' : y.st + (y.kali ? '\n' + y.kali[0] + ' dari ' + y.kali[1] + ' kali' : '') + y.ket.map(function (t) { return '\n' + t; }).join(''); }), jalan.map(function (th) { return x.y[th] && x.y[th].c ? (jalan.length > 1 ? th + ': ' : '') + x.y[th].c : ''; }).filter(Boolean).join('\n')));
       });
     });
   }, { u: 9 });
@@ -11934,7 +12456,12 @@ function targetGbpp(d, p, t) {
   return urut.filter(Boolean)[0] || '';
 }
 
-function keadaanKegiatan(keg) {
+const BELUM_DINILAI = 'Tidak dinilai';
+
+/** Yang tidak dinilai, misalnya layanan yang tidak dibutuhkan, tidak ikut menentukan. */
+function keadaanKegiatan(semua) {
+  const keg = semua.filter(function (k) { return !k.x; });
+  if (semua.length && !keg.length) return BELUM_DINILAI;
   const jadi = keg.filter(function (k) { return k.st === TERLAKSANA; }).length, tidak = keg.filter(function (k) { return k.st !== TERLAKSANA && k.st !== SEBAGIAN; }).length;
   return !keg.length || tidak === keg.length ? KEADAAN_PROGRAM[2] : jadi === keg.length ? TERLAKSANA : SEBAGIAN;
 }
@@ -11963,7 +12490,8 @@ function bacaGbpp(d, naskah) {
     const y = {};
     p.t.forEach(function (t) {
       const w = targetGbpp(d, p, t), keg = milik[t + '|' + p.id] || [], kali = kaliKegiatan(keg), jalan = t <= d.tahun, nilai = (((susun ? null : t === d.tahun && d.isi.Tinjauan || lalu[t]) || {}).program || []).filter(function (x) { return x.id === p.id; })[0] || {};
-      y[t] = { t: t, sa: w || (kali ? kali[1] + ' kali' : ''), tulis: !!w, keg: keg, kali: jalan ? kali : null, st: jalan ? nilai.st || keadaanKegiatan(keg) : '', jalan: jalan, c: nilai.c || '', sb: nilai.sb === undefined && nilai.tl === undefined ? nilai.c || '' : nilai.sb || '', tl: nilai.tl || '' };
+      const rencana = keg.map(function (k) { return k.s; }).filter(function (t, i, s) { return t && s.indexOf(t) === i; });
+      y[t] = { t: t, sa: w || [kali ? kali[1] + ' kali' : ''].concat(rencana).filter(Boolean).join(', '), tulis: !!w, ket: jalan ? keg.filter(function (k) { return k.s !== undefined; }).map(function (k) { return k.kali; }) : [], keg: keg, kali: jalan ? kali : null, st: jalan ? nilai.st || keadaanKegiatan(keg) : '', jalan: jalan, c: nilai.c || '', sb: nilai.sb === undefined && nilai.tl === undefined ? nilai.c || '' : nilai.sb || '', tl: nilai.tl || '' };
     });
     return { p: p, y: y };
   }) };
@@ -12004,7 +12532,7 @@ function tabelTarget(d, B, b, klik) {
     const y = x.y[t];
     if (!y) return el('td', { 'data-th': t }, el('div', { kelas: 'redup' }, 'Tidak dilaksanakan'));
     return el('td', { 'data-th': t }, el('div', {}, y.jalan ? el('div', { kelas: y.st === TERLAKSANA ? 'lengkap' : 'tanda' }, y.st) : '', y.kali && !y.tulis ? '' : el('div', { kelas: y.sa ? '' : 'redup' }, y.sa ? (y.jalan ? 'Target ' : '') + y.sa : 'Belum ada target'),
-      y.kali ? el('div', { kelas: y.tulis ? 'redup' : '' }, y.kali[0] + ' dari ' + y.kali[1] + ' kali') : '', y.c ? el('div', { kelas: 'redup' }, y.c) : ''));
+      y.kali ? el('div', { kelas: y.tulis ? 'redup' : '' }, y.kali[0] + ' dari ' + y.kali[1] + ' kali') : '', y.ket.map(function (t) { return el('div', { kelas: 'redup' }, t); }), y.c ? el('div', { kelas: 'redup' }, y.c) : ''));
   };
   return el('table', { kelas: 'target-gbpp' }, el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Program'), B.th.map(function (t) { return el('th', { scope: 'col' }, String(t)); }))),
     el('tbody', {}, isi.map(function (x) { return el('tr', {}, el('th', { scope: 'row' }, klik ? el('button', { kelas: 'taut', type: 'button', 'aria-label': 'Ubah program ' + x.p.n, klik: klik(x.p) }, x.p.n) : x.p.n), B.th.map(function (t) { return sel(x, t); })); })));
@@ -12164,9 +12692,9 @@ const USUL_PROGRAM = ['targetnya dinaikkan', 'targetnya disesuaikan dengan kemam
 function isiTargetTinjau(d, B, b) {
   const j = jejakBidang(d, b) || {}, kirim = pengirimGbpp(d, 'simpanGbpp', { b: b }), M = medanTarget(d, B, b), pilihan = M.program.map(function (p) { return [p.x.p.id, p.x.p.n]; });
   const medan = M.program.map(function (p) {
-    const y = p.x.y[d.tahun], hitung = y ? keadaanKegiatan(y.keg) : '', st = y ? isian('Pelaksanaan ' + d.tahun, { pilihan: KEADAAN_PROGRAM, value: y.st, required: true }) : '', sebab = y ? pilihTulis('Sebabnya', SEBAB_BELUM, y.sb, { maxLength: 400, kosong: 'Belum dijelaskan' }) : '', tindak = y ? pilihTulis('Tindak lanjutnya', d.cabang ? TINDAK_LANJUT.concat('Pelaksanaannya diserahkan ke setiap ranting') : TINDAK_LANJUT, y.tl, { maxLength: 180, kosong: 'Belum ditentukan' }) : '', jelas = y ? el('div', { kelas: 'grid' }, sebab, tindak) : '';
+    const y = p.x.y[d.tahun], hitung = y ? keadaanKegiatan(y.keg) : '', st = y ? isian('Pelaksanaan ' + d.tahun, { pilihan: KEADAAN_PROGRAM.concat(hitung === BELUM_DINILAI ? BELUM_DINILAI : []), value: y.st, required: true }) : '', sebab = y ? pilihTulis('Sebabnya', SEBAB_BELUM, y.sb, { maxLength: 400, kosong: 'Belum dijelaskan' }) : '', tindak = y ? pilihTulis('Tindak lanjutnya', d.cabang ? TINDAK_LANJUT.concat('Pelaksanaannya diserahkan ke setiap ranting') : TINDAK_LANJUT, y.tl, { maxLength: 180, kosong: 'Belum ditentukan' }) : '', jelas = y ? el('div', { kelas: 'grid' }, sebab, tindak) : '';
     if (y) {
-      const sesuaikan = function () { jelas.hidden = st.input.value === TERLAKSANA && !sebab.nilai() && !tindak.nilai(); };   // yang terlaksana tidak perlu dijelaskan
+      const sesuaikan = function () { jelas.hidden = (st.input.value === TERLAKSANA || st.input.value === BELUM_DINILAI) && !sebab.nilai() && !tindak.nilai(); };   // yang terlaksana tidak perlu dijelaskan
       st.input.querySelector('option').remove();
       st.input.addEventListener('change', sesuaikan);
       sesuaikan();
