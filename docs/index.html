@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mRgZl6XRa8ID7aruZV5klhnfSP2Q1enmrqp4zed0aEg='; style-src 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Nsadn9T6r3gOU/7bACbnjEA+Wcujc83MBcbgDzh4wQw='; style-src 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -658,6 +658,11 @@
   .kalimat .taut, .isian > .taut { justify-self: start; }
   .lipat > .pecahan { margin-top: .75rem; }
   .pecahan { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: .75rem; }
+  .halaman-materi { display: grid; gap: .75rem; justify-items: center; overflow-x: auto; }
+  .lembar-materi { width: 100%; max-width: 54rem; margin: 0; background: #fff; border: 1px solid var(--garis); border-radius: 4px; overflow: hidden; }
+  .lembar-materi .lembar { display: block; width: 100%; height: 100%; font-family: Helvetica, Arial, "Liberation Sans", sans-serif; }
+  .halaman-materi.besar { justify-items: start; }
+  .halaman-materi.besar .lembar-materi { width: 200%; max-width: 90rem; }
   .presentasi { position: fixed; inset: 0; z-index: 50; display: grid; grid-template-rows: 1fr auto; background: #0f1732; color: #fff; }
   .presentasi:focus { outline: none; }
   .panggung { min-height: 0; min-width: 0; display: grid; place-items: center; touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; }
@@ -1542,6 +1547,15 @@ function panelDering(ajakan) {
 
 /** Versi yang sedang berjalan ada di atas. bangun.js menyalinnya ke versi.json, yang dibaca aplikasi versi sebelumnya. */
 const RIWAYAT = [
+  { versi: 31.3, tanggal: '2026-12-30', ringkas: 'Anggota membaca materi sidang rantingnya, pembina juga materi cabang.', isi: [
+    'Materi sidang rantingmu yang sudah ditandai "Siap dibaca" oleh pengurus tampil di Beranda. Pembina juga membaca materi cabang.',
+    'Setiap materi bisa dibaca langsung di aplikasi atau diunduh, dari tata tertib, LPJ, dan GBPP sampai rancangan program dan anggaran.'
+  ], pengurus: [
+    'Materi sidang ranting sekarang punya pilihan "Keadaan materi", sama dengan cabang. Setelah "Siap dibaca", semua anggota ranting itu dan pembina bisa membacanya, termasuk LPJ dan RAPB.',
+    'Materi cabang yang "Siap dibaca" terbuka untuk pengurus ranting dan pembina. Anggota tidak melihatnya.',
+    'Yang masih bertanda "Perlu disesuaikan" dan surat keputusan yang belum ditetapkan tidak ikut terbuka.',
+    'Pengurus ranting yang membuka materi cabang sekarang mendapat LPJ, RAPB, dan rancangan program cabang.'
+  ] },
   { versi: 31.2, tanggal: '2026-12-30', ringkas: 'Ketua dan Sekretaris bisa mengisi, mengubah, dan menyetujui semua materi jenjangnya.', isi: [
     'Buat akun: pencarian nama menampilkan hasilnya lagi. Sebelumnya namanya tidak muncul.'
   ], pengurus: [
@@ -2610,6 +2624,8 @@ const HALAMAN_LAIN = {
   'forum-rancangan': { isi: tabForumRancangan, induk: 'beranda', kerja: true },
   'sahkan-rancangan': { isi: tabSahkanRancangan, induk: 'beranda', kerja: true },
   sidang: { isi: tabSidang, induk: 'beranda', kerja: true },
+  materi: { isi: tabMateri, induk: 'beranda', diam: true },
+  'baca-materi': { isi: tabBacaMateri, induk: 'beranda', diam: true },
   'isi-sidang': { isi: tabIsiSidang, induk: 'beranda', kerja: true },
   gbpp: { isi: tabGbpp, induk: 'beranda', kerja: true },
   'gbpp-lama': { isi: tabGbppLama, induk: 'beranda', kerja: true },
@@ -2637,9 +2653,9 @@ function bukaTab(nama, pesan, tetapDiTempat) {
   }
   const halaman = halamanIni(nama), dari = jejak[posisi] || {};
   const jejakIni = {
-    nama: nama + ((nama === 'pelaksanaan' || nama === 'kehadiran') && dipilih.kegiatan ? ' ' + (dipilih.kegiatan.kode || dipilih.kegiatan.nama) : nama === 'aturan' ? ' ' + dipilih.rak : nama === 'baca-surat' ? ' ' + dipilih.disposisi : nama === 'baca-aturan' ? ' ' + dipilih.aturan : nama === 'ubah-anggota' ? ' ' + dipilih.anggota.id : ''),
+    nama: nama + ((nama === 'pelaksanaan' || nama === 'kehadiran') && dipilih.kegiatan ? ' ' + (dipilih.kegiatan.kode || dipilih.kegiatan.nama) : nama === 'aturan' ? ' ' + dipilih.rak : nama === 'baca-surat' ? ' ' + dipilih.disposisi : nama === 'baca-aturan' ? ' ' + dipilih.aturan : nama === 'materi' ? ' ' + kunciMateri(dipilih.materi) : nama === 'baca-materi' ? ' ' + (dipilih.bacaan || {}).id : nama === 'ubah-anggota' ? ' ' + dipilih.anggota.id : ''),
     tab: nama, sekali: !!halaman.kerja,
-    pilih: { anggota: dipilih.anggota, disposisi: dipilih.disposisi, jenisIuran: dipilih.jenisIuran, kegiatan: dipilih.kegiatan, pelaksanaan: dipilih.pelaksanaan, tanggal: dipilih.tanggal, aturan: dipilih.aturan, rak: dipilih.rak, cariAturan: dipilih.cariAturan },
+    pilih: { anggota: dipilih.anggota, disposisi: dipilih.disposisi, jenisIuran: dipilih.jenisIuran, kegiatan: dipilih.kegiatan, pelaksanaan: dipilih.pelaksanaan, tanggal: dipilih.tanggal, aturan: dipilih.aturan, rak: dipilih.rak, cariAturan: dipilih.cariAturan, materi: dipilih.materi, bacaan: dipilih.bacaan },
     akar: !dari.tab && !dari.sekali,   // baru masuk: tombol kembali tidak membuka halaman masuk lagi
     selesai: !!pesan && dari.sekali
   };
@@ -2762,7 +2778,7 @@ function tabBeranda() {
       el('div', {}, semua(dekat.length > 5 ? 'Lihat ' + (dekat.length - 5) + ' lagi dan semua kegiatan' : 'Lihat semua kegiatan', 'kegiatan')));
   };
   return [
-    aman(panelTugas, 'Yang perlu dikerjakan'), panelDering(true), pintuAturan(), data.baru ? '' : aman(panelRekap, 'Rekap'),
+    aman(panelTugas, 'Yang perlu dikerjakan'), aman(panelMateri, 'Materi sidang'), panelDering(true), pintuAturan(), data.baru ? '' : aman(panelRekap, 'Rekap'),
     aman(panelTim, 'Kepanitiaan'), data.pengurus || data.pembina ? aman(panelIuranSaya, 'Iuranmu') : '',
     el('div', { kelas: 'belah' }, aman(pengumuman, 'Pengumuman'), aman(kegiatan, 'Kegiatan terdekat'))
   ];
@@ -8801,7 +8817,7 @@ function tabLpj() {
   const muat = function (isi, d) { ganti(wadah, [d ? el('div', { kelas: 'tumpuk muatan' }, isiLembarLpj(d, muat)) : muatKe('lpj', isi, function (x) { return isiLembarLpj(x, muat); })]); };
   dipilih.hasilLpj = null;
   muat({ tahun: dipilih.tahunLpj, unit: dipilih.unitLpj }, hasil);
-  return [el('div', { kelas: 'bagian' }, el('h1', {}, 'Lembar LPJ'), kotakTeks('Laporan pertanggungjawaban untuk ' + (data.pengurus.semua ? 'Konferensi Cabang atau MPPC' : 'Rapat Ranting atau RKR') + '. Program, kegiatan, dan uangnya sudah terisi dari catatan di aplikasi. Hanya pengurus yang melihat halaman ini.')), wadah];
+  return [el('div', { kelas: 'bagian' }, el('h1', {}, 'Lembar LPJ'), kotakTeks('Laporan pertanggungjawaban untuk ' + (data.pengurus.semua ? 'Konferensi Cabang atau MPPC' : 'Rapat Ranting atau RKR') + '. Program, kegiatan, dan uangnya sudah terisi dari catatan di aplikasi. Halaman ini hanya untuk pengurus. ' + (data.pengurus.semua ? 'Pengurus ranting dan pembina' : 'Anggota dan pembina') + ' membaca hasilnya di Materi sidang, setelah ditandai "Siap dibaca".')), wadah];
 }
 
 function isiLembarLpj(d, muat) {
@@ -9573,7 +9589,7 @@ function tabRancangan() {
   const muat = function (isi, d, kabar) { ganti(wadah, [d ? el('div', { kelas: 'tumpuk muatan' }, isiRancangan(d, muat, kabar)) : muatKe('rancangan', isi, function (x) { return isiRancangan(x, muat); })]); };
   dipilih.hasilRancangan = null;
   muat({ tahun: dipilih.tahunRancangan, unit: dipilih.unitRancangan }, hasil);
-  return [el('div', { kelas: 'bagian' }, el('h1', {}, 'Rancangan program'), kotakTeks('Program dan kegiatan yang akan ditetapkan ' + (data.pengurus.semua ? 'Konferensi Cabang atau MPPC' : 'Rapat Ranting atau RKR') + '. Selama masih rancangan, anggota belum melihatnya dan daftar Kegiatan tidak berubah.')), wadah];
+  return [el('div', { kelas: 'bagian' }, el('h1', {}, 'Rancangan program'), kotakTeks('Program dan kegiatan yang akan ditetapkan ' + (data.pengurus.semua ? 'Konferensi Cabang atau MPPC' : 'Rapat Ranting atau RKR') + '. Selama masih rancangan, daftar Kegiatan tidak berubah. ' + (data.pengurus.semua ? 'Pengurus ranting dan pembina' : 'Anggota dan pembina') + ' membacanya di Materi sidang, setelah ditandai "Siap dibaca".')), wadah];
 }
 
 function isiRancangan(d, muat, kabar) {
@@ -10018,6 +10034,9 @@ function bukaSidangLagi(h, pesan, tab) { dipilih.hasilSidang = h; dipilih.sidang
 
 function bukaIsiSidang(d, bagian, lain) { dipilih.sidang = Object.assign({ d: d, bagian: bagian }, lain); bukaTab('isi-sidang'); }
 
+/** Siapa yang ikut membaca setelah ditandai "Siap dibaca". */
+function pembacaMateri(d) { return d.cabang ? 'pengurus ranting dan pembina' : 'semua anggota ' + unitPendek(d.unit) + ' dan pembina'; }
+
 /** Pertanyaan pertama. Tidak ada yang dipilihkan, karena rapat istimewa biasanya tidak ada di program. */
 function tanyaForum(d, muat) {
   const sebut = { susun: function (F) { return 'GBPP: menyusun yang baru untuk ' + tahunBerikut(d) + ' sampai ' + (d.tahun + F.masa) + '.'; }, tinjau: function () { return 'GBPP: mengisi target dan menilai pelaksanaan yang berlaku, tidak menetapkan yang baru.'; }, ubah: function () { return 'GBPP: boleh mengubahnya.'; } };
@@ -10035,6 +10054,7 @@ function tanyaForum(d, muat) {
 function ringkasSidang(d, muat) {
   const F = forumSidang(d), f = d.isi.Forum || {}, isi = [['Waktu dan tempat', [rentangSidang(d), nilaiSidang(d, 'tempat')].filter(Boolean).join(', ')], ['Tema', nilaiSidang(d, 'tema')]];
   if (F.istimewa) isi.push(['Muatan', MUATAN_ISTIMEWA.filter(function (m) { return (f.muatan || []).indexOf(m[0]) >= 0; }).map(function (m) { return m[1]; }).join(', ')], ['Persetujuan ' + F.atas, f.izin]);
+  isi.push(['Keadaan materi', f.keadaan === LPJ_SIAP ? LPJ_SIAP + (d.milik ? '. Sudah terbuka untuk ' + pembacaMateri(d) + ', selain yang masih bertanda "Perlu disesuaikan" di bawah.' : '') : 'Masih disusun' + (d.milik ? '. Belum terbaca ' + pembacaMateri(d) + '.' : '')]);
   return el('section', { kelas: 'panel tumpuk' }, el('header', {}, el('h2', {}, F.judul + (F.kode === 'MPPC' ? ' (MPPC)' : F.kode === 'RKR' ? ' (RKR)' : '')), d.boleh ? el('button', { kelas: 'taut', type: 'button', klik: function () { bukaIsiSidang(d, 'Forum'); } }, 'Ubah') : ''),
     el('dl', { style: 'margin-top:0' }, isi.map(function (x) { return el('div', {}, el('dt', {}, x[0]), el('dd', {}, x[1] || 'Belum diisi')); })),
     el('div', {}, el('button', { kelas: 'taut', type: 'button', klik: function () { dipilih.forumSidang = 'tanya'; muat({ tahun: String(d.tahun), unit: d.unit, forum: 'tanya' }); } }, 'Pilih forum lain')));
@@ -10801,6 +10821,104 @@ function naskahAnalisa(d, L) {
   return N;
 }
 
+/* ---------- Materi sidang: dibaca anggota dan pembina ---------- */
+
+/*
+ * Setelah forumnya ditandai "Siap dibaca", anggota membuka materi rantingnya, dan pembina juga materi cabang. Server yang memutuskan (unitDibaca_ dan
+ * hakBaca_ di Sidang.gs), dan yang dikirim hanya yang tercetak. data.materi: [{ unit, tahun, kode, nama, ke, mulai, selesai, tempat }], hanya ada kalau ada isinya.
+ */
+function kunciMateri(x) { return x ? [x.unit, x.tahun, x.kode].join('|') : ''; }
+function namaMateri(x) { return x.nama.replace(/ \((MPPC|RKR)\)$/, '') + (x.ke ? ' ' + romawi(x.ke) : ''); }
+function bukaMateri(x) { dipilih.materi = x; dipilih.bahanSidang = {}; bukaTab('materi'); }
+
+function panelMateri() {
+  const M = data.pengurus ? [] : data.materi || [], baris = function (x) {
+    return el('li', {}, el('div', { kelas: 'isi' }, el('div', {}, namaMateri(x)), el('div', {}, x.unit + '. ' + waktuUndangan(x) + '.')), el('button', { kelas: 'tombol polos', type: 'button', 'aria-label': 'Baca materi ' + namaMateri(x) + ' ' + x.unit, klik: function () { bukaMateri(x); } }, 'Baca materi'));
+  };
+  if (!M.length) return '';
+  return el('section', { kelas: 'bagian' }, el('h2', {}, 'Materi sidang'), el('ul', { kelas: 'daftar' }, M.slice(0, 3).map(baris)),
+    M.length > 3 ? el('details', { kelas: 'lipat' }, el('summary', {}, 'Materi sebelumnya'), el('ul', { kelas: 'daftar' }, M.slice(3).map(baris))) : '');
+}
+
+function tabMateri() {
+  const x = dipilih.materi;
+  if (!x) return [kepalaIsi('Materi sidang', 'Buka lagi dari Beranda.')];
+  return [kepalaIsi(namaMateri(x), x.unit + '. ' + waktuUndangan(x) + '.'), muatKe('sidang', { tahun: String(x.tahun), unit: x.unit, forum: x.kode }, isiMateri)];
+}
+
+const KET_MATERI = {
+  tatib: function () { return 'Aturan persidangan menurut PO Nomor VI'; }, lpj: function (d) { return 'Program, kegiatan, dan keuangan tahun ' + d.tahun; }, inventaris: function (d) { return 'Barang milik ' + d.unit; },
+  gbpp: function (d) { return 'Garis-garis Besar Program Pelayanan: ' + (forumSidang(d).gbpp === 'tinjau' ? 'target dan pelaksanaan setiap program' : 'program yang diusulkan untuk ditetapkan'); }, analisa: function (d) { return 'Kesimpulan dan saran dari pelaksanaan program tahun ' + d.tahun; },
+  program: function (d) { return 'Diusulkan untuk ditetapkan di sidang'; }, rapb: function (d) { return 'Rencana pendapatan dan belanja, diusulkan untuk ditetapkan di sidang'; }, umum: function () { return 'Rekomendasi, pesan, dan ucapan terima kasih'; }, kriteria: function () { return 'Syarat dan cara memilih pengurus'; }
+};
+
+/**
+ * Yang tampil kepada anggota dan pembina. terbuka: sudah disesuaikan pengurusnya dan ada isinya. Daftar hadir tidak ikut karena hanya lembar tanda
+ * tangan, dan surat keputusan hanya yang sudah ditetapkan.
+ */
+function materiDibaca(d) {
+  const S = daftarSk(d).filter(function (k) { return keadaanSk(d, k) === 'sah'; }), kosong = { lpj: !d.ada.lpj, analisa: !d.ada.lpj, inventaris: !d.ada.inventaris, program: !d.ada.program, rapb: !d.ada.rapb };
+  return materiSidang(d).filter(function (m) { return m.id !== 'hadir' && (m.id !== 'keputusan' || S.length); }).map(function (m) {
+    const sk = m.id === 'keputusan';
+    return Object.assign({}, m, { ket: sk ? S.length + ' keputusan yang sudah ditetapkan' : KET_MATERI[m.id] ? KET_MATERI[m.id](d) : m.ket, terbuka: m.siap !== false && !kosong[m.id] && !!m.hal, berkas: null, hal: sk ? function () { return halamanSkSah(d, S); } : m.hal });
+  });
+}
+
+/** SK yang isinya berubah sesudah ditetapkan kembali menjadi rancangan, jadi tidak ikut sampai ditetapkan lagi. */
+function halamanSkSah(d, S) {
+  return S.reduce(function (janji, k) {
+    return janji.then(function (h) { return bahanSk(k).then(function (b) { return keadaanSk(d, k, b) === 'sah' ? naskahSk(d, k).then(function (x) { return h.concat(x); }) : h; }); });
+  }, Promise.resolve([])).then(function (h) { if (!h.length) throw new Error('Surat keputusannya sedang diperbaiki pengurus. Coba lagi nanti.'); return h; });
+}
+
+function isiMateri(d) {
+  const semua = materiDibaca(d), buka = semua.filter(function (m) { return m.terbuka; }), belum = semua.filter(function (m) { return !m.terbuka; }), galat = el('p', { kelas: 'galat', role: 'alert', hidden: true }), tema = nilaiSidang(d, 'tema');
+  const paket = buka.length > 1 ? tombolBahan('Unduh semua materi', 'Unduh semua materi menjadi satu berkas', galat, function () { return paketSidang(d, buka); }) : '';
+  if (paket) paket.classList.remove('polos');
+  return [tema ? el('p', {}, 'Tema: ' + tema) : '', el('ol', { kelas: 'daftar isi-lpj' }, buka.map(function (m) {
+    const salah = el('p', { kelas: 'galat', role: 'alert', hidden: true });
+    return el('li', {}, el('div', { kelas: 'isi' }, el('div', {}, m.judul), el('div', {}, m.ket + '.')),
+      el('div', { kelas: 'baris' }, el('button', { kelas: 'tombol polos', type: 'button', 'aria-label': 'Baca ' + m.judul, klik: function () { dipilih.bacaan = { d: d, m: m, id: kunciMateri(dipilih.materi) + ' ' + m.id }; bukaTab('baca-materi'); } }, 'Baca'),
+        tombolBahan('Unduh', 'Unduh ' + m.judul, salah, function () { return berkasMateri(d, m); })), salah);
+  })), paket ? el('section', { kelas: 'panel tumpuk' }, el('h2', {}, 'Semua sekaligus'), kotakTeks('Satu berkas PDF dengan sampul dan daftar isi. Menyiapkannya bisa beberapa detik.'), el('div', {}, paket), galat) : '',
+  belum.length ? kotakTeks('Belum disiapkan pengurus: ' + belum.map(function (m) { return m.judul; }).join(', ') + '.') : '',
+  kotakTeks('Materi ini disusun pengurus ' + d.unit + ' untuk dibahas di sidang. Isinya masih bisa berubah sampai diputuskan.')];
+}
+
+/** Satu materi dibaca di layar. Halamannya baru digambar waktu hampir terlihat, supaya materi yang panjang tetap ringan. */
+function tabBacaMateri() {
+  const x = dipilih.bacaan, wadah = el('div', { kelas: 'tumpuk muatan' });
+  if (!x) return [kepalaIsi('Materi sidang', 'Buka lagi dari Beranda.')];
+  const muat = function () {
+    ganti(wadah, [el('p', { kelas: 'redup', role: 'status' }, 'Memuat')]);
+    x.m.hal().then(function (hal) { ganti(wadah, lembarMateri(x, BERNOMOR_SENDIRI.indexOf(x.m.id) >= 0 ? hal : nomorHalaman(hal))); }).catch(function (e) {
+      if (e.sebab === 'sesi') return sesiBerakhir(e.message);
+      ganti(wadah, [el('p', { kelas: 'galat', role: 'alert' }, e.message), el('div', {}, el('button', { kelas: 'tombol polos', type: 'button', klik: muat }, 'Coba lagi'))]);
+    });
+  };
+  muat();
+  return [kepalaIsi(x.m.judul, namaMateri(dipilih.materi) + ', ' + x.d.unit), wadah];
+}
+
+function lembarMateri(x, hal) {
+  const galat = el('p', { kelas: 'galat', role: 'alert', hidden: true }), ket = el('span', { kelas: 'redup' }, hal.length + ' halaman. Ketuk halamannya untuk memperbesar.'), kotak = el('div', { kelas: 'halaman-materi' }), gambarkan = function (f) { const i = +f.dataset.no, h = hal[i]; f.replaceChildren(gambarHalaman(h, 'Halaman ' + (i + 1) + ' dari ' + hal.length + ': ' + h.bentuk.filter(function (b) { return b[0] === 'tulis'; }).map(function (b) { return b[1]; }).join(' '))); };
+  const amati = window.IntersectionObserver ? new IntersectionObserver(function (daftar) { daftar.forEach(function (e) { if (e.isIntersecting) { amati.unobserve(e.target); gambarkan(e.target); } }); }, { rootMargin: '900px 0px' }) : null;
+  const ubah = el('button', { kelas: 'tombol polos', type: 'button', 'aria-pressed': 'false', klik: function () { perbesar(null); } }, 'Perbesar tulisan');
+  const perbesar = function (f) {
+    const besar = kotak.classList.toggle('besar');
+    ubah.textContent = besar ? 'Perkecil tulisan' : 'Perbesar tulisan';
+    ubah.setAttribute('aria-pressed', String(besar));
+    ket.textContent = hal.length + ' halaman. Ketuk halamannya untuk ' + (besar ? 'memperkecil.' : 'memperbesar.');
+    if (f) f.scrollIntoView({ block: 'start' });
+  };
+  hal.forEach(function (h, i) {
+    const f = el('figure', { kelas: 'lembar-materi', 'data-no': String(i), style: 'aspect-ratio:' + h.kertas.l + '/' + h.kertas.t, klik: function () { perbesar(f); } });
+    kotak.append(f);
+    if (amati) amati.observe(f); else gambarkan(f);
+  });
+  return [el('div', { kelas: 'baris' }, ubah, tombolBahan('Unduh', 'Unduh ' + x.m.judul, galat, function () { return berkasMateri(x.d, x.m); })), galat, ket, kotak];
+}
+
 /* ---------- Pilihan materi yang dicetak ---------- */
 
 /** Pilihan centang diingat di HP ini saja, per jenjang, tahun, dan forum. { id materi: 1 atau 0 }, hanya yang pernah diubah. */
@@ -10935,6 +11053,9 @@ function bahanSidang(nama, isi) {
   return dipilih.bahanSidang[kunci];
 }
 
+/** Inventaris dan RAPB biasanya diambil untuk jenjang sendiri. Milik jenjang lain harus disebut, supaya server memeriksa materinya sudah "Siap dibaca". */
+function milikLain(d, tahun) { return d.milik ? {} : Object.assign({ unit: d.unit }, tahun ? { tahun: String(tahun) } : {}); }
+
 /** Halaman PDF dari pembuat yang biasanya langsung menjadi file. */
 let penampungPdf = null;
 function halamanDari(buat) {
@@ -10970,7 +11091,7 @@ function materiSidang(d) {
   if (F.majelis) m.push({ id: 'majelis', judul: 'Rancangan Majelis Ketua', ket: M.filter(function (o) { return o.n; }).length === 5 ? M.map(function (o) { return o.n; }).join(', ') : '5 orang: 2 pengurus dan 3 peserta biasa', siap: M.filter(function (o) { return o.n; }).length === 5, isi: isi('Majelis'), hal: langsung(function () { return naskahMajelis(d); }) });
   m.push({ id: 'lpj', judul: F.kode === 'MPPC' || F.kode === 'RKR' ? 'Laporan evaluasi program dan anggaran' : 'Laporan pertanggungjawaban', ket: 'Dari Lembar LPJ ' + d.tahun, siap: null, tunda: true, isi: sendiri ? ke('lpj', function () { dipilih.tahunLpj = String(d.tahun); dipilih.unitLpj = d.unit; dipilih.hasilLpj = null; }) : null, buka: 'Buka lembarnya', hal: function () { return lpjSidang(d).then(function (l) { return halamanDari(function () { pdfLpj(l, hitunganLpj(l)); }); }); } });
   if (F.kode === 'KC') d.daftar.filter(function (u) { return u !== d.unit; }).forEach(function (u) { m.push({ id: 'ranting' + u, judul: 'Laporan perkembangan ' + u, ket: 'Dari Lembar LPJ ' + u, siap: null, tunda: true, hal: function () { return lpjSidang(d, u).then(function (l) { return halamanDari(function () { pdfLpj(l, hitunganLpj(l)); }); }); } }); });
-  m.push({ id: 'inventaris', judul: 'Daftar inventaris', ket: 'Lampiran laporan keuangan menurut Juknis. Kalau belum ada barang yang dicatat, yang tercetak formulir kosongnya', siap: null, tunda: true, isi: sendiri ? ke('inventaris', function () { dipilih.unitInventaris = d.unit; }) : null, buka: 'Buka inventaris', hal: function () { return bahanSidang('inventaris', {}).then(function (v) { const u = v.unit.filter(function (x) { return x.unit === d.unit; })[0]; if (!u) throw new Error('Inventaris ' + d.unit + ' tidak bisa dibuka dari akunmu.'); return halamanDari(function () { pdfInventaris(u, barisInventaris(u)); }); }); } });
+  m.push({ id: 'inventaris', judul: 'Daftar inventaris', ket: 'Lampiran laporan keuangan menurut Juknis. Kalau belum ada barang yang dicatat, yang tercetak formulir kosongnya', siap: null, tunda: true, isi: sendiri ? ke('inventaris', function () { dipilih.unitInventaris = d.unit; }) : null, buka: 'Buka inventaris', hal: function () { return bahanSidang('inventaris', milikLain(d, d.tahun)).then(function (v) { const u = v.unit.filter(function (x) { return x.unit === d.unit; })[0]; if (!u) throw new Error('Inventaris ' + d.unit + ' tidak bisa dibuka dari akunmu.'); return halamanDari(function () { pdfInventaris(u, barisInventaris(u)); }); }); } });
   if (F.gbpp) {
     const g = ringkasGbpp(d), lama = d.gbpp.lama, tinjau = F.gbpp === 'tinjau', isian = d.hakGbpp.isi.length || d.hakGbpp.kontrol;
     m.push({ id: 'gbpp', judul: tinjau ? 'GBPP: target dan pelaksanaannya' : F.gbpp === 'ubah' ? 'Rancangan perubahan GBPP' : 'Rancangan GBPP', ket: g.ket, siap: g.siap, isi: tinjau && !lama ? d.hakGbpp.kontrol ? function () { bukaGbppLama({ ke: 'sidang' }); } : null : function () { dipilih.sidang = { d: d }; bukaTab('gbpp'); }, buka: tinjau && !lama ? 'Masukkan GBPP yang sudah diputuskan' : isian ? 'Isi dan periksa' : 'Lihat', hal: tinjau && !lama ? null : langsung(function () { return tinjau ? naskahTinjauan(d) : naskahGbpp(d, G); }) });
@@ -10980,7 +11101,7 @@ function materiSidang(d) {
   m.push({ id: 'komisi', judul: 'Pembagian komisi', ket: K ? K.daftar.map(function (k) { return k.n; }).join(', ') : F.istimewa ? 'Menurut kebutuhan persidangan' : 'Ketua, wakil ketua, sekretaris, dan anggota setiap komisi', siap: !!K, isi: isi('Komisi'), hal: langsung(function () { return naskahKomisi(d); }) });
   if (!F.istimewa) m.push(
     { id: 'program', judul: 'Rancangan program dan kegiatan ' + th, ket: 'Matriks program tahun ' + th, siap: null, tunda: true, isi: sendiri ? ke('rancangan', function () { dipilih.tahunRancangan = th; dipilih.unitRancangan = d.unit; dipilih.hasilRancangan = null; }) : null, buka: 'Buka rancangan', hal: function () { return bahanSidang('rancangan', { tahun: th, unit: d.unit }).then(function (r) { return halamanDari(function () { pdfRancangan(r, hitunganRancangan(r), r.cabang ? 'PC' : 'PR'); }); }); } },
-    { id: 'rapb', judul: 'Rancangan anggaran (RAPB) ' + th, ket: 'Lampiran 3 PO III dan rekapitulasinya', siap: null, tunda: true, isi: sendiri ? ke('anggaran', function () { dipilih.bagianAnggaran = 'rencana'; dipilih.tahunRencana = th; dipilih.unit = d.unit; dipilih.hasilRencana = null; }) : null, buka: 'Buka anggaran', hal: function () { return bahanSidang('rencana', { tahun: th }).then(function (r) { const u = r.unit.filter(function (x) { return x.nama === d.unit; })[0]; if (!u) throw new Error('RAPB ' + d.unit + ' tidak bisa dibuka dari akunmu.'); return halamanDari(function () { pdfRapb(r, u); }); }); } },
+    { id: 'rapb', judul: 'Rancangan anggaran (RAPB) ' + th, ket: 'Lampiran 3 PO III dan rekapitulasinya', siap: null, tunda: true, isi: sendiri ? ke('anggaran', function () { dipilih.bagianAnggaran = 'rencana'; dipilih.tahunRencana = th; dipilih.unit = d.unit; dipilih.hasilRencana = null; }) : null, buka: 'Buka anggaran', hal: function () { return bahanSidang('rencana', Object.assign({ tahun: th }, milikLain(d))).then(function (r) { const u = r.unit.filter(function (x) { return x.nama === d.unit; })[0]; if (!u) throw new Error('RAPB ' + d.unit + ' tidak bisa dibuka dari akunmu.'); return halamanDari(function () { pdfRapb(r, u); }); }); } },
     { id: 'umum', judul: 'Bahan komisi umum', ket: umum ? umum + ' dari 3 terisi: rekomendasi, pesan, dan ucapan terima kasih' : 'Rekomendasi, pesan, dan ucapan terima kasih, dari Lembar LPJ bagian Usulan', siap: umum === 3, isi: sendiri ? ke('lpj', function () { dipilih.tahunLpj = String(d.tahun); dipilih.unitLpj = d.unit; dipilih.hasilLpj = null; }) : null, buka: 'Buka lembarnya', hal: langsung(function () { return naskahUmum(d); }) });
   if (F.pilih) m.push({ id: 'kriteria', judul: 'Kriteria dan tata cara pemilihan', ket: d.isi.Kriteria ? 'Sudah disesuaikan' : 'Memakai rancangan menurut PO I dan PO VI. Boleh disesuaikan', siap: true, isi: isi('Kriteria'), hal: langsung(function () { return naskahKriteria(d); }) });
   const S = daftarSk(d), sah = S.filter(function (k) { return keadaanSk(d, k) === 'sah'; }).length;
@@ -11043,7 +11164,7 @@ function daftarMateri(d) {
 function paketSidang(d, isi) {
   return isi.reduce(function (janji, m) {
     return janji.then(function (h) {
-      return Promise.resolve().then(function () { return m.id === 'keputusan' ? semuaSk(d, daftarSk(d)).then(function (b) { return [].concat.apply([], b.map(function (x) { return x[1]; })); }) : m.hal(); })
+      return Promise.resolve().then(function () { return typeof m.hal !== 'function' ? semuaSk(d, daftarSk(d)).then(function (b) { return [].concat.apply([], b.map(function (x) { return x[1]; })); }) : m.hal(); })
         .then(function (hal) { return h.concat([[m.judul, hal]]); }, function (e) { if (e.sebab !== 'sesi') e.message = m.judul + ': ' + e.message + ' Hilangkan centangnya untuk mencetak yang lain.'; throw e; });
     });
   }, Promise.resolve([])).then(function (bagian) {
@@ -11167,7 +11288,7 @@ function kalimatKuorum(d, biasa) {
   if (!n) return dasar + '.';
   const utama = dasar + ': dari ' + n + ' orang yang ditetapkan, paling sedikit ' + kuorumSidang(d, n) + '.';
   if (d.cabang) return utama;
-  const terdaftar = kelompokPeserta(d).slice(0, 2).reduce(function (j, k) { return j + k.orang.length; }, 0) + biasa.filter(function (o) { return o.g === 'jemaat'; }).length;
+  const terdaftar = (d.terdaftar !== undefined ? d.terdaftar : kelompokPeserta(d).slice(0, 2).reduce(function (j, k) { return j + k.orang.length; }, 0)) + biasa.filter(function (o) { return o.g === 'jemaat'; }).length;
   return terdaftar <= n ? utama : utama + ' Kalau dihitung dari semua anggota biasa yang terdaftar (' + terdaftar + ' orang, menurut ART), paling sedikit ' + kuorumSidang(d, terdaftar) + '.';
 }
 
@@ -11214,10 +11335,8 @@ function isiForumSidang() {
     M.izin = isian('Surat persetujuan ' + F.atas, { type: 'text', autocomplete: 'off', maxLength: 120, value: f.izin || '' }, 'Nomor dan tanggalnya. ' + F.umum + ' hanya diadakan dengan persetujuan ' + F.atas + ' (PO I Pasal ' + F.po + ').');
     M.alasan = isian('Alasan dilaksanakan', { rows: 3, maxLength: 800, value: f.alasan || '' });
   }
-  if (d.cabang) {
-    M.keadaan = isian('Keadaan materi', { pilihan: ['Masih disusun', LPJ_SIAP], value: f.keadaan || 'Masih disusun', required: true }, 'Setelah "' + LPJ_SIAP + '", pengurus ranting bisa membaca dan mencetaknya.');
-    M.keadaan.input.querySelector('option').remove();
-  }
+  M.keadaan = isian('Keadaan materi', { pilihan: ['Masih disusun', LPJ_SIAP], value: f.keadaan || 'Masih disusun', required: true }, 'Setelah "' + LPJ_SIAP + '", ' + pembacaMateri(d) + ' bisa membaca dan mengunduhnya, termasuk LPJ dan RAPB. ' + (d.cabang ? 'Anggota tidak melihatnya. ' : '') + 'Kembalikan ke "Masih disusun" untuk menutupnya lagi.');
+  M.keadaan.input.querySelector('option').remove();
   return [kepalaIsi(F.umum, 'Yang belum pasti boleh dikosongkan. Di cetakannya diberi titik-titik, dan bisa dilengkapi kapan saja.'),
     formulir('Simpan', function () {
       const isi = {};
@@ -11226,7 +11345,7 @@ function isiForumSidang() {
       if (F.istimewa) isi.muatan = muatan.nilai();
       dipilih.forumSidang = d.forum;
       return kirim(isi, F.umum + ' sudah disimpan.');
-    }, [muatan, M.izin || '', M.alasan || '', M.ke, M.tema, M.tempat, el('div', { kelas: 'grid' }, M.mulai, M.selesai), el('div', { kelas: 'grid' }, M.kota, M.tanggal), el('div', { kelas: 'grid' }, M.ketua, M.sekretaris), M.keadaan || ''], batalSidang())];
+    }, [muatan, M.izin || '', M.alasan || '', M.ke, M.tema, M.tempat, el('div', { kelas: 'grid' }, M.mulai, M.selesai), el('div', { kelas: 'grid' }, M.kota, M.tanggal), el('div', { kelas: 'grid' }, M.ketua, M.sekretaris), M.keadaan], batalSidang())];
 }
 
 /** Daftar nama yang dilipat, dengan pencarian. terpilih: [id]. .nilai() id yang dicentang. */
@@ -12093,7 +12212,7 @@ function daftarSk(d) {
     h.push({ id: 'Program', judul: 'Program Pelayanan ' + PU + ' Tahun ' + th, isi: 'rancangan', lampiran: true, perlu: ['rancangan', { tahun: String(th), unit: d.unit }], data: function (r) { return r.program.map(function (p) { return [p.bidang, p.nama, p.latar, p.tujuan, p.dampak, p.kegiatan.map(function (k) { return [k.nama, k.sasaran, k.tempat, k.waktu, k.pj, k.biaya, k.ket]; })]; }); }, kurang: function (r) { return r.program.length ? '' : 'Rancangan program ' + th + ' masih kosong.'; }, naskah: naskahProgramSk, tabel: tabelProgramSk,
       menimbang: ['Bahwa salah satu tugas ' + F.umum + ' adalah menyusun program pelayanan ' + u + ' tahun ' + th + '.', 'Bahwa setelah dibahas dalam Komisi Program dan sidang paripurna, program pelayanan tahun ' + th + ' sudah disepakati peserta.', 'Bahwa untuk pelaksanaannya sepanjang tahun ' + th + ' perlu ditetapkan dengan keputusan ' + F.umum + '.'], mengingat: ingatGbpp, memperhatikan: [hasilKomisi('Program')],
       tetap: ['Mengesahkan program pelayanan ' + PU + ' tahun ' + th + ' seperti ' + lampir, 'Menugaskan ' + PU + ' untuk melaksanakan program pelayanan sesuai dengan keputusan ini.'] });
-    h.push({ id: 'Anggaran', judul: 'Anggaran Pendapatan dan Belanja ' + PU + ' Tahun ' + th, isi: 'anggaran', lampiran: true, perlu: ['rencana', { tahun: String(th) }], ambil: function () { return bahanSidang('rencana', { tahun: String(th) }).then(function (r) { const x = r.unit.filter(function (y) { return y.nama === d.unit; })[0]; if (!x) throw new Error('RAPB ' + d.unit + ' tidak bisa dibuka dari akunmu.'); return { r: r, u: x }; }); }, data: function (b) { return [b.u.jumlah, b.u.baris.map(function (x) { return [x.kode, x.uraian, x.n]; })]; }, kurang: function (b) { return jumlahKode(b.u.jumlah, 'II') ? '' : 'RAPB ' + th + ' masih kosong.'; }, naskah: function (x, b) { return halamanDari(function () { pdfRapb(b.r, b.u); }); },
+    h.push({ id: 'Anggaran', judul: 'Anggaran Pendapatan dan Belanja ' + PU + ' Tahun ' + th, isi: 'anggaran', lampiran: true, perlu: ['rencana', { tahun: String(th) }], ambil: function () { return bahanSidang('rencana', Object.assign({ tahun: String(th) }, milikLain(d))).then(function (r) { const x = r.unit.filter(function (y) { return y.nama === d.unit; })[0]; if (!x) throw new Error('RAPB ' + d.unit + ' tidak bisa dibuka dari akunmu.'); return { r: r, u: x }; }); }, data: function (b) { return [b.u.jumlah, b.u.baris.map(function (x) { return [x.kode, x.uraian, x.n]; })]; }, kurang: function (b) { return jumlahKode(b.u.jumlah, 'II') ? '' : 'RAPB ' + th + ' masih kosong.'; }, naskah: function (x, b) { return halamanDari(function () { pdfRapb(b.r, b.u); }); },
       menimbang: ['Bahwa salah satu tugas ' + F.umum + ' adalah menyusun anggaran pendapatan dan belanja ' + u + ' tahun ' + th + '.', 'Bahwa setelah dibahas dalam Komisi Anggaran dan sidang paripurna, anggaran pendapatan dan belanja tahun ' + th + ' sudah disepakati peserta.', 'Bahwa untuk pelaksanaannya sepanjang tahun ' + th + ' perlu ditetapkan dengan keputusan ' + F.umum + '.'], mengingat: ['Peraturan Organisasi Nomor III tentang Sistem Pengelolaan Keuangan AMGPM.'], memperhatikan: [hasilKomisi('Anggaran')],
       tetap: function (b) {
         const masuk = b ? jumlahKode(b.u.jumlah, 'I') : 0, keluar = b ? jumlahKode(b.u.jumlah, 'II') : 0, titik = 'Rp ' + TITIK.slice(0, 24);
